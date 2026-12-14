@@ -19,7 +19,10 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        $this->call(RoleSeeder::class);
+        $this->call([
+            RoleSeeder::class,
+            CategorySeeder::class,
+        ]);
 
         $book = DB::table('books')->insertGetId(['title' => 'Debate Pro Junior Book 1']);
         foreach (json_decode(file_get_contents(database_path('data/units.json')), true) as $row) {

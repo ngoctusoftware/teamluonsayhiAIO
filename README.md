@@ -1,3 +1,19 @@
+Hãy tạo danh mục với các danh mục như sau: 
+• Trang chủ
+• Cửa hàng
+• Tài liệu gốc
+• Tuyển sinh
+• Học tập
+• Thư viện học liệu
+• Lịch
+• Thông báo
+• Cá nhân
+• Lịch học
+• Quản trị
+• Phong trào
+• Đánh giá site
+• Buổi được phân công
+
 Danh mục cho tất cả:  
     - Trang chủ
     - Cửa hàng

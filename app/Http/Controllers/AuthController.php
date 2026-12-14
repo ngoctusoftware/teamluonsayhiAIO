@@ -30,7 +30,7 @@ class AuthController extends Controller
     {
         $data = $r->validate(['name' => 'required|max:100', 'email' => 'required|email|unique:users', 'password' => 'required|min:8|confirmed']);
         $data['password'] = Hash::make($data['password']);
-        $data['role_id'] = Role::query()->where('slug', 'student')->value('id');
+        $data['role_id'] = Role::query()->where('slug', 'guest')->value('id');
         Auth::login(User::create($data));
         $r->session()->regenerate();
 
