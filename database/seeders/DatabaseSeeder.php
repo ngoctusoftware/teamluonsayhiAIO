@@ -22,6 +22,7 @@ class DatabaseSeeder extends Seeder
         $this->call([
             RoleSeeder::class,
             CategorySeeder::class,
+            CategoryRoleSeeder::class,
         ]);
 
         $book = DB::table('books')->insertGetId(['title' => 'Debate Pro Junior Book 1']);
