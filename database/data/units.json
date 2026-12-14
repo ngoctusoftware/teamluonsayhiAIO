@@ -1,0 +1,1300 @@
+[
+ {
+  "number": 1,
+  "title": "Books vs. Smartphones",
+  "words": [
+   "prefer",
+   "applications",
+   "concept",
+   "specific",
+   "verbal"
+  ],
+  "pages": [
+   "pages/1/00.webp",
+   "pages/1/01.webp",
+   "pages/1/02.webp",
+   "pages/1/03.webp",
+   "pages/1/04.webp",
+   "pages/1/05.webp",
+   "pages/1/06.webp",
+   "pages/1/07.webp",
+   "pages/1/08.webp"
+  ],
+  "questions": [
+   {
+    "section": "vocab",
+    "prompt": "The teacher explained the very difficult math __________ to the students.",
+    "choices": null,
+    "answer": "concept"
+   },
+   {
+    "section": "vocab",
+    "prompt": "Kids develop their __________ skills very fast.",
+    "choices": null,
+    "answer": "verbal"
+   },
+   {
+    "section": "vocab",
+    "prompt": "Smartphones have many exciting __________, such as games.",
+    "choices": null,
+    "answer": "applications"
+   },
+   {
+    "section": "vocab",
+    "prompt": "I __________ exercising outside instead of at the gym.",
+    "choices": null,
+    "answer": "prefer"
+   },
+   {
+    "section": "vocab",
+    "prompt": "If you have any __________ questions, please ask me now.",
+    "choices": null,
+    "answer": "specific"
+   },
+   {
+    "section": "comp",
+    "prompt": "How can books teach more specific information?",
+    "choices": [
+     "Books have more difficult words.",
+     "Books include lots of detailed text."
+    ],
+    "answer": "1"
+   },
+   {
+    "section": "comp",
+    "prompt": "What benefits do children get from reading books?",
+    "choices": [
+     "They understand all the ideas in the books.",
+     "They learn how to speak the words they read."
+    ],
+    "answer": "1"
+   },
+   {
+    "section": "comp",
+    "prompt": "Why is using a smartphone more enjoyable than reading books?",
+    "choices": [
+     "Because it has many different applications",
+     "Because it has many words printed on a page"
+    ],
+    "answer": "0"
+   },
+   {
+    "section": "comp",
+    "prompt": "Why is it easier for children to learn about history with smartphones?",
+    "choices": [
+     "Because they can watch videos about events",
+     "Because they can make videos about events"
+    ],
+    "answer": "0"
+   },
+   {
+    "section": "build",
+    "prompt": "Which sentence best summarizes the main argument in favor of reading books?",
+    "choices": [
+     "Reading books is better than using smartphones.",
+     "People should read fewer books.",
+     "Books might be replaced by computers in the future."
+    ],
+    "answer": "0"
+   },
+   {
+    "section": "build",
+    "prompt": "Which sentence is a supporting argument for the main argument you chose?",
+    "choices": [
+     "It is hard for most people to focus while reading books.",
+     "When we read books, we can improve our imaginations.",
+     "Some stories from books are less interesting on the Internet."
+    ],
+    "answer": "1"
+   },
+   {
+    "section": "build",
+    "prompt": "Which sentence gives a good supporting example for the supporting argument you chose above?",
+    "choices": [
+     "Stories like Harry Potter help children imagine the world in the book.",
+     "Books usually give us more detailed information than websites or videos.",
+     "Millions of people around the world enjoy watching videos on YouTube."
+    ],
+    "answer": "0"
+   },
+   {
+    "section": "build",
+    "prompt": "Which sentence is the best counterargument against the opposite team?",
+    "choices": [
+     "Children can talk to their friends anytime they want with smartphones.",
+     "Reading information on the Internet is cheaper than buying books.",
+     "Children might spend too much time playing games or watching videos."
+    ],
+    "answer": "2"
+   }
+  ]
+ },
+ {
+  "number": 2,
+  "title": "School Uniforms",
+  "words": [
+   "graduation",
+   "censorship",
+   "attendance",
+   "unfair",
+   "behave"
+  ],
+  "pages": [
+   "pages/2/00.webp",
+   "pages/2/01.webp",
+   "pages/2/02.webp",
+   "pages/2/03.webp",
+   "pages/2/04.webp",
+   "pages/2/05.webp",
+   "pages/2/06.webp",
+   "pages/2/07.webp",
+   "pages/2/08.webp"
+  ],
+  "questions": [
+   {
+    "section": "vocab",
+    "prompt": "Internet __________ hides some types of information online.",
+    "choices": null,
+    "answer": "censorship"
+   },
+   {
+    "section": "vocab",
+    "prompt": "The children did not __________ well because they were tired.",
+    "choices": null,
+    "answer": "behave"
+   },
+   {
+    "section": "vocab",
+    "prompt": "It is __________ to let him start the race first.",
+    "choices": null,
+    "answer": "unfair"
+   },
+   {
+    "section": "vocab",
+    "prompt": "Your __________ day is the last day of school.",
+    "choices": null,
+    "answer": "graduation"
+   },
+   {
+    "section": "vocab",
+    "prompt": "Students with better __________ usually get better grades.",
+    "choices": null,
+    "answer": "attendance"
+   },
+   {
+    "section": "comp",
+    "prompt": "How can uniforms help students get ready for school more quickly?",
+    "choices": [
+     "They do not need to spend time choosing clothes.",
+     "They can spend 30 minutes choosing what they will wear."
+    ],
+    "answer": "0"
+   },
+   {
+    "section": "comp",
+    "prompt": "What benefits do uniforms have in schools?",
+    "choices": [
+     "Students often graduate from high school early.",
+     "Students are more likely to go to their classes."
+    ],
+    "answer": "1"
+   },
+   {
+    "section": "comp",
+    "prompt": "Why should students in public schools not have to buy uniforms?",
+    "choices": [
+     "Because no parents can spend a lot of money for clothes",
+     "Because public schools are supposed to be free"
+    ],
+    "answer": "1"
+   },
+   {
+    "section": "comp",
+    "prompt": "Why are uniforms a type of censorship?",
+    "choices": [
+     "Students cannot use clothing to show their identity.",
+     "Schools do not let students speak their ideas in class."
+    ],
+    "answer": "0"
+   },
+   {
+    "section": "build",
+    "prompt": "Which sentence best summarizes the main argument in favor of school uniforms?",
+    "choices": [
+     "Students in many countries already wear school uniforms.",
+     "Wearing uniforms helps students do better in school.",
+     "There are not many benefits of wearing uniforms in school."
+    ],
+    "answer": "1"
+   },
+   {
+    "section": "build",
+    "prompt": "Which sentence is a supporting argument for the main argument you chose?",
+    "choices": [
+     "Students behave better and can study harder.",
+     "Students will do better if their parents help them study.",
+     "Some students get good grades without wearing uniforms."
+    ],
+    "answer": "0"
+   },
+   {
+    "section": "build",
+    "prompt": "Which sentence gives a good supporting example for the supporting argument you chose above?",
+    "choices": [
+     "I am the best student in my school because I study a lot every night.",
+     "Students do not have to spend time choosing clothes in the morning.",
+     "One study found that students in uniforms have higher math scores."
+    ],
+    "answer": "2"
+   },
+   {
+    "section": "build",
+    "prompt": "Which sentence is the best counterargument against the opposite team?",
+    "choices": [
+     "Students can still learn a lot without wearing uniforms.",
+     "Students who do not wear uniforms have more behavior problems.",
+     "Some people think uniforms are a good idea, but others disagree."
+    ],
+    "answer": "1"
+   }
+  ]
+ },
+ {
+  "number": 3,
+  "title": "Animals in Zoos",
+  "words": [
+   "destroy",
+   "treatment",
+   "performance",
+   "endangered",
+   "survive"
+  ],
+  "pages": [
+   "pages/3/00.webp",
+   "pages/3/01.webp",
+   "pages/3/02.webp",
+   "pages/3/03.webp",
+   "pages/3/04.webp",
+   "pages/3/05.webp",
+   "pages/3/06.webp",
+   "pages/3/07.webp",
+   "pages/3/08.webp"
+  ],
+  "questions": [
+   {
+    "section": "vocab",
+    "prompt": "We must help __________ animals, or they will be gone forever.",
+    "choices": null,
+    "answer": "endangered"
+   },
+   {
+    "section": "vocab",
+    "prompt": "The president gets special __________ in foreign countries.",
+    "choices": null,
+    "answer": "treatment"
+   },
+   {
+    "section": "vocab",
+    "prompt": "The city will __________ the old apartments to build new ones.",
+    "choices": null,
+    "answer": "destroy"
+   },
+   {
+    "section": "vocab",
+    "prompt": "People need air, water, and food to __________.",
+    "choices": null,
+    "answer": "survive"
+   },
+   {
+    "section": "vocab",
+    "prompt": "His musical __________ was excellent.",
+    "choices": null,
+    "answer": "performance"
+   },
+   {
+    "section": "comp",
+    "prompt": "How can zoos help people learn more about animals?",
+    "choices": [
+     "By letting them see animals from all over the world",
+     "By teaching them more about the rights of animals"
+    ],
+    "answer": "0"
+   },
+   {
+    "section": "comp",
+    "prompt": "What types of animals do zoos mainly keep?",
+    "choices": [
+     "Animals that visitors want to see",
+     "Animals that need humans’ help"
+    ],
+    "answer": "0"
+   },
+   {
+    "section": "comp",
+    "prompt": "What is the problem with animal shows in zoos?",
+    "choices": [
+     "They are too expensive.",
+     "They are not enjoyable for the animals."
+    ],
+    "answer": "1"
+   },
+   {
+    "section": "comp",
+    "prompt": "How do zoos hurt the rights of animals?",
+    "choices": [
+     "The animals are not comfortable living in nature.",
+     "The animals cannot live in their natural environments."
+    ],
+    "answer": "1"
+   },
+   {
+    "section": "build",
+    "prompt": "Which sentence best summarizes the main argument against zoos?",
+    "choices": [
+     "Zoos are not helpful for animals.",
+     "Zoos have been around for a very long time.",
+     "Animals can be safer living in zoos."
+    ],
+    "answer": "0"
+   },
+   {
+    "section": "build",
+    "prompt": "Which sentence is a supporting argument for the main argument you chose?",
+    "choices": [
+     "Zoos make animal shows to keep visitors happy.",
+     "Zoos give animals large spaces to live in.",
+     "Scientists need zoos to study animals."
+    ],
+    "answer": "0"
+   },
+   {
+    "section": "build",
+    "prompt": "Which sentence gives a good supporting example for the supporting argument you chose above?",
+    "choices": [
+     "Many schools visit zoos to educate students.",
+     "Some animals are forced to do things they do not want to at shows.",
+     "Zoos give older animals a safe environment to live in."
+    ],
+    "answer": "1"
+   },
+   {
+    "section": "build",
+    "prompt": "Which sentence is the best counterargument against the opposite team?",
+    "choices": [
+     "Zoo workers can sometimes treat the animals badly.",
+     "Zoos let people learn about animals they cannot see in nature.",
+     "Laws keep zoo animals safe from being hurt."
+    ],
+    "answer": "0"
+   }
+  ]
+ },
+ {
+  "number": 4,
+  "title": "Bicycles on Sidewalks",
+  "words": [
+   "practical",
+   "injury",
+   "vehicles",
+   "pedestrians",
+   "cyclists"
+  ],
+  "pages": [
+   "pages/4/00.jpeg",
+   "pages/4/01.jpeg",
+   "pages/4/02.jpeg",
+   "pages/4/03.jpeg",
+   "pages/4/04.jpeg",
+   "pages/4/05.jpeg",
+   "pages/4/06.jpeg",
+   "pages/4/07.jpeg",
+   "pages/4/08.jpeg"
+  ],
+  "questions": [
+   {
+    "section": "vocab",
+    "prompt": "This road is only for _____. Cars are not allowed on it.",
+    "choices": null,
+    "answer": "pedestrians"
+   },
+   {
+    "section": "vocab",
+    "prompt": "I couldn't play basketball because of my _____.",
+    "choices": null,
+    "answer": "injury"
+   },
+   {
+    "section": "vocab",
+    "prompt": "Students need to get _____ experience outside the classroom.",
+    "choices": null,
+    "answer": "practical"
+   },
+   {
+    "section": "vocab",
+    "prompt": "Cars, buses, and trucks are all different types of _____.",
+    "choices": null,
+    "answer": "vehicles"
+   },
+   {
+    "section": "vocab",
+    "prompt": "In my city, _____ must always wear helmets.",
+    "choices": null,
+    "answer": "cyclists"
+   },
+   {
+    "section": "comp",
+    "prompt": "Why are roads dangerous for cyclists?",
+    "choices": [
+     "Because cars can hurt cyclists very much",
+     "Because cyclists do not use bicycle lanes"
+    ],
+    "answer": "0"
+   },
+   {
+    "section": "comp",
+    "prompt": "How can letting cyclists use sidewalks help cities save money?",
+    "choices": [
+     "They let cars drive faster on the road.",
+     "They do not have to build bicycle lanes."
+    ],
+    "answer": "1"
+   },
+   {
+    "section": "comp",
+    "prompt": "Why is it illegal to ride bicycles on sidewalks in some cities?",
+    "choices": [
+     "Because it makes cities dirtier and more dangerous",
+     "Because bicycles are vehicles and they should use roads"
+    ],
+    "answer": "1"
+   },
+   {
+    "section": "comp",
+    "prompt": "Why is it hard for cyclists to avoid pedestrians on sidewalks?",
+    "choices": [
+     "Because bicycles move too fast to avoid people",
+     "Because people are running on sidewalks"
+    ],
+    "answer": "0"
+   },
+   {
+    "section": "build",
+    "prompt": "Which sentence best summarizes the main argument in favor of allowing bicycles on sidewalks?",
+    "choices": [
+     "Bicycles should ride on the side of the road with traffic.",
+     "Riding bicycles is a great way for people to exercise.",
+     "Riding bicycles on sidewalks is safer for cyclists and drivers."
+    ],
+    "answer": "2"
+   },
+   {
+    "section": "build",
+    "prompt": "Which sentence is a supporting argument for the main argument you chose?",
+    "choices": [
+     "Cyclists are less likely to be hit by cars on sidewalks.",
+     "Some sidewalks do not have enough space for bicycles.",
+     "Riding a bicycle in a city can be faster than driving a car."
+    ],
+    "answer": "0"
+   },
+   {
+    "section": "build",
+    "prompt": "Which sentence gives a good supporting example for the supporting argument you chose above?",
+    "choices": [
+     "Cyclists must be careful not to hit cars parked on sidewalks.",
+     "Cars are usually on roads, and they should not be on sidewalks.",
+     "Pedestrians do not always move out of the way when a bike comes."
+    ],
+    "answer": "1"
+   },
+   {
+    "section": "build",
+    "prompt": "Which sentence is the best counterargument against the opposite team?",
+    "choices": [
+     "Cyclists should wear helmets when they are on the road.",
+     "Roads are made for cars, so bikes should not ride on them.",
+     "Cyclists can get into accidents with people walking on sidewalks."
+    ],
+    "answer": "1"
+   }
+  ]
+ },
+ {
+  "number": 5,
+  "title": "Free School Lunches",
+  "words": [
+   "nutritious",
+   "overall",
+   "taxes",
+   "income",
+   "afford"
+  ],
+  "pages": [
+   "pages/5/00.jpeg",
+   "pages/5/01.jpeg",
+   "pages/5/02.jpeg",
+   "pages/5/03.jpeg",
+   "pages/5/04.jpeg",
+   "pages/5/05.jpeg",
+   "pages/5/06.jpeg",
+   "pages/5/07.jpeg",
+   "pages/5/08.jpeg"
+  ],
+  "questions": [
+   {
+    "section": "vocab",
+    "prompt": "This shirt is expensive. I can't _____ to buy it.",
+    "choices": null,
+    "answer": "afford"
+   },
+   {
+    "section": "vocab",
+    "prompt": "When you make money, you have to pay _____.",
+    "choices": null,
+    "answer": "taxes"
+   },
+   {
+    "section": "vocab",
+    "prompt": "Fruits are more _____ than candy bars.",
+    "choices": null,
+    "answer": "nutritious"
+   },
+   {
+    "section": "vocab",
+    "prompt": "His _____ last year was $50,000.",
+    "choices": null,
+    "answer": "income"
+   },
+   {
+    "section": "vocab",
+    "prompt": "This test will measure your _____ English skills.",
+    "choices": null,
+    "answer": "overall"
+   },
+   {
+    "section": "comp",
+    "prompt": "What is true about public schools in many countries?",
+    "choices": [
+     "They give their students free lunches.",
+     "They are free to attend."
+    ],
+    "answer": "1"
+   },
+   {
+    "section": "comp",
+    "prompt": "How do school lunches help students have better grades?",
+    "choices": [
+     "They help them spend less money on food.",
+     "They provide energy to the brains of students."
+    ],
+    "answer": "1"
+   },
+   {
+    "section": "comp",
+    "prompt": "What do schools need to do to give students free lunches?",
+    "choices": [
+     "Ask the parents to cook meals",
+     "Pay for the lunches instead of students"
+    ],
+    "answer": "1"
+   },
+   {
+    "section": "comp",
+    "prompt": "What bad message can free lunches teach students?",
+    "choices": [
+     "That they can get something without working for it",
+     "That good things come to those who wait"
+    ],
+    "answer": "0"
+   },
+   {
+    "section": "build",
+    "prompt": "Which sentence best summarizes the main argument in favor of free school lunches?",
+    "choices": [
+     "Giving free lunches is too expensive for most schools to afford.",
+     "There are many reasons schools should give free lunches to students.",
+     "Some schools give free lunches, and others make students pay for lunches."
+    ],
+    "answer": "1"
+   },
+   {
+    "section": "build",
+    "prompt": "Which sentence is a supporting argument for the main argument you chose?",
+    "choices": [
+     "Free lunches allow all students to have food.",
+     "Schools do not have enough money to give free lunches.",
+     "Many students will not eat lunch at school even if it is free."
+    ],
+    "answer": "0"
+   },
+   {
+    "section": "build",
+    "prompt": "Which sentence gives a good supporting example for the supporting argument you chose above?",
+    "choices": [
+     "Students think free lunches do not taste very good.",
+     "Sweden can provide free lunches because taxes are high there.",
+     "Students from low-income families can get meals just like other students."
+    ],
+    "answer": "2"
+   },
+   {
+    "section": "build",
+    "prompt": "Which sentence is the best counterargument against the opposite team?",
+    "choices": [
+     "Students from families with a lot of money should not get free lunches.",
+     "Free lunches help all students to learn better in class.",
+     "Homemade lunches are healthier than school lunches."
+    ],
+    "answer": "1"
+   }
+  ]
+ },
+ {
+  "number": 6,
+  "title": "Physical Education Class",
+  "words": [
+   "rather",
+   "benefit",
+   "physical",
+   "results",
+   "decision"
+  ],
+  "pages": [
+   "pages/6/p-01.jpg",
+   "pages/6/p-02.jpg",
+   "pages/6/p-03.jpg",
+   "pages/6/p-04.jpg",
+   "pages/6/p-05.jpg",
+   "pages/6/p-06.jpg",
+   "pages/6/p-07.jpg",
+   "pages/6/p-08.jpg"
+  ],
+  "questions": [
+   {
+    "section": "vocab",
+    "prompt": "Would you _____ eat ice cream or cake?",
+    "choices": null,
+    "answer": "rather"
+   },
+   {
+    "section": "vocab",
+    "prompt": "One _____ of this ticket is free popcorn.",
+    "choices": null,
+    "answer": "benefit"
+   },
+   {
+    "section": "vocab",
+    "prompt": "Riding a bicycle is a _____ activity, but watching TV is not.",
+    "choices": null,
+    "answer": "physical"
+   },
+   {
+    "section": "vocab",
+    "prompt": "I got my test _____ back. I got an A on every test!",
+    "choices": null,
+    "answer": "results"
+   },
+   {
+    "section": "vocab",
+    "prompt": "Getting married is a very important _____ for most people.",
+    "choices": null,
+    "answer": "decision"
+   },
+   {
+    "section": "comp",
+    "prompt": "What skill do students learn from team sports?",
+    "choices": [
+     "Listening to themselves",
+     "Making decisions as a group"
+    ],
+    "answer": "1"
+   },
+   {
+    "section": "comp",
+    "prompt": "How can physical education classes make students learn better?",
+    "choices": [
+     "They make students’ brains grow.",
+     "They help students release their stress."
+    ],
+    "answer": "0"
+   },
+   {
+    "section": "comp",
+    "prompt": "Why can P.E. classes lead to bad test results?",
+    "choices": [
+     "Because students will spend too much time exercising",
+     "Because students will be too tired to focus in class"
+    ],
+    "answer": "1"
+   },
+   {
+    "section": "comp",
+    "prompt": "Why should schools not make all students exercise?",
+    "choices": [
+     "Because some students prefer to play inside or study",
+     "Because some students exercise enough at home"
+    ],
+    "answer": "0"
+   },
+   {
+    "section": "build",
+    "prompt": "Which sentence best summarizes the main argument in favor of P.E. class?",
+    "choices": [
+     "Schools should have physical education classes.",
+     "It is wrong for schools to make students exercise in school.",
+     "Many schools spend too much money on teachers."
+    ],
+    "answer": "0"
+   },
+   {
+    "section": "build",
+    "prompt": "Which sentence is a supporting argument for the main argument you chose?",
+    "choices": [
+     "Some students get enough exercise outside of school.",
+     "Students do very little exercise during physical education classes.",
+     "Physical education classes teach students important skills for life."
+    ],
+    "answer": "2"
+   },
+   {
+    "section": "build",
+    "prompt": "Which sentence gives a good supporting example for the supporting argument you chose above?",
+    "choices": [
+     "Students can learn how to work to reach their goals in P.E, classes.",
+     "Exercise can cause students to get hurt and need to visit the hospital.",
+     "If schools give nutritious meals, then students do not need to exercise."
+    ],
+    "answer": "0"
+   },
+   {
+    "section": "build",
+    "prompt": "Which sentence is the best counterargument against the opposite team?",
+    "choices": [
+     "Physical education class can help students get better grades in other classes.",
+     "Students can make fun of other students who are not good at sports.",
+     "When students play sports, they can get hurt at school."
+    ],
+    "answer": "0"
+   }
+  ]
+ },
+ {
+  "number": 7,
+  "title": "Cities vs. Rural Areas",
+  "words": [
+   "environment",
+   "immigrants",
+   "culture",
+   "yard",
+   "rural"
+  ],
+  "pages": [
+   "pages/7/p-01.jpg",
+   "pages/7/p-02.jpg",
+   "pages/7/p-03.jpg",
+   "pages/7/p-04.jpg",
+   "pages/7/p-05.jpg",
+   "pages/7/p-06.jpg",
+   "pages/7/p-07.jpg",
+   "pages/7/p-08.jpg"
+  ],
+  "questions": [
+   {
+    "section": "vocab",
+    "prompt": "Children should grow up in a safe _____.",
+    "choices": null,
+    "answer": "environment"
+   },
+   {
+    "section": "vocab",
+    "prompt": "My parents are _____ from Poland.",
+    "choices": null,
+    "answer": "immigrants"
+   },
+   {
+    "section": "vocab",
+    "prompt": "An important part of Korean _____ is respecting older people.",
+    "choices": null,
+    "answer": "culture"
+   },
+   {
+    "section": "vocab",
+    "prompt": "Let's plant some flowers in the front _____.",
+    "choices": null,
+    "answer": "yard"
+   },
+   {
+    "section": "vocab",
+    "prompt": "_____ areas are cleaner and quieter than cities.",
+    "choices": null,
+    "answer": "rural"
+   },
+   {
+    "section": "comp",
+    "prompt": "What do many parents want to give their children?",
+    "choices": [
+     "The best environment for their children",
+     "Chances to visit rural areas and cities"
+    ],
+    "answer": "0"
+   },
+   {
+    "section": "comp",
+    "prompt": "How can children learn more in cities?",
+    "choices": [
+     "They can spend less time studying for tests.",
+     "They can go to good universities and museums."
+    ],
+    "answer": "1"
+   },
+   {
+    "section": "comp",
+    "prompt": "How can children in rural areas experience the outdoors more easily?",
+    "choices": [
+     "They can see many animals in zoos.",
+     "They can often walk through the woods."
+    ],
+    "answer": "1"
+   },
+   {
+    "section": "comp",
+    "prompt": "What makes children in rural areas healthier?",
+    "choices": [
+     "The children spend more time with their families.",
+     "The air is cleaner, and the food is fresher."
+    ],
+    "answer": "1"
+   },
+   {
+    "section": "build",
+    "prompt": "Which sentence best summarizes the main argument in favor of living in cities?",
+    "choices": [
+     "Children will have better lives if they live in cities.",
+     "More people now live in cities than in rural areas.",
+     "Small towns are the best places for families to live."
+    ],
+    "answer": "0"
+   },
+   {
+    "section": "build",
+    "prompt": "Which sentence is a supporting argument for the main argument you chose?",
+    "choices": [
+     "In cities, both parents are more likely to have jobs.",
+     "Cities usually have more dangerous people in them.",
+     "Children in cities learn to be more independent."
+    ],
+    "answer": "2"
+   },
+   {
+    "section": "build",
+    "prompt": "Which sentence gives a good supporting example for the supporting argument you chose above?",
+    "choices": [
+     "Studies say that cities have more crime than smaller towns.",
+     "If children live in cities, they often go to more places by themselves.",
+     "Cities are very expensive, so parents do not have a lot of money for their kids."
+    ],
+    "answer": "1"
+   },
+   {
+    "section": "build",
+    "prompt": "Which sentence is the best counterargument against the opposite team?",
+    "choices": [
+     "Cities have dirty air, and this can make children sick.",
+     "Most families in cities say that they are happier than families in rural areas.",
+     "Children often go to schools in rural areas to get a better education."
+    ],
+    "answer": "1"
+   }
+  ]
+ },
+ {
+  "number": 8,
+  "title": "Card Games in Schools",
+  "words": [
+   "bans",
+   "aggressive",
+   "distract",
+   "memorize",
+   "strategy"
+  ],
+  "pages": [
+   "pages/8/p-01.jpg",
+   "pages/8/p-02.jpg",
+   "pages/8/p-03.jpg",
+   "pages/8/p-04.jpg",
+   "pages/8/p-05.jpg",
+   "pages/8/p-06.jpg",
+   "pages/8/p-07.jpg",
+   "pages/8/p-08.jpg",
+   "pages/8/p-09.jpg"
+  ],
+  "questions": [
+   {
+    "section": "vocab",
+    "prompt": "The museum _____ people from taking pictures inside.",
+    "choices": null,
+    "answer": "bans"
+   },
+   {
+    "section": "vocab",
+    "prompt": "Lions are more _____ than rabbits.",
+    "choices": null,
+    "answer": "aggressive"
+   },
+   {
+    "section": "vocab",
+    "prompt": "The loud noises _____ me from studying.",
+    "choices": null,
+    "answer": "distract"
+   },
+   {
+    "section": "vocab",
+    "prompt": "I need to _____ 50 English words for my homework.",
+    "choices": null,
+    "answer": "memorize"
+   },
+   {
+    "section": "vocab",
+    "prompt": "You must use a good _____ to win a fight.",
+    "choices": null,
+    "answer": "strategy"
+   },
+   {
+    "section": "comp",
+    "prompt": "Why do card games distract some students?",
+    "choices": [
+     "Because students play them only during their break times",
+     "Because students might not focus on their lessons"
+    ],
+    "answer": "1"
+   },
+   {
+    "section": "comp",
+    "prompt": "How can card games ruin relationships between students?",
+    "choices": [
+     "They can make different friends because of card games.",
+     "They can be aggressive and get into fights."
+    ],
+    "answer": "1"
+   },
+   {
+    "section": "comp",
+    "prompt": "What right should schools let students have?",
+    "choices": [
+     "Letting them choose which cards to play with",
+     "Letting them enjoy their breaks with their friends"
+    ],
+    "answer": "1"
+   },
+   {
+    "section": "comp",
+    "prompt": "What benefits do students get from playing card games?",
+    "choices": [
+     "They can learn math skills and strategy.",
+     "They can learn how to explain information clearly."
+    ],
+    "answer": "0"
+   },
+   {
+    "section": "build",
+    "prompt": "Which sentence best summarizes the main argument against allowing card games in schools?",
+    "choices": [
+     "Card games are a fun way for students to spend their break times.",
+     "School is for learning, not playing, so card games should be banned.",
+     "Schools should allow students to play card games whenever they want."
+    ],
+    "answer": "1"
+   },
+   {
+    "section": "build",
+    "prompt": "Which sentence is a supporting argument for the main argument you chose?",
+    "choices": [
+     "Students will not focus during class if they can play card games in school.",
+     "Some of the most popular card games are Pokémon and Magic: The Gathering.",
+     "Students can buy and sell their cards at school to make money."
+    ],
+    "answer": "0"
+   },
+   {
+    "section": "build",
+    "prompt": "Which sentence gives a good supporting example for the supporting argument you chose above?",
+    "choices": [
+     "Some teachers use card games to teach students strategy skills.",
+     "Students can use card games to make money from other students.",
+     "Students will spend class time thinking about the card games."
+    ],
+    "answer": "2"
+   },
+   {
+    "section": "build",
+    "prompt": "Which sentence is the best counterargument against the opposite team?",
+    "choices": [
+     "Laptop computers and smartphones are helpful for teachers.",
+     "Playing card games is not a dangerous activity, so it should be allowed.",
+     "Students can get into fights because of card games."
+    ],
+    "answer": "2"
+   }
+  ]
+ },
+ {
+  "number": 9,
+  "title": "Children Making Decisions",
+  "words": [
+   "regret",
+   "peer pressure",
+   "practice",
+   "confident",
+   "proud"
+  ],
+  "pages": [
+   "pages/9/p-01.jpg",
+   "pages/9/p-02.jpg",
+   "pages/9/p-03.jpg",
+   "pages/9/p-04.jpg",
+   "pages/9/p-05.jpg",
+   "pages/9/p-06.jpg",
+   "pages/9/p-07.jpg",
+   "pages/9/p-08.jpg",
+   "pages/9/p-09.jpg"
+  ],
+  "questions": [
+   {
+    "section": "vocab",
+    "prompt": "I _____ not studying harder in school when I was a student.",
+    "choices": null,
+    "answer": "regret"
+   },
+   {
+    "section": "vocab",
+    "prompt": "_____ can force people to do bad things.",
+    "choices": null,
+    "answer": "peer pressure"
+   },
+   {
+    "section": "vocab",
+    "prompt": "If you want to get better, you need to _____ every day.",
+    "choices": null,
+    "answer": "practice"
+   },
+   {
+    "section": "vocab",
+    "prompt": "When you get good grades, you feel more _____ in school.",
+    "choices": null,
+    "answer": "confident"
+   },
+   {
+    "section": "vocab",
+    "prompt": "My parents were _____ of me when I won the prize.",
+    "choices": null,
+    "answer": "proud"
+   },
+   {
+    "section": "comp",
+    "prompt": "Why should children practice making decisions when they are young?",
+    "choices": [
+     "So they can get their parents’ help when they are adults",
+     "So they can be independent when they leave home"
+    ],
+    "answer": "1"
+   },
+   {
+    "section": "comp",
+    "prompt": "How do children become more confident when they make decisions?",
+    "choices": [
+     "They learn that they can control their lives.",
+     "They learn how to get better grades in school."
+    ],
+    "answer": "0"
+   },
+   {
+    "section": "comp",
+    "prompt": "Why is experience important for making decisions?",
+    "choices": [
+     "It causes people to regret their decisions later.",
+     "It lets people know which decisions are good and bad later."
+    ],
+    "answer": "1"
+   },
+   {
+    "section": "comp",
+    "prompt": "How do many young people make decisions?",
+    "choices": [
+     "They follow the pressure of their parents.",
+     "They do what their friends tell them to do."
+    ],
+    "answer": "1"
+   },
+   {
+    "section": "build",
+    "prompt": "Which sentence best summarizes the main argument in favor of letting children make decisions?",
+    "choices": [
+     "If children make their own decisions, then they will make mistakes.",
+     "Parents should allow children to make their own decisions.",
+     "Many parents should make decisions for their children."
+    ],
+    "answer": "1"
+   },
+   {
+    "section": "build",
+    "prompt": "Which sentence is a supporting argument for the main argument you chose?",
+    "choices": [
+     "Children can learn the effects of making decisions.",
+     "Children will make the wrong choices.",
+     "Parents should make sure that their children are safe."
+    ],
+    "answer": "0"
+   },
+   {
+    "section": "build",
+    "prompt": "Which sentence gives a good supporting example for the supporting argument you chose above?",
+    "choices": [
+     "When children grow up, they will need to be independent.",
+     "Most children make decisions because of peer pressure.",
+     "Children can learn what happens when they decide not to study for their tests."
+    ],
+    "answer": "2"
+   },
+   {
+    "section": "build",
+    "prompt": "Which sentence is the best counterargument against the opposite team?",
+    "choices": [
+     "Children cannot understand what decisions are good or bad.",
+     "Kids learn important skills by making their own choices.",
+     "Parents usually think about what their children need or want."
+    ],
+    "answer": "1"
+   }
+  ]
+ },
+ {
+  "number": 10,
+  "title": "Free Music Downloads",
+  "words": [
+   "financially",
+   "illegally",
+   "punished",
+   "stealing",
+   "advertise"
+  ],
+  "pages": [
+   "pages/10/p-01.jpg",
+   "pages/10/p-02.jpg",
+   "pages/10/p-03.jpg",
+   "pages/10/p-04.jpg",
+   "pages/10/p-05.jpg",
+   "pages/10/p-06.jpg",
+   "pages/10/p-07.jpg",
+   "pages/10/p-08.jpg",
+   "pages/10/p-09.jpg"
+  ],
+  "questions": [
+   {
+    "section": "vocab",
+    "prompt": "When I had no money, he helped me _____.",
+    "choices": null,
+    "answer": "financially"
+   },
+   {
+    "section": "vocab",
+    "prompt": "You cannot park your car _____ on this street.",
+    "choices": null,
+    "answer": "illegally"
+   },
+   {
+    "section": "vocab",
+    "prompt": "People who break the law should be _____.",
+    "choices": null,
+    "answer": "punished"
+   },
+   {
+    "section": "vocab",
+    "prompt": "We learned that _____ is bad.",
+    "choices": null,
+    "answer": "stealing"
+   },
+   {
+    "section": "vocab",
+    "prompt": "To sell a product, you should _____ it.",
+    "choices": null,
+    "answer": "advertise"
+   },
+   {
+    "section": "comp",
+    "prompt": "How do free music downloads help less famous musicians?",
+    "choices": [
+     "They can get more people to try listening to their music.",
+     "They help them spend money on advertising their music."
+    ],
+    "answer": "0"
+   },
+   {
+    "section": "comp",
+    "prompt": "What is true about online music sales for most artists?",
+    "choices": [
+     "They are the main source of money for many artists.",
+     "They do not make a lot of money for artists."
+    ],
+    "answer": "1"
+   },
+   {
+    "section": "comp",
+    "prompt": "Why is it fair to pay musicians for their work?",
+    "choices": [
+     "Because they need to give money to the recording companies",
+     "Because they spend a lot of time and energy making music"
+    ],
+    "answer": "1"
+   },
+   {
+    "section": "comp",
+    "prompt": "How is downloading music for free like stealing a bicycle?",
+    "choices": [
+     "It is taking something without paying for it.",
+     "It is paying less than it costs."
+    ],
+    "answer": "0"
+   },
+   {
+    "section": "build",
+    "prompt": "Which sentence best summarizes the main argument in favor of downloading free music?",
+    "choices": [
+     "Millions of people use paid music services to get music.",
+     "Singers should let people download their music for free.",
+     "Musicians can make money from their music in many ways."
+    ],
+    "answer": "1"
+   },
+   {
+    "section": "build",
+    "prompt": "Which sentence is a supporting argument for the main argument you chose?",
+    "choices": [
+     "Free music downloads help singers advertise their music.",
+     "If people download music for free, they will do other illegal things.",
+     "People need to be punished for illegal music downloads."
+    ],
+    "answer": "0"
+   },
+   {
+    "section": "build",
+    "prompt": "Which sentence gives a good supporting example for the supporting argument you chose above?",
+    "choices": [
+     "Some websites let people listen to music but do not let them download the songs.",
+     "People who download music also download movies illegally.",
+     "People can learn about new musicians by listening to their music for free."
+    ],
+    "answer": "2"
+   },
+   {
+    "section": "build",
+    "prompt": "Which sentence is the best counterargument against the opposite team?",
+    "choices": [
+     "Musicians do not get much money from online music sales anyway.",
+     "Music is the result of a musician’s work, so people should pay for it.",
+     "Some artists let people choose how much money people need to pay for their music."
+    ],
+    "answer": "0"
+   }
+  ]
+ }
+]
