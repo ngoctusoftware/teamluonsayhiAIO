@@ -36,5 +36,25 @@ class CategorySeederTest extends TestCase
             ],
             DB::table('categories')->orderBy('id')->pluck('name')->all(),
         );
+
+        $this->assertSame(
+            [
+                'trang-chu' => 'home',
+                'cua-hang' => 'store',
+                'tai-lieu-goc' => 'file-text',
+                'tuyen-sinh' => 'user-plus',
+                'hoc-tap' => 'book-open',
+                'thu-vien-hoc-lieu' => 'library',
+                'lich' => 'calendar',
+                'thong-bao' => 'bell',
+                'ca-nhan' => 'user',
+                'lich-hoc' => 'calendar-days',
+                'quan-tri' => 'settings',
+                'phong-trao' => 'trophy',
+                'danh-gia-site' => 'star',
+                'buoi-duoc-phan-cong' => 'clipboard-check',
+            ],
+            DB::table('categories')->orderBy('id')->pluck('icon', 'slug')->all(),
+        );
     }
 }

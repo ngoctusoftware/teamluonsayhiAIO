@@ -14,20 +14,20 @@ class CategorySeeder extends Seeder
     {
         $timestamp = now();
         $categories = [
-            ['name' => 'Trang chủ', 'slug' => 'trang-chu'],
-            ['name' => 'Cửa hàng', 'slug' => 'cua-hang'],
-            ['name' => 'Tài liệu gốc', 'slug' => 'tai-lieu-goc'],
-            ['name' => 'Tuyển sinh', 'slug' => 'tuyen-sinh'],
-            ['name' => 'Học tập', 'slug' => 'hoc-tap'],
-            ['name' => 'Thư viện học liệu', 'slug' => 'thu-vien-hoc-lieu'],
-            ['name' => 'Lịch', 'slug' => 'lich'],
-            ['name' => 'Thông báo', 'slug' => 'thong-bao'],
-            ['name' => 'Cá nhân', 'slug' => 'ca-nhan'],
-            ['name' => 'Lịch học', 'slug' => 'lich-hoc'],
-            ['name' => 'Quản trị', 'slug' => 'quan-tri'],
-            ['name' => 'Phong trào', 'slug' => 'phong-trao'],
-            ['name' => 'Đánh giá site', 'slug' => 'danh-gia-site'],
-            ['name' => 'Buổi được phân công', 'slug' => 'buoi-duoc-phan-cong'],
+            ['name' => 'Trang chủ', 'slug' => 'trang-chu', 'icon' => 'home'],
+            ['name' => 'Cửa hàng', 'slug' => 'cua-hang', 'icon' => 'store'],
+            ['name' => 'Tài liệu gốc', 'slug' => 'tai-lieu-goc', 'icon' => 'file-text'],
+            ['name' => 'Tuyển sinh', 'slug' => 'tuyen-sinh', 'icon' => 'user-plus'],
+            ['name' => 'Học tập', 'slug' => 'hoc-tap', 'icon' => 'book-open'],
+            ['name' => 'Thư viện học liệu', 'slug' => 'thu-vien-hoc-lieu', 'icon' => 'library'],
+            ['name' => 'Lịch', 'slug' => 'lich', 'icon' => 'calendar'],
+            ['name' => 'Thông báo', 'slug' => 'thong-bao', 'icon' => 'bell'],
+            ['name' => 'Cá nhân', 'slug' => 'ca-nhan', 'icon' => 'user'],
+            ['name' => 'Lịch học', 'slug' => 'lich-hoc', 'icon' => 'calendar-days'],
+            ['name' => 'Quản trị', 'slug' => 'quan-tri', 'icon' => 'settings'],
+            ['name' => 'Phong trào', 'slug' => 'phong-trao', 'icon' => 'trophy'],
+            ['name' => 'Đánh giá site', 'slug' => 'danh-gia-site', 'icon' => 'star'],
+            ['name' => 'Buổi được phân công', 'slug' => 'buoi-duoc-phan-cong', 'icon' => 'clipboard-check'],
         ];
 
         $categories = array_map(
@@ -38,6 +38,6 @@ class CategorySeeder extends Seeder
             $categories,
         );
 
-        DB::table('categories')->upsert($categories, ['slug'], ['name', 'updated_at']);
+        DB::table('categories')->upsert($categories, ['slug'], ['name', 'icon', 'updated_at']);
     }
 }

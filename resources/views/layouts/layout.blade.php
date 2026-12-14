@@ -1,6 +1,5 @@
 <!doctype html>
 <html lang="vi">
-
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -33,47 +32,105 @@
                     <path d="m14.5 5.5-6.5 6.5 6.5 6.5" />
                 </svg>
             </button>
-           
-            <nav class="sidebar-nav" aria-label="Điều hướng chính">
-                @foreach ([
-                    ['route' => 'preface', 'label' => 'Trang chủ', 'icon' => 'home'],
-                    ['route' => 'books', 'label' => 'Sách', 'icon' => 'books'],
-                    ['route' => 'units', 'label' => 'Bài học', 'icon' => 'units'],
-                    ['route' => 'tests', 'label' => 'Bài kiểm tra', 'icon' => 'tests'],
-                    ['route' => 'comments', 'label' => 'Nhận xét', 'icon' => 'comments'],
-                ] as $item)
-                    @continue($item['route'] === 'tests' && !\App\Models\Progress::where('user_id', auth()->id())->whereNotNull('completed_at')->exists())
-                    <a @class([
-                        'sidebar-link',
-                        'is-active' => request()->routeIs($item['route'])
-                            || ($item['route'] === 'units' && request()->routeIs('lesson', 'complete', 'test', 'submit', 'result')),
-                        'is-disabled' => $item['route'] === 'units' && !session('book_id'),
-                    ]) href="{{ route($item['route']) }}"
-                        aria-label="{{ $item['label'] }}" title="{{ $item['label'] }}"
-                        @if ($item['route'] === 'units' && !session('book_id')) aria-disabled="true" @endif
-                        @if (request()->routeIs($item['route']) || ($item['route'] === 'units' && request()->routeIs('lesson', 'complete', 'test', 'submit', 'result'))) aria-current="page" @endif>
-                        <span class="sidebar-icon" aria-hidden="true">
-                            @switch($item['icon'])
-                                @case('home')
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" /></svg>
-                                    @break
-                                @case('books')
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 4.5A2.5 2.5 0 0 1 7.5 2H20v17H7.5A2.5 2.5 0 0 0 5 21.5z" /><path d="M5 4.5v17M9 6h7M9 10h7" /></svg>
-                                    @break
-                                @case('units')
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 0 4 22.5z" /><path d="M4 5.5v17M8 7h8M8 11h8" /></svg>
-                                    @break
-                                @case('tests')
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="4" width="14" height="18" rx="2" /><path d="M9 4V2h6v2M8 10h8M8 14h8M8 18h5" /></svg>
-                                    @break
-                                @case('comments')
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8A8.5 8.5 0 0 1 8.7 4a8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8z" /></svg>
-                            @endswitch
-                        </span>
-                        <span class="sidebar-label">{{ $item['label'] }}</span>
-                    </a>
-                @endforeach
-            </nav>
+
+            @auth
+                @php
+                    $sidebarCategories = auth()->user()->role?->categories()
+                        ->orderBy('categories.id')
+                        ->get() ?? collect();
+                    $categoryRoutes = [
+                        'trang-chu' => 'preface',
+                        'cua-hang' => 'books',
+                        'hoc-tap' => 'units',
+                        'danh-gia-site' => 'comments',
+                    ];
+                @endphp
+
+                <nav class="sidebar-nav" aria-label="Điều hướng chính">
+                    @foreach ($sidebarCategories as $category)
+                        @php
+                            $routeName = $categoryRoutes[$category->slug] ?? null;
+                            $icon = $category->icon;
+                            $isActive = $routeName && (
+                                request()->routeIs($routeName)
+                                || ($routeName === 'units' && request()->routeIs('lesson', 'complete', 'test', 'submit', 'result'))
+                            );
+                            $isDisabled = !$routeName || ($routeName === 'units' && !session('book_id'));
+                        @endphp
+
+                        @if ($routeName)
+                            <a @class([
+                                'sidebar-link',
+                                'is-active' => $isActive,
+                                'is-disabled' => $isDisabled,
+                            ]) href="{{ route($routeName) }}"
+                                aria-label="{{ $category->name }}" title="{{ $category->name }}"
+                                @if ($isDisabled) aria-disabled="true" @endif
+                                @if ($isActive) aria-current="page" @endif>
+                        @else
+                            <span class="sidebar-link is-disabled" aria-label="{{ $category->name }}"
+                                aria-disabled="true" title="{{ $category->name }}">
+                        @endif
+                            <span class="sidebar-icon" aria-hidden="true">
+                                @switch($icon)
+                                    @case('home')
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" /></svg>
+                                        @break
+                                    @case('store')
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 9h18l-1.5 12h-15z" /><path d="M7 9a5 5 0 0 1 10 0" /></svg>
+                                        @break
+                                    @case('file-text')
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><path d="M14 2v6h6M8 13h8M8 17h8" /></svg>
+                                        @break
+                                    @case('user-plus')
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3" /><path d="M3 20v-1a6 6 0 0 1 12 0v1M19 8v6M16 11h6" /></svg>
+                                        @break
+                                    @case('book-open')
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 7v14M12 7C9 4.5 5.5 4 3 5v14c2.5-1 6-.5 9 2M12 7c3-2.5 6.5-3 9-2v14c-2.5-1-6-.5-9 2" /></svg>
+                                        @break
+                                    @case('library')
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h16M6 5v15h12V5M9 9h6M9 13h6M9 17h6" /></svg>
+                                        @break
+                                    @case('calendar')
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M16 3v4M8 3v4M3 10h18" /></svg>
+                                        @break
+                                    @case('bell')
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4" /></svg>
+                                        @break
+                                    @case('user')
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></svg>
+                                        @break
+                                    @case('calendar-days')
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M16 3v4M8 3v4M3 10h18M8 14h.01M12 14h.01M16 14h.01M8 17h.01M12 17h.01" /></svg>
+                                        @break
+                                    @case('settings')
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3" /><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a8 8 0 0 1-1.6.9l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.6-.9l-1.7.7-1.4-2.4 1.4-1.1a8 8 0 0 1 0-2l-1.4-1.1 1.4-2.4 1.7.7a8 8 0 0 1 1.6-.9l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.6.9l1.7-.7 1.4 2.4-1.4 1.1a8 8 0 0 1 0 2z" /></svg>
+                                        @break
+                                    @case('trophy')
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v2a4 4 0 0 0 4 4M17 6h3v2a4 4 0 0 1-4 4" /></svg>
+                                        @break
+                                    @case('star')
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9z" /></svg>
+                                        @break
+                                    @case('clipboard-check')
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="4" width="14" height="18" rx="2" /><path d="M9 4V2h6v2M8 12l2.5 2.5L16 9" /></svg>
+                                        @break
+                                    @case('comments')
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8A8.5 8.5 0 0 1 8.7 4a8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8z" /></svg>
+                                        @break
+                                    @default
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h16M4 12h16M4 19h16" /></svg>
+                                @endswitch
+                            </span>
+                            <span class="sidebar-label">{{ $category->name }}</span>
+                        @if ($routeName)
+                            </a>
+                        @else
+                            </span>
+                        @endif
+                    @endforeach
+                </nav>
+            @endauth
 
             @auth
                 <div class="sidebar-account">
