@@ -33,9 +33,4 @@ Danh mục theo được phân theo vai trò
     - Tài liệu gốc
 
 
-1. Khách:     
-2. Phụ huynh:
-3. Học sinh:
-4. Admin
-5. Leader
-6. Referee
+Khách, Phụ huynh, Học sinh, Admin, Leader, Referee
