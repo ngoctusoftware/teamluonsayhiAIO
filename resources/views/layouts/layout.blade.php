@@ -49,28 +49,20 @@
                 <nav class="sidebar-nav" aria-label="Điều hướng chính">
                     @foreach ($sidebarCategories as $category)
                         @php
-                            $routeName = $categoryRoutes[$category->slug] ?? null;
+                            $routeName = $categoryRoutes[$category->slug] ?? 'categories.show';
                             $icon = $category->icon;
-                            $isActive = $routeName && (
+                            $href = route($routeName, $routeName === 'categories.show' ? $category->slug : []);
+                            $isActive = (
                                 request()->routeIs($routeName)
-                                || ($routeName === 'units' && request()->routeIs('lesson', 'complete', 'test', 'submit', 'result'))
-                            );
-                            $isDisabled = !$routeName || ($routeName === 'units' && !session('book_id'));
+                                && ($routeName !== 'categories.show' || request()->route('category')?->slug === $category->slug)
+                            ) || ($routeName === 'units' && request()->routeIs('lesson', 'complete', 'test', 'submit', 'result'));
                         @endphp
 
-                        @if ($routeName)
-                            <a @class([
-                                'sidebar-link',
-                                'is-active' => $isActive,
-                                'is-disabled' => $isDisabled,
-                            ]) href="{{ route($routeName) }}"
-                                aria-label="{{ $category->name }}" title="{{ $category->name }}"
-                                @if ($isDisabled) aria-disabled="true" @endif
-                                @if ($isActive) aria-current="page" @endif>
-                        @else
-                            <span class="sidebar-link is-disabled" aria-label="{{ $category->name }}"
-                                aria-disabled="true" title="{{ $category->name }}">
-                        @endif
+                        <a @class([
+                            'sidebar-link',
+                            'is-active' => $isActive,
+                        ]) href="{{ $href }}" aria-label="{{ $category->name }}" title="{{ $category->name }}"
+                            @if ($isActive) aria-current="page" @endif>
                             <span class="sidebar-icon" aria-hidden="true">
                                 @switch($icon)
                                     @case('home')
@@ -123,11 +115,7 @@
                                 @endswitch
                             </span>
                             <span class="sidebar-label">{{ $category->name }}</span>
-                        @if ($routeName)
-                            </a>
-                        @else
-                            </span>
-                        @endif
+                        </a>
                     @endforeach
                 </nav>
             @endauth
