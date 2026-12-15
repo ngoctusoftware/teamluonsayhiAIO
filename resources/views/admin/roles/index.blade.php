@@ -1,17 +1,20 @@
 @extends('layouts.layout')
 
 @section('content')
-    <section class="admin-page">
+    <section class="admin-page admin-list-page">
         <div class="admin-page-header">
             <div>
-                <!-- <p class="admin-eyebrow">Quản trị hệ thống</p> -->
-                <h1>Quản lý vai trò</h1>
-                <!-- <p class="admin-page-description">Thiết lập vai trò và quyền truy cập theo danh mục.</p> -->
+                <h1>
+                    <span class="admin-page-title-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24"><path d="M12 3 20 6v5c0 5-3.4 8.5-8 10-4.6-1.5-8-5-8-10V6l8-3Z" /><path d="m12 7 1.4 2.8 3.1.5-2.2 2.2.5 3.1-2.8-1.5-2.8 1.5.5-3.1-2.2-2.2 3.1-.5L12 7Z" /></svg>
+                    </span>
+                    <strong>QUẢN LÝ VAI TRÒ</strong>
+                </h1>
             </div>
             <div class="admin-toolbar">
                 <a class="admin-secondary-button" href="{{ route('admin.roles.export') }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 17v3h14v-3" /></svg>Export</a>
                 <button class="admin-secondary-button" type="button" data-modal-open="import-roles-modal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0L8 8m4-4 4 4M5 17v3h14v-3" /></svg>Import</button>
-                <button class="admin-primary-button" type="button" data-modal-open="create-role-modal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14m-7-7h14" /></svg>Thêm vai trò</button>
+                <button class="admin-primary-button" type="button" data-modal-open="create-role-modal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14m-7-7h14" /></svg></button>
             </div>
         </div>
 

@@ -20,7 +20,7 @@ class CategoryController extends Controller
     public function index(): View
     {
         return view('admin.categories.index', [
-            'categories' => Category::query()->withCount('roles')->orderBy('position')->orderBy('id')->paginate(15),
+            'categories' => Category::query()->withCount('roles')->orderBy('position')->orderBy('id')->paginate(10),
         ]);
     }
 

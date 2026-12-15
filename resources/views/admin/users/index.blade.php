@@ -1,12 +1,15 @@
 @extends('layouts.layout')
 
 @section('content')
-    <section class="admin-page">
+    <section class="admin-page admin-list-page">
         <div class="admin-page-header">
             <div>
-                <!-- <p class="admin-eyebrow">Quản trị hệ thống</p> -->
-                <h1>Quản lý người dùng</h1>
-                <!-- <p class="admin-page-description">Quản lý tài khoản và vai trò truy cập.</p> -->
+                <h1>
+                    <span class="admin-page-title-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" /></svg>
+                    </span>
+                    <strong>QUẢN LÝ NGƯỜI DÙNG</strong>
+                </h1>
             </div>
             <div class="admin-toolbar">
                 <a class="admin-secondary-button" href="{{ route('admin.users.export') }}" aria-label="Xuất CSV">
@@ -18,15 +21,13 @@
                     Import
                 </button>
                 <button class="admin-primary-button" type="button" data-modal-open="create-user-modal">
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14m-7-7h14" /></svg>
-                    Thêm người dùng
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14m-7-7h14" /></svg>                    
                 </button>
             </div>
         </div>
 
-        <div class="admin-table-card">
-            <div class="admin-table-meta"><span>{{ $users->total() }} người dùng</span></div>
-            <div class="admin-table-wrap">
+        <div class="admin-table-card">            
+            <div class="admin-table-wrap">                
                 <table class="admin-table">
                     <thead>
                         <tr><th>Người dùng</th><th>Vai trò</th><th>Quyền quản trị</th><th>Ngày tạo</th><th class="text-end">Thao tác</th></tr>
@@ -37,7 +38,7 @@
                                 <td>
                                     <div class="admin-identity">
                                         <span class="admin-avatar">{{ mb_strtoupper(mb_substr($user->name, 0, 1)) }}</span>
-                                        <span><strong>{{ $user->name }}</strong><small>{{ $user->email }}</small></span>
+                                        <span><strong>{{ $user->name }}</strong></span>
                                     </div>
                                 </td>
                                 <td><span class="admin-role-chip">{{ $user->role?->name ?? 'Chưa gán' }}</span></td>

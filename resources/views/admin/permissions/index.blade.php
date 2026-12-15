@@ -1,11 +1,14 @@
 @extends('layouts.layout')
 @section('content')
-    <section class="admin-page">
+    <section class="admin-page admin-list-page">
         <div class="admin-page-header">
             <div>
-                <!-- <p class="admin-eyebrow">Quản trị hệ thống</p> -->
-                <h1>Quản lý phân quyền</h1>
-                <!-- <p class="admin-page-description">Cấp quyền truy cập danh mục theo từng vai trò.</p> -->
+                <h1>
+                    <span class="admin-page-title-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24"><path d="M12 3 20 6v5c0 5-3.4 8.5-8 10-4.6-1.5-8-5-8-10V6l8-3Z" /><path d="m9 12 2 2 4-4" /></svg>
+                    </span>
+                    <strong>QUẢN LÝ PHÂN QUYỀN</strong>
+                </h1>
             </div>
             <div class="admin-toolbar">
                 <a class="admin-secondary-button" href="{{ route('admin.permissions.export') }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 17v3h14v-3" /></svg>Export</a>

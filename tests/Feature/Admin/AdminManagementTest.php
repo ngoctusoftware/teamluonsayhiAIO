@@ -9,6 +9,7 @@ use Database\Seeders\CategorySeeder;
 use Database\Seeders\RoleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
 
@@ -166,6 +167,42 @@ class AdminManagementTest extends TestCase
                 ->assertSee('Import')
                 ->assertSee('admin-modal')
                 ->assertSee('admin-icon-button');
+        }
+    }
+
+    public function test_admin_list_pages_limit_each_page_to_ten_records(): void
+    {
+        $this->seed([RoleSeeder::class, CategorySeeder::class]);
+        $admin = User::factory()->create([
+            'role_id' => Role::query()->where('slug', 'admin')->value('id'),
+        ]);
+        User::factory()->count(11)->create();
+
+        foreach (range(1, 11) as $index) {
+            Role::query()->create([
+                'name' => "Test role {$index}",
+                'slug' => "test-role-{$index}",
+            ]);
+            Category::query()->create([
+                'name' => "Test category {$index}",
+                'slug' => "test-category-{$index}",
+                'position' => 18 + $index,
+            ]);
+        }
+
+        foreach ([
+            'users' => 'users',
+            'roles' => 'roles',
+            'categories' => 'categories',
+        ] as $section => $viewDataKey) {
+            $this->actingAs($admin)
+                ->get(route("admin.{$section}.index"))
+                ->assertOk()
+                ->assertViewHas(
+                    $viewDataKey,
+                    fn (LengthAwarePaginator $paginator): bool => $paginator->count() === 10
+                        && $paginator->hasMorePages(),
+                );
         }
     }
 

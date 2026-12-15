@@ -20,7 +20,7 @@ class UserController extends Controller
     public function index(): View
     {
         return view('admin.users.index', [
-            'users' => User::query()->with('role')->latest('id')->paginate(15),
+            'users' => User::query()->with('role')->latest('id')->paginate(10),
             'roles' => Role::query()->orderBy('name')->get(),
         ]);
     }

@@ -20,7 +20,7 @@ class RoleController extends Controller
     public function index(): View
     {
         return view('admin.roles.index', [
-            'roles' => Role::query()->withCount(['users', 'categories'])->latest('id')->paginate(15),
+            'roles' => Role::query()->withCount(['users', 'categories'])->latest('id')->paginate(10),
         ]);
     }
 

@@ -559,10 +559,46 @@ body.app-layout.sidebar-collapsed .sidebar-account {
     gap: 12px;
 }
 
-.admin-page-header h1 {
+.admin-page-header h1, .admin-page-header h3 {
+    display: flex;
+    align-items: center;
+    gap: 12px;
     margin: 0;
     color: var(--ink);
-    font-size: 1.55rem;
+    font-size: 1rem;
+}
+
+.admin-list-page {
+    width: 100%;
+    max-width: none;
+}
+
+.admin-list-page .admin-table-card,
+.admin-list-page .admin-table-wrap,
+.admin-list-page .admin-table {
+    width: 100%;
+}
+
+.admin-page-title-icon {
+    display: grid;
+    width: 40px;
+    height: 40px;
+    flex: none;
+    place-items: center;
+    border: 1px solid #f1dce8;
+    border-radius: 11px;
+    background: #fff3f8;
+    color: var(--rose);
+}
+
+.admin-page-title-icon svg {
+    width: 21px;
+    height: 21px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
 }
 
 .admin-eyebrow {
@@ -830,7 +866,7 @@ body.app-layout.sidebar-collapsed .sidebar-account {
 .admin-table-card {
     overflow: hidden;
     border: 1px solid #e8e4e8;
-    border-radius: 15px;
+    border-radius: 5px;
     background: var(--paper);
     box-shadow: 0 12px 34px #29202b08;
 }
@@ -1028,11 +1064,13 @@ body.app-layout.sidebar-collapsed .sidebar-account {
 }
 
 .admin-pagination {
-    padding: 12px 16px;
+    padding: 14px 18px;
     border-top: 1px solid #eeebee;
+    background-color: transparent;
 }
 
 .admin-pagination nav {
+    width: 100%;
     margin: 0;
 }
 
@@ -1041,7 +1079,122 @@ body.app-layout.sidebar-collapsed .sidebar-account {
 }
 
 .admin-pagination nav > div:last-child {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 16px;
+    justify-content: space-between;
+    width: 100%;
+}
+
+.admin-pagination nav > div:last-child > div:first-child {
+    color: #827a85;
+    font-size: .8rem;
+}
+
+.admin-pagination nav > div:last-child > div:first-child p {
+    margin: 0;
+    line-height: 1.5;
+}
+
+.admin-pagination nav > div:last-child > div:first-child p span {
+    color: #4b4650;
+    font-weight: 700;
+}
+
+.admin-pagination nav > div:last-child > div:last-child > span {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
     justify-content: flex-end;
+    gap: 3px;
+    padding: 4px;
+    border: 1px solid #eee9ef;
+    border-radius: 12px;
+    background: #f8f6f9;
+    box-shadow: none;
+}
+
+.admin-pagination nav a,
+.admin-pagination nav [aria-disabled="true"]:not([aria-label]) > span,
+.admin-pagination nav [aria-disabled="true"][aria-label] > span,
+.admin-pagination nav [aria-current="page"] > span {
+    display: inline-flex;
+    min-width: 34px;
+    height: 34px;
+    align-items: center;
+    justify-content: center;
+    padding: 0 9px;
+    border: 1px solid transparent;
+    border-radius: 9px;
+    background: transparent;
+    color: #655d69;
+    font-size: .75rem;
+    font-weight: 650;
+    line-height: 1;
+    text-decoration: none;
+    transition: background-color .15s ease, border-color .15s ease, color .15s ease, box-shadow .15s ease, transform .15s ease;
+}
+
+.admin-pagination nav svg {
+    display: block;
+    width: 16px;
+    height: 16px;
+}
+
+.admin-pagination nav a:hover {
+    border-color: #e4b7ce;
+    background: #fff;
+    color: var(--rose);
+    box-shadow: 0 2px 6px #84274e14;
+    transform: translateY(-1px);
+}
+
+.admin-pagination nav a:focus-visible {
+    position: relative;
+    z-index: 1;
+    outline: 3px solid #f1d4e4;
+    outline-offset: 2px;
+}
+
+.admin-pagination nav [aria-current="page"] > span {
+    border-color: var(--rose);
+    background: var(--rose);
+    color: #fff;
+    box-shadow: 0 3px 8px #84274e2e;
+}
+
+.admin-pagination nav [aria-disabled="true"][aria-label] > span {
+    background: transparent;
+    color: #aaa3ad;
+    cursor: not-allowed;
+}
+
+.admin-pagination nav [aria-disabled="true"]:not([aria-label]) > span {
+    min-width: 28px;
+    padding: 0 4px;
+    border-color: transparent;
+    background: transparent;
+    color: #918995;
+    cursor: default;
+}
+
+@media (max-width: 680px) {
+    .admin-pagination {
+        padding: 12px;
+    }
+
+    .admin-pagination nav > div:last-child {
+        align-items: center;
+        flex-direction: row;
+        gap: 10px;
+    }
+
+    .admin-pagination nav > div:last-child > div:last-child > span {
+        justify-content: flex-end;
+        gap: 2px;
+        padding: 3px;
+    }
 }
 
 .admin-modal {
