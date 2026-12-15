@@ -18,8 +18,7 @@
             </div>
         </div>
 
-        <div class="admin-table-card">
-            <div class="admin-table-meta"><span>{{ $roles->total() }} vai trò</span></div>
+        <div class="admin-table-card">            
             <div class="admin-table-wrap">
                 <table class="admin-table">
                     <thead><tr><th>Vai trò</th><th>Slug</th><th>Người dùng</th><th>Danh mục được cấp</th><th class="text-end">Thao tác</th></tr></thead>
