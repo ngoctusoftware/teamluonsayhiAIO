@@ -4,11 +4,16 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Role;
+use App\Support\AdminCsv;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class RoleController extends Controller
 {
@@ -17,11 +22,6 @@ class RoleController extends Controller
         return view('admin.roles.index', [
             'roles' => Role::query()->withCount(['users', 'categories'])->latest('id')->paginate(15),
         ]);
-    }
-
-    public function create(): View
-    {
-        return view('admin.roles.form');
     }
 
     public function store(Request $request): RedirectResponse
@@ -35,11 +35,6 @@ class RoleController extends Controller
         Role::query()->create($validated);
 
         return redirect()->route('admin.roles.index')->with('status', 'Đã tạo vai trò.');
-    }
-
-    public function edit(Role $role): View
-    {
-        return view('admin.roles.form', ['role' => $role]);
     }
 
     public function update(Request $request, Role $role): RedirectResponse
@@ -61,5 +56,72 @@ class RoleController extends Controller
         $role->delete();
 
         return redirect()->route('admin.roles.index')->with('status', 'Đã xóa vai trò.');
+    }
+
+    public function export(): StreamedResponse
+    {
+        $roles = Role::query()->orderBy('id')->cursor();
+
+        return AdminCsv::download('vai-tro.csv', ['name', 'slug'], $roles->map(
+            static fn (Role $role): array => [$role->name, $role->slug],
+        ));
+    }
+
+    public function import(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'file' => ['required', 'file', 'extensions:csv,txt', 'max:10240'],
+        ]);
+        $rows = AdminCsv::parse($validated['file'], ['name', 'slug']);
+        $validatedRows = [];
+        $errors = [];
+        $seenSlugs = [];
+        $seenNames = [];
+
+        foreach ($rows as $index => $row) {
+            $slug = Str::slug($row['slug']);
+            $normalizedName = strtolower($row['name']);
+
+            if (isset($seenSlugs[$slug]) || isset($seenNames[$normalizedName])) {
+                $errors[] = 'Dòng '.($index + 2).': tên hoặc slug bị lặp trong tệp.';
+
+                continue;
+            }
+            $seenSlugs[$slug] = true;
+            $seenNames[$normalizedName] = true;
+
+            $role = Role::query()->where('slug', $slug)->first();
+            $validator = Validator::make($row, [
+                'name' => [
+                    'required',
+                    'string',
+                    'max:100',
+                    Rule::unique('roles', 'name')->ignore($role?->id),
+                ],
+                'slug' => ['required', 'string', 'max:100'],
+            ]);
+
+            if ($validator->fails()) {
+                $errors[] = 'Dòng '.($index + 2).': '.$validator->errors()->first();
+
+                continue;
+            }
+
+            $data = $validator->validated();
+            $data['slug'] = Str::slug($data['slug']);
+            $validatedRows[] = [$data, $role];
+        }
+
+        if ($errors !== []) {
+            throw ValidationException::withMessages(['file' => implode(' ', $errors)]);
+        }
+
+        DB::transaction(function () use ($validatedRows): void {
+            foreach ($validatedRows as [$row]) {
+                Role::query()->updateOrCreate(['slug' => $row['slug']], ['name' => $row['name']]);
+            }
+        });
+
+        return redirect()->route('admin.roles.index')->with('status', 'Đã nhập '.count($validatedRows).' vai trò.');
     }
 }

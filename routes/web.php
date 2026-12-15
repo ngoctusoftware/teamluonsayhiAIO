@@ -45,9 +45,17 @@ Route::prefix('admin')
     ->middleware(['auth', 'ensure.admin'])
     ->group(function (): void {
         Route::get('/', DashboardController::class)->name('dashboard');
-        Route::resource('users', AdminUserController::class)->except(['show']);
-        Route::resource('roles', AdminRoleController::class)->except(['show']);
-        Route::resource('categories', AdminCategoryController::class)->except(['show']);
+        Route::get('users/export', [AdminUserController::class, 'export'])->name('users.export');
+        Route::post('users/import', [AdminUserController::class, 'import'])->name('users.import');
+        Route::resource('users', AdminUserController::class)->except(['create', 'edit', 'show']);
+        Route::get('roles/export', [AdminRoleController::class, 'export'])->name('roles.export');
+        Route::post('roles/import', [AdminRoleController::class, 'import'])->name('roles.import');
+        Route::resource('roles', AdminRoleController::class)->except(['create', 'edit', 'show']);
+        Route::get('categories/export', [AdminCategoryController::class, 'export'])->name('categories.export');
+        Route::post('categories/import', [AdminCategoryController::class, 'import'])->name('categories.import');
+        Route::resource('categories', AdminCategoryController::class)->except(['create', 'edit', 'show']);
         Route::get('permissions', [PermissionController::class, 'index'])->name('permissions.index');
+        Route::get('permissions/export', [PermissionController::class, 'export'])->name('permissions.export');
+        Route::post('permissions/import', [PermissionController::class, 'import'])->name('permissions.import');
         Route::patch('permissions/{role}', [PermissionController::class, 'update'])->name('permissions.update');
     });

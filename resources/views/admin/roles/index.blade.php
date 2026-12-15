@@ -3,31 +3,77 @@
 @section('content')
     <section class="admin-page">
         <div class="admin-page-header">
-            <div><p class="admin-eyebrow">Quản trị</p><h1>Quản lý vai trò</h1></div>
-            <a class="admin-primary-button" href="{{ route('admin.roles.create') }}">Thêm vai trò</a>
+            <div>
+                <!-- <p class="admin-eyebrow">Quản trị hệ thống</p> -->
+                <h1>Quản lý vai trò</h1>
+                <!-- <p class="admin-page-description">Thiết lập vai trò và quyền truy cập theo danh mục.</p> -->
+            </div>
+            <div class="admin-toolbar">
+                <a class="admin-secondary-button" href="{{ route('admin.roles.export') }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 17v3h14v-3" /></svg>Export</a>
+                <button class="admin-secondary-button" type="button" data-modal-open="import-roles-modal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0L8 8m4-4 4 4M5 17v3h14v-3" /></svg>Import</button>
+                <button class="admin-primary-button" type="button" data-modal-open="create-role-modal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14m-7-7h14" /></svg>Thêm vai trò</button>
+            </div>
         </div>
-        <div class="admin-table-wrap">
-            <table class="admin-table">
-                <thead><tr><th>Tên vai trò</th><th>Slug</th><th>Người dùng</th><th>Danh mục</th><th class="text-end">Thao tác</th></tr></thead>
-                <tbody>
-                    @forelse ($roles as $role)
-                        <tr>
-                            <td>{{ $role->name }}</td><td><code>{{ $role->slug }}</code></td><td>{{ $role->users_count }}</td><td>{{ $role->categories_count }}</td>
-                            <td class="text-end">
-                                <div class="admin-actions">
-                                    <a href="{{ route('admin.roles.edit', $role) }}">Sửa</a>
-                                    <form method="POST" action="{{ route('admin.roles.destroy', $role) }}" onsubmit="return confirm('Xóa vai trò này?')">
-                                        @csrf @method('DELETE') <button type="submit">Xóa</button>
-                                    </form>
-                                </div>
-                            </td>
-                        </tr>
-                    @empty
-                        <tr><td colspan="5" class="admin-empty">Chưa có vai trò.</td></tr>
-                    @endforelse
-                </tbody>
-            </table>
+
+        <div class="admin-table-card">
+            <div class="admin-table-meta"><span>{{ $roles->total() }} vai trò</span></div>
+            <div class="admin-table-wrap">
+                <table class="admin-table">
+                    <thead><tr><th>Vai trò</th><th>Slug</th><th>Người dùng</th><th>Danh mục được cấp</th><th class="text-end">Thao tác</th></tr></thead>
+                    <tbody>
+                        @forelse ($roles as $role)
+                            <tr>
+                                <td><div class="admin-primary-cell"><strong>{{ $role->name }}</strong><small>Vai trò hệ thống</small></div></td>
+                                <td><code class="admin-code-chip">{{ $role->slug }}</code></td>
+                                <td>{{ number_format($role->users_count) }}</td>
+                                <td>{{ number_format($role->categories_count) }}</td>
+                                <td class="text-end"><div class="admin-actions">
+                                    <button class="admin-icon-button" type="button" data-modal-open="edit-role-{{ $role->id }}" aria-label="Sửa vai trò {{ $role->name }}" title="Sửa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 5 5 5M4 20l4.5-1 10-10a2.1 2.1 0 0 0-3-3l-10 10L4 20Z" /></svg></button>
+                                    <form method="POST" action="{{ route('admin.roles.destroy', $role) }}" onsubmit="return confirm('Xóa vai trò này?')">@csrf @method('DELETE')<button class="admin-icon-button is-danger" type="submit" aria-label="Xóa vai trò {{ $role->name }}" title="Xóa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6m4-6v6M5 7l1 14h12l1-14M9 7V4h6v3" /></svg></button></form>
+                                </div></td>
+                            </tr>
+                        @empty
+                            <tr><td colspan="5" class="admin-empty">Chưa có vai trò.</td></tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+            <div class="admin-pagination">{{ $roles->links() }}</div>
         </div>
-        {{ $roles->links() }}
     </section>
+
+    <dialog class="admin-modal" id="create-role-modal" aria-labelledby="create-role-title">
+        <form class="admin-modal-content" method="POST" action="{{ route('admin.roles.store') }}">@csrf
+            <input type="hidden" name="_modal" value="create-role-modal">
+            <header class="admin-modal-header"><div><p class="admin-eyebrow">Vai trò</p><h2 id="create-role-title">Thêm vai trò</h2></div><button class="admin-modal-close" type="button" data-modal-close aria-label="Đóng">×</button></header>
+            <div class="admin-modal-body admin-form-grid">
+                <label>Tên vai trò<input name="name" value="{{ old('_modal') === 'create-role-modal' ? old('name') : '' }}" required maxlength="100"></label>
+                <label>Slug <small>Bỏ trống để tự tạo</small><input name="slug" value="{{ old('_modal') === 'create-role-modal' ? old('slug') : '' }}" maxlength="100"></label>
+            </div>
+            <footer class="admin-modal-footer"><button class="admin-secondary-button" type="button" data-modal-close>Hủy</button><button class="admin-primary-button" type="submit">Tạo vai trò</button></footer>
+        </form>
+    </dialog>
+
+    @foreach ($roles as $role)
+        <dialog class="admin-modal" id="edit-role-{{ $role->id }}" aria-labelledby="edit-role-title-{{ $role->id }}">
+            <form class="admin-modal-content" method="POST" action="{{ route('admin.roles.update', $role) }}">@csrf @method('PUT')
+                <input type="hidden" name="_modal" value="edit-role-{{ $role->id }}">
+                <header class="admin-modal-header"><div><p class="admin-eyebrow">Vai trò</p><h2 id="edit-role-title-{{ $role->id }}">Cập nhật vai trò</h2></div><button class="admin-modal-close" type="button" data-modal-close aria-label="Đóng">×</button></header>
+                <div class="admin-modal-body admin-form-grid">
+                    <label>Tên vai trò<input name="name" value="{{ old('_modal') === 'edit-role-'.$role->id ? old('name', $role->name) : $role->name }}" required maxlength="100"></label>
+                    <label>Slug<input name="slug" value="{{ old('_modal') === 'edit-role-'.$role->id ? old('slug', $role->slug) : $role->slug }}" maxlength="100"></label>
+                </div>
+                <footer class="admin-modal-footer"><button class="admin-secondary-button" type="button" data-modal-close>Hủy</button><button class="admin-primary-button" type="submit">Lưu thay đổi</button></footer>
+            </form>
+        </dialog>
+    @endforeach
+
+    <dialog class="admin-modal" id="import-roles-modal" aria-labelledby="import-roles-title">
+        <form class="admin-modal-content" method="POST" action="{{ route('admin.roles.import') }}" enctype="multipart/form-data">@csrf
+            <input type="hidden" name="_modal" value="import-roles-modal">
+            <header class="admin-modal-header"><div><p class="admin-eyebrow">CSV · tối đa 10 MB</p><h2 id="import-roles-title">Nhập vai trò</h2></div><button class="admin-modal-close" type="button" data-modal-close aria-label="Đóng">×</button></header>
+            <div class="admin-modal-body"><p class="admin-import-help">Cột bắt buộc: <code>name,slug</code>. Vai trò có slug trùng sẽ được cập nhật.</p><label class="admin-file-input">Chọn tệp CSV<input type="file" name="file" accept=".csv,.txt" required></label></div>
+            <footer class="admin-modal-footer"><button class="admin-secondary-button" type="button" data-modal-close>Hủy</button><button class="admin-primary-button" type="submit">Nhập dữ liệu</button></footer>
+        </form>
+    </dialog>
 @endsection

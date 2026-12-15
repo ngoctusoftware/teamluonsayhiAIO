@@ -4,11 +4,16 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Category;
+use App\Support\AdminCsv;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class CategoryController extends Controller
 {
@@ -17,11 +22,6 @@ class CategoryController extends Controller
         return view('admin.categories.index', [
             'categories' => Category::query()->withCount('roles')->orderBy('position')->orderBy('id')->paginate(15),
         ]);
-    }
-
-    public function create(): View
-    {
-        return view('admin.categories.form');
     }
 
     public function store(Request $request): RedirectResponse
@@ -37,11 +37,6 @@ class CategoryController extends Controller
         Category::query()->create($validated);
 
         return redirect()->route('admin.categories.index')->with('status', 'Đã tạo danh mục.');
-    }
-
-    public function edit(Category $category): View
-    {
-        return view('admin.categories.form', ['category' => $category]);
     }
 
     public function update(Request $request, Category $category): RedirectResponse
@@ -62,5 +57,90 @@ class CategoryController extends Controller
         $category->delete();
 
         return redirect()->route('admin.categories.index')->with('status', 'Đã xóa danh mục.');
+    }
+
+    public function export(): StreamedResponse
+    {
+        $categories = Category::query()->orderBy('position')->orderBy('id')->cursor();
+
+        return AdminCsv::download('danh-muc.csv', ['name', 'slug', 'icon', 'position'], $categories->map(
+            static fn (Category $category): array => [
+                $category->name,
+                $category->slug,
+                $category->icon ?? '',
+                $category->position,
+            ],
+        ));
+    }
+
+    public function import(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'file' => ['required', 'file', 'extensions:csv,txt', 'max:10240'],
+        ]);
+        $rows = AdminCsv::parse($validated['file'], ['name', 'slug', 'icon', 'position']);
+        $validatedRows = [];
+        $errors = [];
+        $seenSlugs = [];
+        $seenNames = [];
+
+        foreach ($rows as $index => $row) {
+            $slug = Str::slug($row['slug']);
+            $normalizedName = strtolower($row['name']);
+            $row['position'] = $row['position'] === '' ? null : $row['position'];
+
+            if (isset($seenSlugs[$slug]) || isset($seenNames[$normalizedName])) {
+                $errors[] = 'Dòng '.($index + 2).': tên hoặc slug bị lặp trong tệp.';
+
+                continue;
+            }
+            $seenSlugs[$slug] = true;
+            $seenNames[$normalizedName] = true;
+
+            $category = Category::query()->where('slug', $slug)->first();
+            $validator = Validator::make($row, [
+                'name' => [
+                    'required',
+                    'string',
+                    'max:100',
+                    Rule::unique('categories', 'name')->ignore($category?->id),
+                ],
+                'slug' => ['required', 'string', 'max:100'],
+                'icon' => ['nullable', 'string', 'max:50'],
+                'position' => ['nullable', 'integer', 'min:1'],
+            ]);
+
+            if ($validator->fails()) {
+                $errors[] = 'Dòng '.($index + 2).': '.$validator->errors()->first();
+
+                continue;
+            }
+
+            $data = $validator->validated();
+            $data['slug'] = Str::slug($data['slug']);
+            $validatedRows[] = [$data, $category];
+        }
+
+        if ($errors !== []) {
+            throw ValidationException::withMessages(['file' => implode(' ', $errors)]);
+        }
+
+        DB::transaction(function () use ($validatedRows): void {
+            foreach ($validatedRows as [$row, $category]) {
+                if ($category) {
+                    if ($row['position'] === null) {
+                        unset($row['position']);
+                    }
+                    $category->update($row);
+
+                    continue;
+                }
+
+                $row['position'] ??= (Category::query()->max('position') ?? 0) + 1;
+                Category::query()->create($row);
+            }
+        });
+
+        return redirect()->route('admin.categories.index')->with('status', 'Đã nhập '.count($validatedRows).' danh mục.');
     }
 }

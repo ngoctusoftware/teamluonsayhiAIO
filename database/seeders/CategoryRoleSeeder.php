@@ -20,6 +20,12 @@ class CategoryRoleSeeder extends Seeder
             'parent' => ['hoc-tap', 'thu-vien-hoc-lieu', 'lich', 'thong-bao', 'ca-nhan'],
             'student' => ['hoc-tap', 'thu-vien-hoc-lieu', 'lich-hoc', 'thong-bao'],
             'admin' => ['quan-tri', 'thu-vien-hoc-lieu', 'phong-trao', 'lich', 'danh-gia-site'],
+            'root' => [
+                'quan-ly-nguoi-dung',
+                'quan-ly-vai-tro',
+                'quan-ly-danh-muc',
+                'quan-ly-phan-quyen',
+            ],
             'leader' => ['buoi-duoc-phan-cong', 'danh-gia-site'],
             'referee' => ['buoi-duoc-phan-cong', 'danh-gia-site'],
         ];

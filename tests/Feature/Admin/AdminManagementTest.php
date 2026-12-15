@@ -5,8 +5,11 @@ namespace Tests\Feature\Admin;
 use App\Models\Category;
 use App\Models\Role;
 use App\Models\User;
+use Database\Seeders\CategorySeeder;
 use Database\Seeders\RoleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
 
 class AdminManagementTest extends TestCase
@@ -40,6 +43,19 @@ class AdminManagementTest extends TestCase
         ]);
 
         $this->actingAs($admin)
+            ->get(route('admin.dashboard'))
+            ->assertOk();
+    }
+
+    public function test_root_role_grants_admin_access(): void
+    {
+        $this->seed(RoleSeeder::class);
+        $root = User::factory()->create([
+            'role_id' => Role::query()->where('slug', 'root')->value('id'),
+            'is_admin' => false,
+        ]);
+
+        $this->actingAs($root)
             ->get(route('admin.dashboard'))
             ->assertOk();
     }
@@ -133,5 +149,177 @@ class AdminManagementTest extends TestCase
             ->assertRedirect(route('admin.permissions.index'));
 
         $this->assertTrue($studentRole->categories()->whereKey($category->id)->exists());
+    }
+
+    public function test_admin_list_pages_render_modal_controls_and_csv_actions(): void
+    {
+        $this->seed([RoleSeeder::class, CategorySeeder::class]);
+        $admin = User::factory()->create([
+            'role_id' => Role::query()->where('slug', 'admin')->value('id'),
+        ]);
+
+        foreach (['users', 'roles', 'categories', 'permissions'] as $section) {
+            $this->actingAs($admin)
+                ->get(route("admin.{$section}.index"))
+                ->assertOk()
+                ->assertSee('Export')
+                ->assertSee('Import')
+                ->assertSee('admin-modal')
+                ->assertSee('admin-icon-button');
+        }
+    }
+
+    public function test_admin_can_import_users_from_csv_without_exposing_passwords_in_export(): void
+    {
+        $this->seed(RoleSeeder::class);
+        $admin = User::factory()->create([
+            'role_id' => Role::query()->where('slug', 'admin')->value('id'),
+        ]);
+
+        $this->actingAs($admin)
+            ->post(route('admin.users.import'), [
+                '_modal' => 'import-users-modal',
+                'file' => UploadedFile::fake()->createWithContent(
+                    'users.csv',
+                    "name,email,password,role_slug,is_admin\nImported User,imported@example.com,secret123,parent,1\n",
+                ),
+            ])
+            ->assertRedirect(route('admin.users.index'));
+
+        $importedUser = User::query()->where('email', 'imported@example.com')->firstOrFail();
+        $this->assertSame(true, $importedUser->is_admin);
+        $this->assertSame(true, Hash::check('secret123', $importedUser->password));
+
+        $this->actingAs($admin)
+            ->get(route('admin.users.export'))
+            ->assertDownload('nguoi-dung.csv')
+            ->assertStreamedContent(
+                "\xEF\xBB\xBFname,email,password,role_slug,is_admin\n".
+                "\"{$admin->name}\",{$admin->email},,admin,0\n".
+                "\"Imported User\",imported@example.com,,parent,1\n",
+            );
+    }
+
+    public function test_admin_can_import_roles_and_categories_from_csv(): void
+    {
+        $this->seed(RoleSeeder::class);
+        $admin = User::factory()->create([
+            'role_id' => Role::query()->where('slug', 'admin')->value('id'),
+        ]);
+
+        $this->actingAs($admin)
+            ->post(route('admin.roles.import'), [
+                'file' => UploadedFile::fake()->createWithContent(
+                    'roles.csv',
+                    "name,slug\nContent Editor,content-editor\n",
+                ),
+            ])
+            ->assertRedirect(route('admin.roles.index'));
+
+        $this->actingAs($admin)
+            ->post(route('admin.categories.import'), [
+                'file' => UploadedFile::fake()->createWithContent(
+                    'categories.csv',
+                    "name,slug,icon,position\nResources,resources,library,19\n",
+                ),
+            ])
+            ->assertRedirect(route('admin.categories.index'));
+
+        $this->assertDatabaseHas('roles', ['name' => 'Content Editor', 'slug' => 'content-editor']);
+        $this->assertDatabaseHas('categories', [
+            'name' => 'Resources',
+            'slug' => 'resources',
+            'icon' => 'library',
+            'position' => 19,
+        ]);
+    }
+
+    public function test_importing_existing_user_with_blank_password_keeps_password_and_clears_role(): void
+    {
+        $this->seed(RoleSeeder::class);
+        $admin = User::factory()->create([
+            'role_id' => Role::query()->where('slug', 'admin')->value('id'),
+        ]);
+        $existingUser = User::factory()->create([
+            'email' => 'existing@example.com',
+            'role_id' => Role::query()->where('slug', 'parent')->value('id'),
+            'password' => 'old-password',
+        ]);
+        $existingPassword = $existingUser->password;
+
+        $this->actingAs($admin)
+            ->post(route('admin.users.import'), [
+                'file' => UploadedFile::fake()->createWithContent(
+                    'users.csv',
+                    "name,email,password,role_slug,is_admin\nExisting User,existing@example.com,,,0\n",
+                ),
+            ])
+            ->assertRedirect(route('admin.users.index'));
+
+        $existingUser->refresh();
+        $this->assertSame($existingPassword, $existingUser->password);
+        $this->assertNull($existingUser->role_id);
+    }
+
+    public function test_admin_can_import_role_permissions_from_csv(): void
+    {
+        $this->seed([RoleSeeder::class, CategorySeeder::class]);
+        $admin = User::factory()->create([
+            'role_id' => Role::query()->where('slug', 'admin')->value('id'),
+        ]);
+        $root = Role::query()->where('slug', 'root')->firstOrFail();
+        $category = Category::query()->where('slug', 'quan-ly-nguoi-dung')->firstOrFail();
+
+        $this->actingAs($admin)
+            ->post(route('admin.permissions.import'), [
+                'file' => UploadedFile::fake()->createWithContent(
+                    'permissions.csv',
+                    "role_slug,category_slug,allowed\nroot,quan-ly-nguoi-dung,1\n",
+                ),
+            ])
+            ->assertRedirect(route('admin.permissions.index'));
+
+        $this->assertTrue($root->categories()->whereKey($category->id)->exists());
+    }
+
+    public function test_admin_import_rejects_duplicate_csv_rows_without_writing_any_records(): void
+    {
+        $this->seed(RoleSeeder::class);
+        $admin = User::factory()->create([
+            'role_id' => Role::query()->where('slug', 'admin')->value('id'),
+        ]);
+
+        $this->actingAs($admin)
+            ->from(route('admin.roles.index'))
+            ->post(route('admin.roles.import'), [
+                '_modal' => 'import-roles-modal',
+                'file' => UploadedFile::fake()->createWithContent(
+                    'roles.csv',
+                    "name,slug\nContent Editor,content-editor\nContent Editor,another-slug\n",
+                ),
+            ])
+            ->assertSessionHasErrors('file');
+
+        $this->assertDatabaseMissing('roles', ['slug' => 'content-editor']);
+    }
+
+    public function test_admin_can_export_all_management_lists_as_csv(): void
+    {
+        $this->seed([RoleSeeder::class, CategorySeeder::class]);
+        $admin = User::factory()->create([
+            'role_id' => Role::query()->where('slug', 'admin')->value('id'),
+        ]);
+
+        foreach ([
+            'users' => 'nguoi-dung.csv',
+            'roles' => 'vai-tro.csv',
+            'categories' => 'danh-muc.csv',
+            'permissions' => 'phan-quyen.csv',
+        ] as $section => $filename) {
+            $this->actingAs($admin)
+                ->get(route("admin.{$section}.export"))
+                ->assertDownload($filename)
+                ->assertStreamed();
+        }
     }
 }

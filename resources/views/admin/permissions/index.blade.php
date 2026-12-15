@@ -1,29 +1,66 @@
 @extends('layouts.layout')
-
 @section('content')
     <section class="admin-page">
         <div class="admin-page-header">
-            <div><p class="admin-eyebrow">Quản trị</p><h1>Quản lý phân quyền</h1></div>
+            <div>
+                <!-- <p class="admin-eyebrow">Quản trị hệ thống</p> -->
+                <h1>Quản lý phân quyền</h1>
+                <!-- <p class="admin-page-description">Cấp quyền truy cập danh mục theo từng vai trò.</p> -->
+            </div>
+            <div class="admin-toolbar">
+                <a class="admin-secondary-button" href="{{ route('admin.permissions.export') }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 17v3h14v-3" /></svg>Export</a>
+                <button class="admin-secondary-button" type="button" data-modal-open="import-permissions-modal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0L8 8m4-4 4 4M5 17v3h14v-3" /></svg>Import</button>
+            </div>
         </div>
 
-        <div class="admin-permission-list">
-            @foreach ($roles as $role)
-                <form class="admin-permission-card" method="POST" action="{{ route('admin.permissions.update', $role) }}">
-                    @csrf @method('PATCH')
-                    <div class="admin-permission-header">
-                        <div><strong>{{ $role->name }}</strong><code>{{ $role->slug }}</code></div>
-                        <button class="admin-primary-button" type="submit">Lưu phân quyền</button>
-                    </div>
-                    <div class="admin-permission-grid">
-                        @foreach ($categories as $category)
-                            <label class="admin-checkbox">
-                                <input type="checkbox" name="category_ids[]" value="{{ $category->id }}" @checked($role->categories->contains($category->id))>
-                                <span>{{ $category->name }}</span>
-                            </label>
+        <div class="admin-table-card">
+            <!-- <div class="admin-table-meta"><span>{{ $roles->count() }} vai trò</span><span>{{ $categories->count() }} danh mục</span></div> -->
+            <div class="admin-table-wrap">
+                <table class="admin-table">
+                    <thead><tr><th>Vai trò</th><th>Slug</th><th>Danh mục được cấp</th><th class="text-end">Thao tác</th></tr></thead>
+                    <tbody>
+                        @foreach ($roles as $role)
+                            <tr>
+                                <td><div class="admin-primary-cell"><strong>{{ $role->name }}</strong><small>Quyền truy cập theo danh mục</small></div></td>
+                                <td><code class="admin-code-chip">{{ $role->slug }}</code></td>
+                                <td><span class="admin-role-chip">{{ $role->categories_count }} / {{ $categories->count() }} danh mục</span></td>
+                                <td class="text-end">
+                                    <button class="admin-icon-button" type="button" data-modal-open="edit-permission-{{ $role->id }}" aria-label="Sửa phân quyền cho {{ $role->name }}" title="Sửa phân quyền">
+                                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z" /><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a8 8 0 0 1-1.6.9l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.6-.9l-1.7.7-1.4-2.4 1.4-1.1a8 8 0 0 1 0-2l-1.4-1.1 1.4-2.4 1.7.7a8 8 0 0 1 1.6-.9l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.6.9l1.7-.7 1.4 2.4-1.4 1.1a8 8 0 0 1 0 2Z" /></svg>
+                                    </button>
+                                </td>
+                            </tr>
                         @endforeach
-                    </div>
-                </form>
-            @endforeach
+                    </tbody>
+                </table>
+            </div>
         </div>
     </section>
+
+    @foreach ($roles as $role)
+        <dialog class="admin-modal" id="edit-permission-{{ $role->id }}" aria-labelledby="edit-permission-title-{{ $role->id }}">
+            <form class="admin-modal-content" method="POST" action="{{ route('admin.permissions.update', $role) }}">@csrf @method('PATCH')
+                <input type="hidden" name="_modal" value="edit-permission-{{ $role->id }}">
+                <header class="admin-modal-header"><div><p class="admin-eyebrow">Vai trò · {{ $role->slug }}</p><h2 id="edit-permission-title-{{ $role->id }}">Phân quyền {{ $role->name }}</h2></div><button class="admin-modal-close" type="button" data-modal-close aria-label="Đóng">×</button></header>
+                <div class="admin-modal-body"><div class="admin-permission-grid">
+                    @foreach ($categories as $category)
+                        <label class="admin-checkbox"><input type="checkbox" name="category_ids[]" value="{{ $category->id }}" @checked($role->categories->contains($category->id))><span>{{ $category->name }}</span></label>
+                    @endforeach
+                </div></div>
+                <footer class="admin-modal-footer"><button class="admin-secondary-button" type="button" data-modal-close>Hủy</button><button class="admin-primary-button" type="submit">Lưu phân quyền</button></footer>
+            </form>
+        </dialog>
+    @endforeach
+
+    <dialog class="admin-modal" id="import-permissions-modal" aria-labelledby="import-permissions-title">
+        <form class="admin-modal-content" method="POST" action="{{ route('admin.permissions.import') }}" enctype="multipart/form-data">@csrf
+            <input type="hidden" name="_modal" value="import-permissions-modal">
+            <header class="admin-modal-header"><div><p class="admin-eyebrow">CSV · tối đa 10 MB</p><h2 id="import-permissions-title">Nhập phân quyền</h2></div><button class="admin-modal-close" type="button" data-modal-close aria-label="Đóng">×</button></header>
+            <div class="admin-modal-body">
+                <p class="admin-import-help">Cột bắt buộc: <code>role_slug,category_slug,allowed</code>. allowed nhận 0 hoặc 1. Các vai trò có trong tệp sẽ được đồng bộ toàn bộ quyền; hãy dùng Export làm mẫu trước khi chỉnh.</p>
+                <label class="admin-file-input">Chọn tệp CSV<input type="file" name="file" accept=".csv,.txt" required></label>
+            </div>
+            <footer class="admin-modal-footer"><button class="admin-secondary-button" type="button" data-modal-close>Hủy</button><button class="admin-primary-button" type="submit">Nhập dữ liệu</button></footer>
+        </form>
+    </dialog>
 @endsection

@@ -30,6 +30,10 @@ class CategorySeederTest extends TestCase
                 'Cá nhân',
                 'Lịch học',
                 'Quản trị',
+                'Quản lý người dùng',
+                'Quản lý vai trò',
+                'Quản lý danh mục',
+                'Quản lý phân quyền',
                 'Phong trào',
                 'Đánh giá site',
                 'Buổi được phân công',
@@ -50,6 +54,10 @@ class CategorySeederTest extends TestCase
                 'ca-nhan' => 'user',
                 'lich-hoc' => 'calendar-days',
                 'quan-tri' => 'settings',
+                'quan-ly-nguoi-dung' => 'user',
+                'quan-ly-vai-tro' => 'user-plus',
+                'quan-ly-danh-muc' => 'library',
+                'quan-ly-phan-quyen' => 'settings',
                 'phong-trao' => 'trophy',
                 'danh-gia-site' => 'star',
                 'buoi-duoc-phan-cong' => 'clipboard-check',
@@ -58,7 +66,7 @@ class CategorySeederTest extends TestCase
         );
 
         $this->assertSame(
-            range(1, 14),
+            range(1, 18),
             DB::table('categories')->orderBy('position')->pluck('position')->all(),
         );
     }

@@ -46,6 +46,10 @@
                         'hoc-tap' => 'units',
                         'danh-gia-site' => 'comments',
                         'quan-tri' => 'admin.dashboard',
+                        'quan-ly-nguoi-dung' => 'admin.users.index',
+                        'quan-ly-vai-tro' => 'admin.roles.index',
+                        'quan-ly-danh-muc' => 'admin.categories.index',
+                        'quan-ly-phan-quyen' => 'admin.permissions.index',
                     ];
                 @endphp
 
@@ -232,6 +236,30 @@
                     });
                 });
             }
+
+            document.querySelectorAll('[data-modal-open]').forEach((button) => {
+                button.addEventListener('click', () => {
+                    document.getElementById(button.dataset.modalOpen)?.showModal();
+                });
+            });
+
+            document.querySelectorAll('[data-modal-close]').forEach((button) => {
+                button.addEventListener('click', () => {
+                    button.closest('dialog')?.close();
+                });
+            });
+
+            document.querySelectorAll('.admin-modal').forEach((dialog) => {
+                dialog.addEventListener('click', (event) => {
+                    if (event.target === dialog) {
+                        dialog.close();
+                    }
+                });
+            });
+
+            @if (old('_modal'))
+                document.getElementById(@js(old('_modal')))?.showModal();
+            @endif
         </script>
     @else
         <main class="auth-page">

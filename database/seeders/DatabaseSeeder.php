@@ -39,7 +39,7 @@ class DatabaseSeeder extends Seeder
                 'name' => 'Admin',
                 'email' => env('ADMIN_EMAIL', 'admin@gmail.com'),
                 'password' => Hash::make($password),
-                'role_id' => Role::query()->where('slug', 'admin')->value('id'),
+                'role_id' => Role::query()->where('slug', 'root')->value('id'),
             ]);
             $admin->forceFill(['is_admin' => true])->save();
         }

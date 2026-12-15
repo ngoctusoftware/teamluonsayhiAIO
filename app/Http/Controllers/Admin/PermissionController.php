@@ -5,17 +5,22 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Models\Role;
+use App\Support\AdminCsv;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class PermissionController extends Controller
 {
     public function index(): View
     {
         return view('admin.permissions.index', [
-            'roles' => Role::query()->with('categories')->orderBy('name')->get(),
+            'roles' => Role::query()->with('categories')->withCount('categories')->orderBy('name')->get(),
             'categories' => Category::query()->orderBy('position')->orderBy('id')->get(),
         ]);
     }
@@ -30,5 +35,83 @@ class PermissionController extends Controller
         $role->categories()->sync(array_map('intval', $validated['category_ids'] ?? []));
 
         return redirect()->route('admin.permissions.index')->with('status', 'Đã cập nhật phân quyền cho vai trò '.$role->name.'.');
+    }
+
+    public function export(): StreamedResponse
+    {
+        $roles = Role::query()->with('categories')->orderBy('id')->get();
+        $categories = Category::query()->orderBy('id')->get();
+        $rows = [];
+
+        foreach ($roles as $role) {
+            foreach ($categories as $category) {
+                $rows[] = [
+                    $role->slug,
+                    $category->slug,
+                    $role->categories->contains($category->id) ? '1' : '0',
+                ];
+            }
+        }
+
+        return AdminCsv::download('phan-quyen.csv', ['role_slug', 'category_slug', 'allowed'], $rows);
+    }
+
+    public function import(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'file' => ['required', 'file', 'extensions:csv,txt', 'max:10240'],
+        ]);
+        $rows = AdminCsv::parse($validated['file'], ['role_slug', 'category_slug', 'allowed']);
+        $permissions = [];
+        $errors = [];
+
+        foreach ($rows as $index => $row) {
+            $validator = Validator::make($row, [
+                'role_slug' => ['required', 'string', Rule::exists('roles', 'slug')],
+                'category_slug' => ['required', 'string', Rule::exists('categories', 'slug')],
+                'allowed' => ['required', Rule::in(['0', '1'])],
+            ]);
+
+            if ($validator->fails()) {
+                $errors[] = 'Dòng '.($index + 2).': '.$validator->errors()->first();
+
+                continue;
+            }
+
+            $data = $validator->validated();
+            $pair = $data['role_slug'].'|'.$data['category_slug'];
+
+            if (isset($permissions[$pair])) {
+                $errors[] = 'Dòng '.($index + 2).': cặp vai trò/danh mục bị lặp.';
+
+                continue;
+            }
+
+            $permissions[$pair] = $data;
+        }
+
+        if ($errors !== []) {
+            throw ValidationException::withMessages(['file' => implode(' ', $errors)]);
+        }
+
+        DB::transaction(function () use ($permissions): void {
+            $categoryIdsByRole = [];
+
+            foreach ($permissions as $permission) {
+                $roleId = Role::query()->where('slug', $permission['role_slug'])->value('id');
+                $categoryId = Category::query()->where('slug', $permission['category_slug'])->value('id');
+                $categoryIdsByRole[$roleId] ??= [];
+
+                if ($permission['allowed'] === '1') {
+                    $categoryIdsByRole[$roleId][] = $categoryId;
+                }
+            }
+
+            foreach ($categoryIdsByRole as $roleId => $categoryIds) {
+                Role::query()->findOrFail($roleId)->categories()->sync($categoryIds);
+            }
+        });
+
+        return redirect()->route('admin.permissions.index')->with('status', 'Đã nhập phân quyền cho '.count($permissions).' cặp vai trò/danh mục.');
     }
 }

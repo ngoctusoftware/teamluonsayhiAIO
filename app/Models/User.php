@@ -39,6 +39,7 @@ class User extends Authenticatable
 
     public function isAdmin(): bool
     {
-        return $this->is_admin || $this->role?->slug === 'admin';
+        return $this->is_admin
+            || in_array($this->role?->slug, ['admin', 'root'], true);
     }
 }
