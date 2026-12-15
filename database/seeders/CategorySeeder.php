@@ -31,13 +31,15 @@ class CategorySeeder extends Seeder
         ];
 
         $categories = array_map(
-            fn (array $category): array => $category + [
+            fn (array $category, int $index): array => $category + [
+                'position' => $index + 1,
                 'created_at' => $timestamp,
                 'updated_at' => $timestamp,
             ],
             $categories,
+            array_keys($categories),
         );
 
-        DB::table('categories')->upsert($categories, ['slug'], ['name', 'icon', 'updated_at']);
+        DB::table('categories')->upsert($categories, ['slug'], ['name', 'icon', 'position', 'updated_at']);
     }
 }

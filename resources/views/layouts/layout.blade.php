@@ -4,6 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="theme-color" content="#fff5fa">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>Debate All in One · TEAM LƯỢN SAY HI</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="{{ asset('css/app.css') }}" rel="stylesheet">
@@ -36,6 +37,7 @@
             @auth
                 @php
                     $sidebarCategories = auth()->user()->role?->categories()
+                        ->orderBy('categories.position')
                         ->orderBy('categories.id')
                         ->get() ?? collect();
                     $categoryRoutes = [
@@ -43,6 +45,7 @@
                         'cua-hang' => 'books',
                         'hoc-tap' => 'units',
                         'danh-gia-site' => 'comments',
+                        'quan-tri' => 'admin.dashboard',
                     ];
                 @endphp
 
@@ -58,12 +61,13 @@
                             ) || ($routeName === 'units' && request()->routeIs('lesson', 'complete', 'test', 'submit', 'result'));
                         @endphp
 
-                        <a @class([
-                            'sidebar-link',
-                            'is-active' => $isActive,
-                        ]) href="{{ $href }}" aria-label="{{ $category->name }}" title="{{ $category->name }}"
-                            @if ($isActive) aria-current="page" @endif>
-                            <span class="sidebar-icon" aria-hidden="true">
+                        <div class="sidebar-nav-item" draggable="true" data-category-id="{{ $category->id }}">
+                            <a @class([
+                                'sidebar-link',
+                                'is-active' => $isActive,
+                            ]) href="{{ $href }}" aria-label="{{ $category->name }}" title="{{ $category->name }}"
+                                @if ($isActive) aria-current="page" @endif>
+                                <span class="sidebar-icon" aria-hidden="true">
                                 @switch($icon)
                                     @case('home')
                                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" /></svg>
@@ -113,9 +117,10 @@
                                     @default
                                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h16M4 12h16M4 19h16" /></svg>
                                 @endswitch
-                            </span>
-                            <span class="sidebar-label">{{ $category->name }}</span>
-                        </a>
+                                </span>
+                                <span class="sidebar-label">{{ $category->name }}</span>
+                            </a>
+                        </div>
                     @endforeach
                 </nav>
             @endauth
@@ -171,6 +176,62 @@
                 sidebarToggle.setAttribute('aria-expanded', String(!isCollapsed));
                 sidebarToggle.setAttribute('aria-label', isCollapsed ? 'Mở rộng thanh điều hướng' : 'Thu gọn thanh điều hướng');
             });
+
+            const sidebarNav = document.querySelector('.sidebar-nav');
+
+            if (sidebarNav) {
+                let draggingItem = null;
+
+                const persistSidebarOrder = async () => {
+                    const categoryIds = [...sidebarNav.querySelectorAll('[data-category-id]')]
+                        .map((item) => Number(item.dataset.categoryId));
+
+                    try {
+                        const response = await fetch('{{ route('categories.reorder') }}', {
+                            method: 'POST',
+                            headers: {
+                                'Accept': 'application/json',
+                                'Content-Type': 'application/json',
+                                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content ?? '',
+                            },
+                            body: JSON.stringify({ category_ids: categoryIds }),
+                        });
+
+                        if (!response.ok) {
+                            window.location.reload();
+                        }
+                    } catch {
+                        window.location.reload();
+                    }
+                };
+
+                sidebarNav.querySelectorAll('[data-category-id]').forEach((item) => {
+                    item.addEventListener('dragstart', () => {
+                        draggingItem = item;
+                        item.classList.add('is-dragging');
+                    });
+
+                    item.addEventListener('dragend', () => {
+                        item.classList.remove('is-dragging');
+                        draggingItem = null;
+                        persistSidebarOrder();
+                    });
+
+                    item.addEventListener('dragover', (event) => {
+                        event.preventDefault();
+                        if (!draggingItem || draggingItem === item) {
+                            return;
+                        }
+
+                        const rectangle = item.getBoundingClientRect();
+                        const insertAfter = event.clientY > rectangle.top + rectangle.height / 2;
+                        sidebarNav.insertBefore(
+                            draggingItem,
+                            insertAfter ? item.nextElementSibling : item,
+                        );
+                    });
+                });
+            }
         </script>
     @else
         <main class="auth-page">

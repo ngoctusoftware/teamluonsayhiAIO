@@ -56,5 +56,10 @@ class CategorySeederTest extends TestCase
             ],
             DB::table('categories')->orderBy('id')->pluck('icon', 'slug')->all(),
         );
+
+        $this->assertSame(
+            range(1, 14),
+            DB::table('categories')->orderBy('position')->pluck('position')->all(),
+        );
     }
 }

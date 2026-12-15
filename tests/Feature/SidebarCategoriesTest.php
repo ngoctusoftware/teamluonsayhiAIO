@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Category;
 use App\Models\Role;
 use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
@@ -63,5 +64,60 @@ class SidebarCategoriesTest extends TestCase
         $this->actingAs($admin)
             ->get(route('categories.show', 'tuyen-sinh'))
             ->assertForbidden();
+    }
+
+    public function test_authenticated_user_can_reorder_categories_in_their_sidebar(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+
+        $guest = User::factory()->create([
+            'role_id' => Role::query()->where('slug', 'guest')->value('id'),
+        ]);
+        $categoryIds = $guest->role->categories()
+            ->orderBy('categories.position')
+            ->orderBy('categories.id')
+            ->pluck('categories.id')
+            ->map(fn ($id): int => (int) $id)
+            ->reverse()
+            ->values()
+            ->all();
+
+        $this->actingAs($guest)
+            ->postJson(route('categories.reorder'), ['category_ids' => $categoryIds])
+            ->assertOk()
+            ->assertJson(['status' => 'ok']);
+
+        foreach ($categoryIds as $index => $categoryId) {
+            $this->assertSame(
+                $index + 1,
+                Category::query()->findOrFail($categoryId)->position,
+            );
+        }
+    }
+
+    public function test_reorder_rejects_a_category_outside_the_users_sidebar(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+
+        $guest = User::factory()->create([
+            'role_id' => Role::query()->where('slug', 'guest')->value('id'),
+        ]);
+        $outsideCategoryId = Category::query()
+            ->where('slug', 'quan-tri')
+            ->value('id');
+
+        $this->actingAs($guest)
+            ->postJson(route('categories.reorder'), [
+                'category_ids' => [$outsideCategoryId],
+            ])
+            ->assertUnprocessable();
+    }
+
+    public function test_reorder_requires_authentication(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+
+        $this->postJson(route('categories.reorder'), ['category_ids' => [1]])
+            ->assertUnauthorized();
     }
 }

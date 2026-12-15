@@ -1,5 +1,10 @@
 <?php
 
+use App\Http\Controllers\Admin\CategoryController as AdminCategoryController;
+use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\PermissionController;
+use App\Http\Controllers\Admin\RoleController as AdminRoleController;
+use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\LearnController;
@@ -30,3 +35,19 @@ Route::middleware('auth')->controller(LearnController::class)->group(function ()
 Route::get('categories/{category:slug}', [CategoryController::class, 'show'])
     ->middleware('auth')
     ->name('categories.show');
+
+Route::post('categories/reorder', [CategoryController::class, 'reorder'])
+    ->middleware('auth')
+    ->name('categories.reorder');
+
+Route::prefix('admin')
+    ->name('admin.')
+    ->middleware(['auth', 'ensure.admin'])
+    ->group(function (): void {
+        Route::get('/', DashboardController::class)->name('dashboard');
+        Route::resource('users', AdminUserController::class)->except(['show']);
+        Route::resource('roles', AdminRoleController::class)->except(['show']);
+        Route::resource('categories', AdminCategoryController::class)->except(['show']);
+        Route::get('permissions', [PermissionController::class, 'index'])->name('permissions.index');
+        Route::patch('permissions/{role}', [PermissionController::class, 'update'])->name('permissions.update');
+    });
