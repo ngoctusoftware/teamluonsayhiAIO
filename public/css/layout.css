@@ -1057,6 +1057,12 @@ body.app-layout.sidebar-collapsed .sidebar-account {
     stroke-linejoin: round;
 }
 
+.admin-icon-button-settings svg {
+    width: 20px;
+    height: 20px;
+    stroke-width: 1.8;
+}
+
 .admin-icon-label {
     color: #736b77;
     font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
@@ -1064,9 +1070,13 @@ body.app-layout.sidebar-collapsed .sidebar-account {
 }
 
 .admin-pagination {
-    padding: 14px 18px;
+    display: flex;
+    min-height: 64px;
+    align-items: center;
+    padding: 14px 14px 0 18px;
     border-top: 1px solid #eeebee;
-    background-color: transparent;
+    /* background: transparent; */
+    /* box-shadow: none; */
 }
 
 .admin-pagination nav {
@@ -1107,12 +1117,12 @@ body.app-layout.sidebar-collapsed .sidebar-account {
     flex-wrap: wrap;
     align-items: center;
     justify-content: flex-end;
-    gap: 3px;
-    padding: 4px;
-    border: 1px solid #eee9ef;
-    border-radius: 12px;
-    background: #f8f6f9;
-    box-shadow: none;
+    gap: 4px;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    /* background: transparent;
+    box-shadow: none; */
 }
 
 .admin-pagination nav a,
@@ -1120,20 +1130,31 @@ body.app-layout.sidebar-collapsed .sidebar-account {
 .admin-pagination nav [aria-disabled="true"][aria-label] > span,
 .admin-pagination nav [aria-current="page"] > span {
     display: inline-flex;
-    min-width: 34px;
-    height: 34px;
+    min-width: 36px;
+    height: 36px;
     align-items: center;
     justify-content: center;
-    padding: 0 9px;
+    padding: 0 8px;
     border: 1px solid transparent;
     border-radius: 9px;
-    background: transparent;
+    /* background: transparent; */
     color: #655d69;
     font-size: .75rem;
     font-weight: 650;
     line-height: 1;
     text-decoration: none;
     transition: background-color .15s ease, border-color .15s ease, color .15s ease, box-shadow .15s ease, transform .15s ease;
+}
+
+.admin-pagination nav a:not([rel]),
+.admin-pagination nav [aria-current="page"] > span {
+    min-width: 36px;
+}
+
+.admin-pagination nav a[rel],
+.admin-pagination nav [aria-disabled="true"][aria-label] > span {
+    min-width: 36px;
+    padding: 0;
 }
 
 .admin-pagination nav svg {
@@ -1143,11 +1164,11 @@ body.app-layout.sidebar-collapsed .sidebar-account {
 }
 
 .admin-pagination nav a:hover {
-    border-color: #e4b7ce;
-    background: #fff;
+    border-color: #ead9e2;
+    background: transparent;
     color: var(--rose);
-    box-shadow: 0 2px 6px #84274e14;
-    transform: translateY(-1px);
+    box-shadow: none;
+    transform: none;
 }
 
 .admin-pagination nav a:focus-visible {
@@ -1158,13 +1179,15 @@ body.app-layout.sidebar-collapsed .sidebar-account {
 }
 
 .admin-pagination nav [aria-current="page"] > span {
-    border-color: var(--rose);
-    background: var(--rose);
-    color: #fff;
-    box-shadow: 0 3px 8px #84274e2e;
+    border-color: #e4b7ce;
+    background: transparent;
+    color: var(--rose);
+    font-weight: 750;
+    box-shadow: none;
 }
 
 .admin-pagination nav [aria-disabled="true"][aria-label] > span {
+    border-color: transparent;
     background: transparent;
     color: #aaa3ad;
     cursor: not-allowed;
@@ -1348,6 +1371,23 @@ body.app-layout.sidebar-collapsed .sidebar-account {
     accent-color: var(--rose);
 }
 
+.admin-modal .admin-permission-select-all {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    width: fit-content;
+    color: var(--ink);
+    cursor: pointer;
+    font-size: .82rem;
+    font-weight: 700;
+}
+
+.admin-modal .admin-permission-select-all input {
+    width: 16px;
+    height: 16px;
+    accent-color: var(--rose);
+}
+
 @media (max-width: 680px) {
     .admin-toolbar {
         width: 100%;
@@ -1410,4 +1450,8 @@ body.app-layout.sidebar-collapsed .sidebar-account {
 
 .admin-empty {
     padding: 36px 16px !important;
+}
+
+.shadow-sm { 
+    box-shadow: none !important;   
 }

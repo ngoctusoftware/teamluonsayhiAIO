@@ -257,6 +257,35 @@
                 });
             });
 
+            document.querySelectorAll('[data-permission-select-all]').forEach((selectAll) => {
+                const dialog = selectAll.closest('dialog');
+                const categoryCheckboxes = [...(dialog?.querySelectorAll('[data-permission-category]') ?? [])];
+                const label = dialog?.querySelector('[data-permission-select-all-label]');
+
+                const syncSelectAll = () => {
+                    const checkedCount = categoryCheckboxes.filter((checkbox) => checkbox.checked).length;
+
+                    selectAll.checked = categoryCheckboxes.length > 0 && checkedCount === categoryCheckboxes.length;
+                    selectAll.indeterminate = checkedCount > 0 && checkedCount < categoryCheckboxes.length;
+                    if (label) {
+                        label.textContent = selectAll.checked ? 'Bỏ chọn tất cả' : 'Chọn tất cả';
+                    }
+                };
+
+                selectAll.addEventListener('change', () => {
+                    categoryCheckboxes.forEach((checkbox) => {
+                        checkbox.checked = selectAll.checked;
+                    });
+                    syncSelectAll();
+                });
+
+                categoryCheckboxes.forEach((checkbox) => {
+                    checkbox.addEventListener('change', syncSelectAll);
+                });
+
+                syncSelectAll();
+            });
+
             @if (old('_modal'))
                 document.getElementById(@js(old('_modal')))?.showModal();
             @endif

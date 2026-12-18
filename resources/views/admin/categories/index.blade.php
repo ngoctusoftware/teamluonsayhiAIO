@@ -9,7 +9,12 @@
                         <div>
                             <h3>
                                 <span class="admin-page-title-icon" aria-hidden="true">
-                                    <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5" /><rect x="14" y="3" width="7" height="7" rx="1.5" /><rect x="3" y="14" width="7" height="7" rx="1.5" /><rect x="14" y="14" width="7" height="7" rx="1.5" /></svg>
+                                    <svg viewBox="0 0 24 24">
+                                        <rect x="3" y="3" width="7" height="7" rx="1.5" />
+                                        <rect x="14" y="3" width="7" height="7" rx="1.5" />
+                                        <rect x="3" y="14" width="7" height="7" rx="1.5" />
+                                        <rect x="14" y="14" width="7" height="7" rx="1.5" />
+                                    </svg>
                                 </span>
                                 <strong>QUẢN LÝ DANH MỤC</strong>
                             </h3>
@@ -33,6 +38,7 @@
 
                     <div class="admin-table-card">
                         <div class="admin-table-wrap">
+                            <!-- admin-table -->
                             <table class="admin-table">
                                 <thead>
                                     <tr>
@@ -49,15 +55,17 @@
                                         <tr>
                                             <td>
                                                 <div class="admin-primary-cell">
-                                                    <strong>{{ $category->name }}</strong><small>Danh mục điều hướng</small>
+                                                    <strong>{{ $category->name }}</strong>
                                                 </div>
                                             </td>
                                             <td><code class="admin-code-chip">{{ $category->slug }}</code></td>
-                                            <td><span class="admin-icon-label">{{ $category->icon ?: 'Chưa đặt' }}</span></td>
+                                            <td><span class="admin-icon-label">{{ $category->icon ?: 'Chưa đặt' }}</span>
+                                            </td>
                                             <td><span
                                                     class="admin-category-role-count">{{ number_format($category->roles_count) }}</span>
                                             </td>
-                                            <td><span class="admin-position-chip">{{ $category->position }}</span></td>
+                                            <td><span class="admin-position-chip">{{ $category->position }}</span>
+                                            </td>
                                             <td class="text-end">
                                                 <div class="admin-actions">
                                                     <button class="admin-icon-button" type="button"
@@ -88,6 +96,7 @@
                         </div>
                         <div class="admin-pagination">{{ $categories->links() }}</div>
                     </div>
+
                 </section>
 
                 <dialog class="admin-modal" id="create-category-modal" aria-labelledby="create-category-title">

@@ -28,8 +28,8 @@
                                 <td><code class="admin-code-chip">{{ $role->slug }}</code></td>
                                 <td><span class="admin-role-chip">{{ $role->categories_count }} / {{ $categories->count() }} danh mục</span></td>
                                 <td class="text-end">
-                                    <button class="admin-icon-button" type="button" data-modal-open="edit-permission-{{ $role->id }}" aria-label="Sửa phân quyền cho {{ $role->name }}" title="Sửa phân quyền">
-                                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z" /><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a8 8 0 0 1-1.6.9l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.6-.9l-1.7.7-1.4-2.4 1.4-1.1a8 8 0 0 1 0-2l-1.4-1.1 1.4-2.4 1.7.7a8 8 0 0 1 1.6-.9l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.6.9l1.7-.7 1.4 2.4-1.4 1.1a8 8 0 0 1 0 2Z" /></svg>
+                                    <button class="admin-icon-button admin-icon-button-settings" type="button" data-modal-open="edit-permission-{{ $role->id }}" aria-label="Sửa phân quyền cho {{ $role->name }}" title="Sửa phân quyền">
+                                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h8m4 0h4M4 12h2m4 0h10M4 17h4m4 0h8" /><circle cx="14" cy="7" r="2" /><circle cx="8" cy="12" r="2" /><circle cx="10" cy="17" r="2" /></svg>
                                     </button>
                                 </td>
                             </tr>
@@ -45,11 +45,17 @@
             <form class="admin-modal-content" method="POST" action="{{ route('admin.permissions.update', $role) }}">@csrf @method('PATCH')
                 <input type="hidden" name="_modal" value="edit-permission-{{ $role->id }}">
                 <header class="admin-modal-header"><div><p class="admin-eyebrow">Vai trò · {{ $role->slug }}</p><h2 id="edit-permission-title-{{ $role->id }}">Phân quyền {{ $role->name }}</h2></div><button class="admin-modal-close" type="button" data-modal-close aria-label="Đóng">×</button></header>
-                <div class="admin-modal-body"><div class="admin-permission-grid">
-                    @foreach ($categories as $category)
-                        <label class="admin-checkbox"><input type="checkbox" name="category_ids[]" value="{{ $category->id }}" @checked($role->categories->contains($category->id))><span>{{ $category->name }}</span></label>
-                    @endforeach
-                </div></div>
+                <div class="admin-modal-body">
+                    <label class="admin-permission-select-all">
+                        <input type="checkbox" data-permission-select-all>
+                        <span data-permission-select-all-label>Chọn tất cả</span>
+                    </label>
+                    <div class="admin-permission-grid">
+                        @foreach ($categories as $category)
+                            <label class="admin-checkbox"><input type="checkbox" name="category_ids[]" value="{{ $category->id }}" data-permission-category @checked($role->categories->contains($category->id))><span>{{ $category->name }}</span></label>
+                        @endforeach
+                    </div>
+                </div>
                 <footer class="admin-modal-footer"><button class="admin-secondary-button" type="button" data-modal-close>Hủy</button><button class="admin-primary-button" type="submit">Lưu phân quyền</button></footer>
             </form>
         </dialog>

@@ -144,6 +144,12 @@ class AdminManagementTest extends TestCase
         ]);
 
         $this->actingAs($admin)
+            ->get(route('admin.permissions.index'))
+            ->assertOk()
+            ->assertSee('data-permission-select-all', false)
+            ->assertSee('Chọn tất cả');
+
+        $this->actingAs($admin)
             ->patch(route('admin.permissions.update', $studentRole), [
                 'category_ids' => [$category->id],
             ])
