@@ -16,11 +16,11 @@
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 17v3h14v-3" /></svg>
                     Export
                 </a>
-                <button class="admin-secondary-button" type="button" data-modal-open="import-users-modal">
+                <button class="admin-secondary-button" type="button" data-bs-toggle="modal" data-bs-target="#import-users-modal">
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0L8 8m4-4 4 4M5 17v3h14v-3" /></svg>
                     Import
                 </button>
-                <button class="admin-primary-button" type="button" data-modal-open="create-user-modal">
+                <button class="admin-primary-button" type="button" data-bs-toggle="modal" data-bs-target="#create-user-modal">
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14m-7-7h14" /></svg>                    
                 </button>
             </div>
@@ -46,7 +46,7 @@
                                 <td>{{ $user->created_at?->format('d/m/Y') }}</td>
                                 <td class="text-end">
                                     <div class="admin-actions">
-                                        <button class="admin-icon-button" type="button" data-modal-open="edit-user-{{ $user->id }}" aria-label="Sửa người dùng {{ $user->name }}" title="Sửa">
+                                        <button class="admin-icon-button" type="button" data-bs-toggle="modal" data-bs-target="#edit-user-{{ $user->id }}" aria-label="Sửa người dùng {{ $user->name }}" title="Sửa">
                                             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 5 5 5M4 20l4.5-1 10-10a2.1 2.1 0 0 0-3-3l-10 10L4 20Z" /></svg>
                                         </button>
                                         <form method="POST" action="{{ route('admin.users.destroy', $user) }}" onsubmit="return confirm('Xóa người dùng này?')">
@@ -68,15 +68,19 @@
         </div>
     </section>
 
-    <dialog class="admin-modal" id="create-user-modal" aria-labelledby="create-user-title">
-        <form class="admin-modal-content" method="POST" action="{{ route('admin.users.store') }}">
+    <div class="modal fade admin-modal" id="create-user-modal" tabindex="-1" aria-labelledby="create-user-title" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+        <form class="modal-content admin-modal-content" method="POST" action="{{ route('admin.users.store') }}">
             @csrf
             <input type="hidden" name="_modal" value="create-user-modal">
-            <header class="admin-modal-header">
-                <div><p class="admin-eyebrow">Tài khoản</p><h2 id="create-user-title">Thêm người dùng</h2></div>
-                <button class="admin-modal-close" type="button" data-modal-close aria-label="Đóng">×</button>
+            <header class="modal-header admin-modal-header">
+                <div>
+                    
+                    <strong id="create-user-title">Thêm người dùng</strong>
+                </div>
+                <button class="admin-modal-close" type="button" data-bs-dismiss="modal" aria-label="Đóng"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17" /></svg></button>
             </header>
-            <div class="admin-modal-body">
+            <div class="modal-body admin-modal-body">
                 <div class="admin-form-grid">
                     <label>Họ tên<input name="name" value="{{ old('_modal') === 'create-user-modal' ? old('name') : '' }}" required maxlength="100"></label>
                     <label>Email<input type="email" name="email" value="{{ old('_modal') === 'create-user-modal' ? old('email') : '' }}" required maxlength="255"></label>
@@ -84,65 +88,74 @@
                     <label>Vai trò
                         <select name="role_id"><option value="">Chưa gán</option>
                             @foreach ($roles as $role)
-                                <option value="{{ $role->id }}" @selected(old('_modal') === 'create-user-modal' && (string) old('role_id') === (string) $role->id)>{{ $role->name }}</option>
+                                @if ($role->slug !== 'root')
+                                    <option value="{{ $role->id }}" @selected(old('_modal') === 'create-user-modal' && (string) old('role_id') === (string) $role->id)>{{ $role->name }}</option>
+                                @endif
                             @endforeach
                         </select>
                     </label>
                 </div>
                 <label class="admin-checkbox"><input type="checkbox" name="is_admin" value="1" @checked(old('_modal') === 'create-user-modal' && old('is_admin'))><span>Tài khoản có quyền quản trị</span></label>
             </div>
-            <footer class="admin-modal-footer">
-                <button class="admin-secondary-button" type="button" data-modal-close>Hủy</button>
+            <footer class="modal-footer admin-modal-footer">
                 <button class="admin-primary-button" type="submit">Tạo người dùng</button>
+                <button class="admin-secondary-button" type="button" data-bs-dismiss="modal">Hủy</button>
             </footer>
         </form>
-    </dialog>
+        </div>
+    </div>
 
     @foreach ($users as $user)
-        <dialog class="admin-modal" id="edit-user-{{ $user->id }}" aria-labelledby="edit-user-title-{{ $user->id }}">
-            <form class="admin-modal-content" method="POST" action="{{ route('admin.users.update', $user) }}">
+        <div class="modal fade admin-modal" id="edit-user-{{ $user->id }}" tabindex="-1" aria-labelledby="edit-user-title-{{ $user->id }}" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+            <form class="modal-content admin-modal-content" method="POST" action="{{ route('admin.users.update', $user) }}">
                 @csrf @method('PUT')
                 <input type="hidden" name="_modal" value="edit-user-{{ $user->id }}">
-                <header class="admin-modal-header">
-                    <div><p class="admin-eyebrow">Tài khoản</p><h2 id="edit-user-title-{{ $user->id }}">Cập nhật người dùng</h2></div>
-                    <button class="admin-modal-close" type="button" data-modal-close aria-label="Đóng">×</button>
+                <header class="modal-header admin-modal-header">
+                    <div><h2 id="edit-user-title-{{ $user->id }}">Cập nhật người dùng</h2></div>
+                    <button class="admin-modal-close" type="button" data-bs-dismiss="modal" aria-label="Đóng"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17" /></svg></button>
                 </header>
-                <div class="admin-modal-body">
+                <div class="modal-body admin-modal-body">
                     <div class="admin-form-grid">
                         <label>Họ tên<input name="name" value="{{ old('_modal') === 'edit-user-'.$user->id ? old('name', $user->name) : $user->name }}" required maxlength="100"></label>
                         <label>Email<input type="email" name="email" value="{{ old('_modal') === 'edit-user-'.$user->id ? old('email', $user->email) : $user->email }}" required maxlength="255"></label>
-                        <label>Mật khẩu mới <small>Để trống nếu không đổi</small><input type="password" name="password" minlength="8" autocomplete="new-password"></label>
+                        <label>Mật khẩu mới <input type="password" name="password" minlength="8" autocomplete="new-password"></label>
                         <label>Vai trò
                             <select name="role_id"><option value="">Chưa gán</option>
                                 @foreach ($roles as $role)
-                                    <option value="{{ $role->id }}" @selected((string) (old('_modal') === 'edit-user-'.$user->id ? old('role_id', $user->role_id) : $user->role_id) === (string) $role->id)>{{ $role->name }}</option>
+                                    @if ($role->slug !== 'root')
+                                        <option value="{{ $role->id }}" @selected((string) (old('_modal') === 'edit-user-'.$user->id ? old('role_id', $user->role_id) : $user->role_id) === (string) $role->id)>{{ $role->name }}</option>
+                                    @endif
                                 @endforeach
                             </select>
                         </label>
                     </div>
                     <label class="admin-checkbox"><input type="checkbox" name="is_admin" value="1" @checked(old('_modal') === 'edit-user-'.$user->id ? old('is_admin') : $user->is_admin)><span>Tài khoản có quyền quản trị</span></label>
                 </div>
-                <footer class="admin-modal-footer">
-                    <button class="admin-secondary-button" type="button" data-modal-close>Hủy</button>
+                <footer class="modal-footer admin-modal-footer">
                     <button class="admin-primary-button" type="submit">Lưu thay đổi</button>
+                    <button class="admin-secondary-button" type="button" data-bs-dismiss="modal">Hủy</button>
                 </footer>
             </form>
-        </dialog>
+            </div>
+        </div>
     @endforeach
 
-    <dialog class="admin-modal" id="import-users-modal" aria-labelledby="import-users-title">
-        <form class="admin-modal-content" method="POST" action="{{ route('admin.users.import') }}" enctype="multipart/form-data">
+    <div class="modal fade admin-modal" id="import-users-modal" tabindex="-1" aria-labelledby="import-users-title" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+        <form class="modal-content admin-modal-content" method="POST" action="{{ route('admin.users.import') }}" enctype="multipart/form-data">
             @csrf
             <input type="hidden" name="_modal" value="import-users-modal">
-            <header class="admin-modal-header">
+            <header class="modal-header admin-modal-header">
                 <div><p class="admin-eyebrow">CSV · tối đa 10 MB</p><h2 id="import-users-title">Nhập người dùng</h2></div>
-                <button class="admin-modal-close" type="button" data-modal-close aria-label="Đóng">×</button>
+                <button class="admin-modal-close" type="button" data-bs-dismiss="modal" aria-label="Đóng"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17" /></svg></button>
             </header>
-            <div class="admin-modal-body">
+            <div class="modal-body admin-modal-body">
                 <p class="admin-import-help">Cột bắt buộc: <code>name,email,password,role_slug,is_admin</code>. Với email đã tồn tại, để trống mật khẩu để giữ nguyên. is_admin nhận 0 hoặc 1.</p>
                 <label class="admin-file-input">Chọn tệp CSV<input type="file" name="file" accept=".csv,.txt" required></label>
             </div>
-            <footer class="admin-modal-footer"><button class="admin-secondary-button" type="button" data-modal-close>Hủy</button><button class="admin-primary-button" type="submit">Nhập dữ liệu</button></footer>
+            <footer class="modal-footer admin-modal-footer"><button class="admin-secondary-button" type="button" data-bs-dismiss="modal">Hủy</button><button class="admin-primary-button" type="submit">Nhập dữ liệu</button></footer>
         </form>
-    </dialog>
+        </div>
+    </div>
 @endsection

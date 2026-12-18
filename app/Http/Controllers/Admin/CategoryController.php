@@ -17,10 +17,17 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class CategoryController extends Controller
 {
+    private const LINK_VALIDATION_RULES = [
+        'nullable',
+        'string',
+        'max:255',
+        'regex:/^(?:https?:\/\/[^\/\s?#]+(?:[\/?#][^\s]*)?|\/(?!\/)[^\s]*)$/i',
+    ];
+
     public function index(): View
     {
         return view('admin.categories.index', [
-            'categories' => Category::query()->withCount('roles')->orderBy('position')->orderBy('id')->paginate(10),
+            'categories' => Category::query()->with('roles:id,name')->orderBy('position')->orderBy('id')->paginate(10),
         ]);
     }
 
@@ -30,6 +37,7 @@ class CategoryController extends Controller
             'name' => ['required', 'string', 'max:100', Rule::unique('categories', 'name')],
             'slug' => ['nullable', 'string', 'max:100', Rule::unique('categories', 'slug')],
             'icon' => ['nullable', 'string', 'max:50'],
+            'link' => self::LINK_VALIDATION_RULES,
         ]);
         $validated['slug'] = filled($validated['slug'] ?? null) ? Str::slug($validated['slug']) : Str::slug($validated['name']);
         $validated['position'] = (Category::query()->max('position') ?? 0) + 1;
@@ -45,6 +53,7 @@ class CategoryController extends Controller
             'name' => ['required', 'string', 'max:100', Rule::unique('categories', 'name')->ignore($category->id)],
             'slug' => ['nullable', 'string', 'max:100', Rule::unique('categories', 'slug')->ignore($category->id)],
             'icon' => ['nullable', 'string', 'max:50'],
+            'link' => self::LINK_VALIDATION_RULES,
         ]);
         $validated['slug'] = filled($validated['slug'] ?? null) ? Str::slug($validated['slug']) : Str::slug($validated['name']);
         $category->update($validated);
@@ -63,11 +72,12 @@ class CategoryController extends Controller
     {
         $categories = Category::query()->orderBy('position')->orderBy('id')->cursor();
 
-        return AdminCsv::download('danh-muc.csv', ['name', 'slug', 'icon', 'position'], $categories->map(
+        return AdminCsv::download('danh-muc.csv', ['name', 'slug', 'icon', 'link', 'position'], $categories->map(
             static fn (Category $category): array => [
                 $category->name,
                 $category->slug,
                 $category->icon ?? '',
+                $category->link ?? '',
                 $category->position,
             ],
         ));
@@ -88,6 +98,9 @@ class CategoryController extends Controller
             $slug = Str::slug($row['slug']);
             $normalizedName = strtolower($row['name']);
             $row['position'] = $row['position'] === '' ? null : $row['position'];
+            if (array_key_exists('link', $row)) {
+                $row['link'] = $row['link'] === '' ? null : $row['link'];
+            }
 
             if (isset($seenSlugs[$slug]) || isset($seenNames[$normalizedName])) {
                 $errors[] = 'Dòng '.($index + 2).': tên hoặc slug bị lặp trong tệp.';
@@ -107,6 +120,7 @@ class CategoryController extends Controller
                 ],
                 'slug' => ['required', 'string', 'max:100'],
                 'icon' => ['nullable', 'string', 'max:50'],
+                'link' => ['sometimes', ...self::LINK_VALIDATION_RULES],
                 'position' => ['nullable', 'integer', 'min:1'],
             ]);
 

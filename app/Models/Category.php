@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 class Category extends Model
 {
-    protected $fillable = ['name', 'slug', 'icon', 'position'];
+    protected $fillable = ['name', 'slug', 'icon', 'link', 'position'];
 
     public function roles(): BelongsToMany
     {

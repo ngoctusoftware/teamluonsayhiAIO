@@ -103,6 +103,20 @@ class AdminManagementTest extends TestCase
         ]);
     }
 
+    public function test_root_role_is_not_available_in_user_role_selects(): void
+    {
+        $this->seed(RoleSeeder::class);
+        $admin = User::factory()->create([
+            'role_id' => Role::query()->where('slug', 'admin')->value('id'),
+        ]);
+        $root = Role::query()->where('slug', 'root')->firstOrFail();
+
+        $this->actingAs($admin)
+            ->get(route('admin.users.index'))
+            ->assertOk()
+            ->assertDontSee('<option value="'.$root->id.'">Root</option>', false);
+    }
+
     public function test_admin_can_create_role_and_category(): void
     {
         $this->seed(RoleSeeder::class);
@@ -122,11 +136,63 @@ class AdminManagementTest extends TestCase
                 'name' => 'Kết quả thi',
                 'slug' => 'ket-qua-thi',
                 'icon' => 'trophy',
+                'link' => 'https://example.com/ket-qua',
             ])
             ->assertRedirect(route('admin.categories.index'));
 
         $this->assertDatabaseHas('roles', ['name' => 'Giám khảo', 'slug' => 'giam-khao']);
-        $this->assertDatabaseHas('categories', ['name' => 'Kết quả thi', 'slug' => 'ket-qua-thi', 'icon' => 'trophy']);
+        $this->assertDatabaseHas('categories', [
+            'name' => 'Kết quả thi',
+            'slug' => 'ket-qua-thi',
+            'icon' => 'trophy',
+            'link' => 'https://example.com/ket-qua',
+        ]);
+    }
+
+    public function test_admin_rejects_unsafe_category_links(): void
+    {
+        $this->seed(RoleSeeder::class);
+        $admin = User::factory()->create([
+            'role_id' => Role::query()->where('slug', 'admin')->value('id'),
+        ]);
+
+        $this->actingAs($admin)
+            ->post(route('admin.categories.store'), [
+                'name' => 'Liên kết không an toàn',
+                'slug' => 'lien-ket-khong-an-toan',
+                'link' => 'javascript:alert(1)',
+            ])
+            ->assertSessionHasErrors('link');
+
+        $this->assertDatabaseMissing('categories', ['slug' => 'lien-ket-khong-an-toan']);
+    }
+
+    public function test_category_link_is_available_in_admin_and_user_navigation(): void
+    {
+        $this->seed(RoleSeeder::class);
+        $adminRole = Role::query()->where('slug', 'admin')->firstOrFail();
+        $memberRole = Role::query()->where('slug', 'parent')->firstOrFail();
+        $category = Category::query()->create([
+            'name' => 'Liên kết ngoài',
+            'slug' => 'lien-ket-ngoai',
+            'link' => 'https://example.com/resource',
+        ]);
+        $admin = User::factory()->create(['role_id' => $adminRole->id]);
+        $member = User::factory()->create(['role_id' => $memberRole->id]);
+        $adminRole->categories()->attach($category->id);
+        $memberRole->categories()->attach($category->id);
+
+        $this->actingAs($admin)
+            ->get(route('admin.categories.index'))
+            ->assertOk()
+            ->assertSee('href="https://example.com/resource"', false)
+            ->assertSee('target="_blank" rel="noopener noreferrer"', false);
+
+        $this->actingAs($member)
+            ->get(route('categories.show', $category))
+            ->assertOk()
+            ->assertSee('href="https://example.com/resource"', false)
+            ->assertSee('target="_blank" rel="noopener noreferrer"', false);
     }
 
     public function test_admin_can_sync_role_category_permissions(): void
@@ -212,6 +278,38 @@ class AdminManagementTest extends TestCase
         }
     }
 
+    public function test_admin_category_list_displays_assigned_role_names(): void
+    {
+        $this->seed(RoleSeeder::class);
+        $admin = User::factory()->create([
+            'role_id' => Role::query()->where('slug', 'admin')->value('id'),
+        ]);
+        $category = Category::query()->create([
+            'name' => 'Tài nguyên',
+            'slug' => 'tai-nguyen',
+        ]);
+        $reviewerRole = Role::query()->create([
+            'name' => 'Người duyệt',
+            'slug' => 'nguoi-duyet',
+        ]);
+        $editorRole = Role::query()->create([
+            'name' => 'Biên tập viên',
+            'slug' => 'bien-tap-vien',
+        ]);
+        Role::query()->create([
+            'name' => 'Vai trò chưa gán',
+            'slug' => 'vai-tro-chua-gan',
+        ]);
+        $category->roles()->attach([$reviewerRole->id, $editorRole->id]);
+
+        $this->actingAs($admin)
+            ->get(route('admin.categories.index'))
+            ->assertOk()
+            ->assertSee('Người duyệt')
+            ->assertSee('Biên tập viên')
+            ->assertDontSee('Vai trò chưa gán');
+    }
+
     public function test_admin_can_import_users_from_csv_without_exposing_passwords_in_export(): void
     {
         $this->seed(RoleSeeder::class);
@@ -268,12 +366,28 @@ class AdminManagementTest extends TestCase
             ])
             ->assertRedirect(route('admin.categories.index'));
 
+        $this->actingAs($admin)
+            ->post(route('admin.categories.import'), [
+                'file' => UploadedFile::fake()->createWithContent(
+                    'categories-with-links.csv',
+                    "name,slug,icon,link,position\nExternal,external,link,https://example.com/external,20\n",
+                ),
+            ])
+            ->assertRedirect(route('admin.categories.index'));
+
         $this->assertDatabaseHas('roles', ['name' => 'Content Editor', 'slug' => 'content-editor']);
         $this->assertDatabaseHas('categories', [
             'name' => 'Resources',
             'slug' => 'resources',
             'icon' => 'library',
             'position' => 19,
+            'link' => null,
+        ]);
+        $this->assertDatabaseHas('categories', [
+            'name' => 'External',
+            'slug' => 'external',
+            'link' => 'https://example.com/external',
+            'position' => 20,
         ]);
     }
 

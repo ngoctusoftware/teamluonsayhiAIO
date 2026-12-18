@@ -13,8 +13,8 @@
             </div>
             <div class="admin-toolbar">
                 <a class="admin-secondary-button" href="{{ route('admin.roles.export') }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 17v3h14v-3" /></svg>Export</a>
-                <button class="admin-secondary-button" type="button" data-modal-open="import-roles-modal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0L8 8m4-4 4 4M5 17v3h14v-3" /></svg>Import</button>
-                <button class="admin-primary-button" type="button" data-modal-open="create-role-modal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14m-7-7h14" /></svg></button>
+                <button class="admin-secondary-button" type="button" data-bs-toggle="modal" data-bs-target="#import-roles-modal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0L8 8m4-4 4 4M5 17v3h14v-3" /></svg>Import</button>
+                <button class="admin-primary-button" type="button" data-bs-toggle="modal" data-bs-target="#create-role-modal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14m-7-7h14" /></svg></button>
             </div>
         </div>
 
@@ -30,7 +30,7 @@
                                 <td>{{ number_format($role->users_count) }}</td>
                                 <td>{{ number_format($role->categories_count) }}</td>
                                 <td class="text-end"><div class="admin-actions">
-                                    <button class="admin-icon-button" type="button" data-modal-open="edit-role-{{ $role->id }}" aria-label="Sửa vai trò {{ $role->name }}" title="Sửa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 5 5 5M4 20l4.5-1 10-10a2.1 2.1 0 0 0-3-3l-10 10L4 20Z" /></svg></button>
+                                    <button class="admin-icon-button" type="button" data-bs-toggle="modal" data-bs-target="#edit-role-{{ $role->id }}" aria-label="Sửa vai trò {{ $role->name }}" title="Sửa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 5 5 5M4 20l4.5-1 10-10a2.1 2.1 0 0 0-3-3l-10 10L4 20Z" /></svg></button>
                                     <form method="POST" action="{{ route('admin.roles.destroy', $role) }}" onsubmit="return confirm('Xóa vai trò này?')">@csrf @method('DELETE')<button class="admin-icon-button is-danger" type="submit" aria-label="Xóa vai trò {{ $role->name }}" title="Xóa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6m4-6v6M5 7l1 14h12l1-14M9 7V4h6v3" /></svg></button></form>
                                 </div></td>
                             </tr>
@@ -44,38 +44,44 @@
         </div>
     </section>
 
-    <dialog class="admin-modal" id="create-role-modal" aria-labelledby="create-role-title">
-        <form class="admin-modal-content" method="POST" action="{{ route('admin.roles.store') }}">@csrf
+    <div class="modal fade admin-modal" id="create-role-modal" tabindex="-1" aria-labelledby="create-role-title" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+        <form class="modal-content admin-modal-content" method="POST" action="{{ route('admin.roles.store') }}">@csrf
             <input type="hidden" name="_modal" value="create-role-modal">
-            <header class="admin-modal-header"><div><p class="admin-eyebrow">Vai trò</p><h2 id="create-role-title">Thêm vai trò</h2></div><button class="admin-modal-close" type="button" data-modal-close aria-label="Đóng">×</button></header>
-            <div class="admin-modal-body admin-form-grid">
+            <header class="modal-header admin-modal-header"><div><h2 id="create-role-title">Thêm vai trò</h2></div><button class="admin-modal-close" type="button" data-bs-dismiss="modal" aria-label="Đóng"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17" /></svg></button></header>
+            <div class="modal-body admin-modal-body admin-form-grid">
                 <label>Tên vai trò<input name="name" value="{{ old('_modal') === 'create-role-modal' ? old('name') : '' }}" required maxlength="100"></label>
-                <label>Slug <small>Bỏ trống để tự tạo</small><input name="slug" value="{{ old('_modal') === 'create-role-modal' ? old('slug') : '' }}" maxlength="100"></label>
+                <label>Slug<input name="slug" value="{{ old('_modal') === 'create-role-modal' ? old('slug') : '' }}" maxlength="100"></label>
             </div>
-            <footer class="admin-modal-footer"><button class="admin-secondary-button" type="button" data-modal-close>Hủy</button><button class="admin-primary-button" type="submit">Tạo vai trò</button></footer>
+            <footer class="modal-footer admin-modal-footer"><button class="admin-secondary-button" type="button" data-bs-dismiss="modal">Hủy</button><button class="admin-primary-button" type="submit">Tạo vai trò</button></footer>
         </form>
-    </dialog>
+        </div>
+    </div>
 
     @foreach ($roles as $role)
-        <dialog class="admin-modal" id="edit-role-{{ $role->id }}" aria-labelledby="edit-role-title-{{ $role->id }}">
-            <form class="admin-modal-content" method="POST" action="{{ route('admin.roles.update', $role) }}">@csrf @method('PUT')
+        <div class="modal fade admin-modal" id="edit-role-{{ $role->id }}" tabindex="-1" aria-labelledby="edit-role-title-{{ $role->id }}" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+            <form class="modal-content admin-modal-content" method="POST" action="{{ route('admin.roles.update', $role) }}">@csrf @method('PUT')
                 <input type="hidden" name="_modal" value="edit-role-{{ $role->id }}">
-                <header class="admin-modal-header"><div><p class="admin-eyebrow">Vai trò</p><h2 id="edit-role-title-{{ $role->id }}">Cập nhật vai trò</h2></div><button class="admin-modal-close" type="button" data-modal-close aria-label="Đóng">×</button></header>
-                <div class="admin-modal-body admin-form-grid">
+                <header class="modal-header admin-modal-header"><div><h2 id="edit-role-title-{{ $role->id }}">Cập nhật vai trò</h2></div><button class="admin-modal-close" type="button" data-bs-dismiss="modal" aria-label="Đóng"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17" /></svg></button></header>
+                <div class="modal-body admin-modal-body admin-form-grid">
                     <label>Tên vai trò<input name="name" value="{{ old('_modal') === 'edit-role-'.$role->id ? old('name', $role->name) : $role->name }}" required maxlength="100"></label>
                     <label>Slug<input name="slug" value="{{ old('_modal') === 'edit-role-'.$role->id ? old('slug', $role->slug) : $role->slug }}" maxlength="100"></label>
                 </div>
-                <footer class="admin-modal-footer"><button class="admin-secondary-button" type="button" data-modal-close>Hủy</button><button class="admin-primary-button" type="submit">Lưu thay đổi</button></footer>
+                <footer class="modal-footer admin-modal-footer"><button class="admin-secondary-button" type="button" data-bs-dismiss="modal">Hủy</button><button class="admin-primary-button" type="submit">Lưu thay đổi</button></footer>
             </form>
-        </dialog>
+            </div>
+        </div>
     @endforeach
 
-    <dialog class="admin-modal" id="import-roles-modal" aria-labelledby="import-roles-title">
-        <form class="admin-modal-content" method="POST" action="{{ route('admin.roles.import') }}" enctype="multipart/form-data">@csrf
+    <div class="modal fade admin-modal" id="import-roles-modal" tabindex="-1" aria-labelledby="import-roles-title" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+        <form class="modal-content admin-modal-content" method="POST" action="{{ route('admin.roles.import') }}" enctype="multipart/form-data">@csrf
             <input type="hidden" name="_modal" value="import-roles-modal">
-            <header class="admin-modal-header"><div><p class="admin-eyebrow">CSV · tối đa 10 MB</p><h2 id="import-roles-title">Nhập vai trò</h2></div><button class="admin-modal-close" type="button" data-modal-close aria-label="Đóng">×</button></header>
-            <div class="admin-modal-body"><p class="admin-import-help">Cột bắt buộc: <code>name,slug</code>. Vai trò có slug trùng sẽ được cập nhật.</p><label class="admin-file-input">Chọn tệp CSV<input type="file" name="file" accept=".csv,.txt" required></label></div>
-            <footer class="admin-modal-footer"><button class="admin-secondary-button" type="button" data-modal-close>Hủy</button><button class="admin-primary-button" type="submit">Nhập dữ liệu</button></footer>
+            <header class="modal-header admin-modal-header"><div><p class="admin-eyebrow">CSV · tối đa 10 MB</p><h2 id="import-roles-title">Nhập vai trò</h2></div><button class="admin-modal-close" type="button" data-bs-dismiss="modal" aria-label="Đóng"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17" /></svg></button></header>
+            <div class="modal-body admin-modal-body"><p class="admin-import-help">Cột bắt buộc: <code>name,slug</code>. Vai trò có slug trùng sẽ được cập nhật.</p><label class="admin-file-input">Chọn tệp CSV<input type="file" name="file" accept=".csv,.txt" required></label></div>
+            <footer class="modal-footer admin-modal-footer"><button class="admin-secondary-button" type="button" data-bs-dismiss="modal">Hủy</button><button class="admin-primary-button" type="submit">Nhập dữ liệu</button></footer>
         </form>
-    </dialog>
+        </div>
+    </div>
 @endsection

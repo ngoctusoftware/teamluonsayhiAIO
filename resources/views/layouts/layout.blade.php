@@ -58,18 +58,21 @@
                         @php
                             $routeName = $categoryRoutes[$category->slug] ?? 'categories.show';
                             $icon = $category->icon;
-                            $href = route($routeName, $routeName === 'categories.show' ? $category->slug : []);
-                            $isActive = (
-                                request()->routeIs($routeName)
-                                && ($routeName !== 'categories.show' || request()->route('category')?->slug === $category->slug)
-                            ) || ($routeName === 'units' && request()->routeIs('lesson', 'complete', 'test', 'submit', 'result'));
+                            $href = $category->link ?: route($routeName, $routeName === 'categories.show' ? $category->slug : []);
+                            $opensInNewTab = $category->link && parse_url($category->link, PHP_URL_HOST) !== null;
+                            $linkPath = $category->link ? parse_url($category->link, PHP_URL_PATH) : null;
+                            $currentPath = '/'.trim(request()->path(), '/');
+                            $isActive = $category->link
+                                ? !$opensInNewTab && rtrim($linkPath ?: '/', '/') === rtrim($currentPath ?: '/', '/')
+                                : (
+                                    request()->routeIs($routeName)
+                                    && ($routeName !== 'categories.show' || request()->route('category')?->slug === $category->slug)
+                                ) || ($routeName === 'units' && request()->routeIs('lesson', 'complete', 'test', 'submit', 'result'));
                         @endphp
 
                         <div class="sidebar-nav-item" draggable="true" data-category-id="{{ $category->id }}">
-                            <a @class([
-                                'sidebar-link',
-                                'is-active' => $isActive,
-                            ]) href="{{ $href }}" aria-label="{{ $category->name }}" title="{{ $category->name }}"
+                            <a @class(['sidebar-link', 'is-active' => $isActive,]) href="{{ $href }}" aria-label="{{ $category->name }}" title="{{ $category->name }}"
+                                @if ($opensInNewTab) target="_blank" rel="noopener noreferrer" @endif
                                 @if ($isActive) aria-current="page" @endif>
                                 <span class="sidebar-icon" aria-hidden="true">
                                 @switch($icon)
@@ -172,6 +175,7 @@
             </footer>
         </div>
 
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
         <script>
             const sidebarToggle = document.querySelector('[data-sidebar-toggle]');
 
@@ -237,30 +241,10 @@
                 });
             }
 
-            document.querySelectorAll('[data-modal-open]').forEach((button) => {
-                button.addEventListener('click', () => {
-                    document.getElementById(button.dataset.modalOpen)?.showModal();
-                });
-            });
-
-            document.querySelectorAll('[data-modal-close]').forEach((button) => {
-                button.addEventListener('click', () => {
-                    button.closest('dialog')?.close();
-                });
-            });
-
-            document.querySelectorAll('.admin-modal').forEach((dialog) => {
-                dialog.addEventListener('click', (event) => {
-                    if (event.target === dialog) {
-                        dialog.close();
-                    }
-                });
-            });
-
             document.querySelectorAll('[data-permission-select-all]').forEach((selectAll) => {
-                const dialog = selectAll.closest('dialog');
-                const categoryCheckboxes = [...(dialog?.querySelectorAll('[data-permission-category]') ?? [])];
-                const label = dialog?.querySelector('[data-permission-select-all-label]');
+                const modal = selectAll.closest('.modal');
+                const categoryCheckboxes = [...(modal?.querySelectorAll('[data-permission-category]') ?? [])];
+                const label = modal?.querySelector('[data-permission-select-all-label]');
 
                 const syncSelectAll = () => {
                     const checkedCount = categoryCheckboxes.filter((checkbox) => checkbox.checked).length;
@@ -287,7 +271,10 @@
             });
 
             @if (old('_modal'))
-                document.getElementById(@js(old('_modal')))?.showModal();
+                const failedModal = document.getElementById(@js(old('_modal')));
+                if (failedModal) {
+                    bootstrap.Modal.getOrCreateInstance(failedModal).show();
+                }
             @endif
         </script>
     @else
