@@ -15,6 +15,17 @@ class Role extends Model
         return $this->belongsToMany(Category::class)->withTimestamps();
     }
 
+    public function visibleCategories(): BelongsToMany
+    {
+        $categories = $this->categories();
+
+        if ($this->slug !== 'root') {
+            $categories->getQuery()->where('categories.root_only', false);
+        }
+
+        return $categories;
+    }
+
     public function users(): HasMany
     {
         return $this->hasMany(User::class);

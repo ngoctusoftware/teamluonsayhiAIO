@@ -26,8 +26,23 @@ class CategoryController extends Controller
 
     public function index(): View
     {
+        $otherCategories = Category::query()
+            ->with('roles:id,name')
+            ->where('root_only', false)
+            ->orderBy('position')
+            ->orderBy('id')
+            ->paginate(10, ['*'], 'other_page');
+        $rootCategories = Category::query()
+            ->with('roles:id,name')
+            ->where('root_only', true)
+            ->orderBy('position')
+            ->orderBy('id')
+            ->paginate(10, ['*'], 'root_page');
+
         return view('admin.categories.index', [
-            'categories' => Category::query()->with('roles:id,name')->orderBy('position')->orderBy('id')->paginate(10),
+            'categories' => $otherCategories->getCollection()->concat($rootCategories->getCollection()),
+            'otherCategories' => $otherCategories,
+            'rootCategories' => $rootCategories,
         ]);
     }
 
@@ -38,7 +53,9 @@ class CategoryController extends Controller
             'slug' => ['nullable', 'string', 'max:100', Rule::unique('categories', 'slug')],
             'icon' => ['nullable', 'string', 'max:50'],
             'link' => self::LINK_VALIDATION_RULES,
+            'root_only' => ['sometimes', 'boolean'],
         ]);
+        $validated['root_only'] = $request->boolean('root_only');
         $validated['slug'] = filled($validated['slug'] ?? null) ? Str::slug($validated['slug']) : Str::slug($validated['name']);
         $validated['position'] = (Category::query()->max('position') ?? 0) + 1;
 
@@ -54,7 +71,9 @@ class CategoryController extends Controller
             'slug' => ['nullable', 'string', 'max:100', Rule::unique('categories', 'slug')->ignore($category->id)],
             'icon' => ['nullable', 'string', 'max:50'],
             'link' => self::LINK_VALIDATION_RULES,
+            'root_only' => ['sometimes', 'boolean'],
         ]);
+        $validated['root_only'] = $request->boolean('root_only');
         $validated['slug'] = filled($validated['slug'] ?? null) ? Str::slug($validated['slug']) : Str::slug($validated['name']);
         $category->update($validated);
 
@@ -72,13 +91,14 @@ class CategoryController extends Controller
     {
         $categories = Category::query()->orderBy('position')->orderBy('id')->cursor();
 
-        return AdminCsv::download('danh-muc.csv', ['name', 'slug', 'icon', 'link', 'position'], $categories->map(
+        return AdminCsv::download('danh-muc.csv', ['name', 'slug', 'icon', 'link', 'position', 'root_only'], $categories->map(
             static fn (Category $category): array => [
                 $category->name,
                 $category->slug,
                 $category->icon ?? '',
                 $category->link ?? '',
                 $category->position,
+                $category->root_only ? '1' : '0',
             ],
         ));
     }
@@ -122,6 +142,7 @@ class CategoryController extends Controller
                 'icon' => ['nullable', 'string', 'max:50'],
                 'link' => ['sometimes', ...self::LINK_VALIDATION_RULES],
                 'position' => ['nullable', 'integer', 'min:1'],
+                'root_only' => ['sometimes', Rule::in(['0', '1'])],
             ]);
 
             if ($validator->fails()) {

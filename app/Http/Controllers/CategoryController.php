@@ -16,7 +16,7 @@ class CategoryController extends Controller
         $user = $request->user();
 
         abort_unless(
-            $user instanceof User && $user->role?->categories()->whereKey($category->getKey())->exists(),
+            $user instanceof User && $user->role?->visibleCategories()->whereKey($category->getKey())->exists(),
             403,
         );
 
@@ -33,7 +33,7 @@ class CategoryController extends Controller
         $user = $request->user();
         abort_unless($user instanceof User && $user->role, 403);
 
-        $sidebarCategoryIds = $user->role->categories()
+        $sidebarCategoryIds = $user->role->visibleCategories()
             ->orderBy('categories.position')
             ->orderBy('categories.id')
             ->pluck('categories.id')

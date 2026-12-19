@@ -137,6 +137,7 @@ class AdminManagementTest extends TestCase
                 'slug' => 'ket-qua-thi',
                 'icon' => 'trophy',
                 'link' => 'https://example.com/ket-qua',
+                'root_only' => '1',
             ])
             ->assertRedirect(route('admin.categories.index'));
 
@@ -146,6 +147,35 @@ class AdminManagementTest extends TestCase
             'slug' => 'ket-qua-thi',
             'icon' => 'trophy',
             'link' => 'https://example.com/ket-qua',
+            'root_only' => 1,
+        ]);
+    }
+
+    public function test_admin_can_clear_root_only_when_updating_a_category(): void
+    {
+        $this->seed(RoleSeeder::class);
+        $admin = User::factory()->create([
+            'role_id' => Role::query()->where('slug', 'admin')->value('id'),
+        ]);
+        $category = Category::query()->create([
+            'name' => 'Khu vực Root',
+            'slug' => 'khu-vuc-root',
+            'icon' => 'settings',
+            'root_only' => true,
+        ]);
+
+        $this->actingAs($admin)
+            ->put(route('admin.categories.update', $category), [
+                'name' => $category->name,
+                'slug' => $category->slug,
+                'icon' => $category->icon,
+                'link' => '',
+            ])
+            ->assertRedirect(route('admin.categories.index'));
+
+        $this->assertDatabaseHas('categories', [
+            'id' => $category->id,
+            'root_only' => 0,
         ]);
     }
 
@@ -260,12 +290,17 @@ class AdminManagementTest extends TestCase
                 'slug' => "test-category-{$index}",
                 'position' => 18 + $index,
             ]);
+            Category::query()->create([
+                'name' => "Test root category {$index}",
+                'slug' => "test-root-category-{$index}",
+                'position' => 29 + $index,
+                'root_only' => true,
+            ]);
         }
 
         foreach ([
             'users' => 'users',
             'roles' => 'roles',
-            'categories' => 'categories',
         ] as $section => $viewDataKey) {
             $this->actingAs($admin)
                 ->get(route("admin.{$section}.index"))
@@ -276,6 +311,66 @@ class AdminManagementTest extends TestCase
                         && $paginator->hasMorePages(),
                 );
         }
+
+        $response = $this->actingAs($admin)->get(route('admin.categories.index'));
+        $response->assertOk()
+            ->assertViewHas(
+                'otherCategories',
+                fn (LengthAwarePaginator $paginator): bool => $paginator->count() === 10
+                    && $paginator->hasMorePages(),
+            )
+            ->assertViewHas(
+                'rootCategories',
+                fn (LengthAwarePaginator $paginator): bool => $paginator->count() === 10
+                    && $paginator->hasMorePages(),
+            );
+
+        $this->actingAs($admin)
+            ->get(route('admin.categories.index', ['other_page' => 2]))
+            ->assertOk()
+            ->assertViewHas('otherCategories', fn (LengthAwarePaginator $paginator): bool => $paginator->currentPage() === 2)
+            ->assertViewHas('rootCategories', fn (LengthAwarePaginator $paginator): bool => $paginator->currentPage() === 1);
+
+        $this->actingAs($admin)
+            ->get(route('admin.categories.index', ['root_page' => 2]))
+            ->assertOk()
+            ->assertViewHas('otherCategories', fn (LengthAwarePaginator $paginator): bool => $paginator->currentPage() === 1)
+            ->assertViewHas('rootCategories', fn (LengthAwarePaginator $paginator): bool => $paginator->currentPage() === 2);
+    }
+
+    public function test_admin_category_lists_are_split_by_root_scope(): void
+    {
+        $this->seed(RoleSeeder::class);
+        $admin = User::factory()->create([
+            'role_id' => Role::query()->where('slug', 'admin')->value('id'),
+        ]);
+        Category::query()->create([
+            'name' => 'Danh mục chung',
+            'slug' => 'danh-muc-chung',
+        ]);
+        Category::query()->create([
+            'name' => 'Danh mục Root',
+            'slug' => 'danh-muc-root',
+            'root_only' => true,
+        ]);
+
+        $this->actingAs($admin)
+            ->get(route('admin.categories.index'))
+            ->assertOk()
+            ->assertSee('Danh mục phạm vi khác Root')
+            ->assertSee('Danh mục chỉ dành cho Root')
+            ->assertViewHas(
+                'otherCategories',
+                fn (LengthAwarePaginator $paginator): bool => $paginator->getCollection()
+                    ->contains('slug', 'danh-muc-chung')
+                    && ! $paginator->getCollection()->contains('slug', 'danh-muc-root'),
+            )
+            ->assertViewHas(
+                'rootCategories',
+                fn (LengthAwarePaginator $paginator): bool => $paginator->getCollection()
+                    ->contains('slug', 'danh-muc-root')
+                    && ! $paginator->getCollection()->contains('slug', 'danh-muc-chung'),
+            );
     }
 
     public function test_admin_category_list_displays_assigned_role_names(): void
@@ -375,6 +470,15 @@ class AdminManagementTest extends TestCase
             ])
             ->assertRedirect(route('admin.categories.index'));
 
+        $this->actingAs($admin)
+            ->post(route('admin.categories.import'), [
+                'file' => UploadedFile::fake()->createWithContent(
+                    'root-categories.csv',
+                    "name,slug,icon,position,root_only\nRoot resource,root-resource,settings,21,1\n",
+                ),
+            ])
+            ->assertRedirect(route('admin.categories.index'));
+
         $this->assertDatabaseHas('roles', ['name' => 'Content Editor', 'slug' => 'content-editor']);
         $this->assertDatabaseHas('categories', [
             'name' => 'Resources',
@@ -388,6 +492,11 @@ class AdminManagementTest extends TestCase
             'slug' => 'external',
             'link' => 'https://example.com/external',
             'position' => 20,
+        ]);
+        $this->assertDatabaseHas('categories', [
+            'name' => 'Root resource',
+            'slug' => 'root-resource',
+            'root_only' => 1,
         ]);
     }
 
@@ -478,5 +587,28 @@ class AdminManagementTest extends TestCase
                 ->assertDownload($filename)
                 ->assertStreamed();
         }
+    }
+
+    public function test_category_csv_export_includes_root_only_flag(): void
+    {
+        $this->seed(RoleSeeder::class);
+        $admin = User::factory()->create([
+            'role_id' => Role::query()->where('slug', 'admin')->value('id'),
+        ]);
+        Category::query()->create([
+            'name' => 'Khu vực Root',
+            'slug' => 'khu-vuc-root',
+            'icon' => 'settings',
+            'position' => 1,
+            'root_only' => true,
+        ]);
+
+        $this->actingAs($admin)
+            ->get(route('admin.categories.export'))
+            ->assertDownload('danh-muc.csv')
+            ->assertStreamedContent(
+                "\xEF\xBB\xBFname,slug,icon,link,position,root_only\n".
+                "\"Khu vực Root\",khu-vuc-root,settings,,1,1\n",
+            );
     }
 }

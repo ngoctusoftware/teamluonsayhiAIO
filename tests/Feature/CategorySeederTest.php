@@ -17,6 +17,7 @@ class CategorySeederTest extends TestCase
         $this->seed(DatabaseSeeder::class);
         $this->seed(CategorySeeder::class);
 
+        $categoryIcons = DB::table('categories')->orderBy('id')->pluck('icon', 'slug')->all();
         $this->assertSame(
             [
                 'Trang chủ',
@@ -54,16 +55,17 @@ class CategorySeederTest extends TestCase
                 'ca-nhan' => 'user',
                 'lich-hoc' => 'calendar-days',
                 'quan-tri' => 'settings',
-                'quan-ly-nguoi-dung' => 'user',
-                'quan-ly-vai-tro' => 'user-plus',
-                'quan-ly-danh-muc' => 'library',
-                'quan-ly-phan-quyen' => 'settings',
+                'quan-ly-nguoi-dung' => 'users',
+                'quan-ly-vai-tro' => 'shield',
+                'quan-ly-danh-muc' => 'folder',
+                'quan-ly-phan-quyen' => 'key',
                 'phong-trao' => 'trophy',
                 'danh-gia-site' => 'star',
                 'buoi-duoc-phan-cong' => 'clipboard-check',
             ],
-            DB::table('categories')->orderBy('id')->pluck('icon', 'slug')->all(),
+            $categoryIcons,
         );
+        $this->assertCount(count($categoryIcons), array_unique($categoryIcons));
 
         $this->assertSame(
             range(1, 18),

@@ -43,6 +43,39 @@ class SidebarCategoriesTest extends TestCase
             ->assertDontSee('<span class="sidebar-label">Tuyển sinh</span>', false);
     }
 
+    public function test_root_only_categories_are_hidden_and_forbidden_for_non_root_roles(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+        $rootRole = Role::query()->where('slug', 'root')->firstOrFail();
+        $adminRole = Role::query()->where('slug', 'admin')->firstOrFail();
+        $category = Category::query()->create([
+            'name' => 'Khu vực Root',
+            'slug' => 'khu-vuc-root',
+            'root_only' => true,
+        ]);
+        $rootRole->categories()->attach($category);
+        $adminRole->categories()->attach($category);
+        $root = User::factory()->create(['role_id' => $rootRole->id]);
+        $admin = User::factory()->create(['role_id' => $adminRole->id]);
+
+        $this->actingAs($admin)
+            ->get(route('preface'))
+            ->assertOk()
+            ->assertDontSee('Khu vực Root');
+
+        $this->actingAs($admin)
+            ->get(route('categories.show', $category))
+            ->assertForbidden();
+
+        $this->actingAs($root)
+            ->get(route('categories.show', $category))
+            ->assertOk();
+
+        $this->actingAs($admin)
+            ->postJson(route('categories.reorder'), ['category_ids' => [$category->id]])
+            ->assertUnprocessable();
+    }
+
     public function test_placeholder_category_page_requires_a_role_assignment(): void
     {
         $this->seed(DatabaseSeeder::class);
