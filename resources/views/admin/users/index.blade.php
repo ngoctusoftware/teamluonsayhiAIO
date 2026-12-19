@@ -1,7 +1,10 @@
 @extends('layouts.layout')
 
 @section('content')
-    <section class="admin-page admin-list-page">
+    <section class="admin-page admin-list-page" data-bulk-delete data-bulk-label="người dùng">
+        <form id="bulk-users-form" method="POST" action="{{ route('admin.users.bulk-destroy') }}">
+            @csrf @method('DELETE')
+        </form>
         <div class="admin-page-header">
             <div>
                 <h1>
@@ -12,6 +15,10 @@
                 </h1>
             </div>
             <div class="admin-toolbar">
+                <button class="admin-secondary-button is-danger" type="submit" form="bulk-users-form" data-bulk-delete-button disabled>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6m4-6v6M5 7l1 14h12l1-14M9 7V4h6v3" /></svg>
+                    <span data-bulk-delete-label>Xóa đã chọn</span>
+                </button>
                 <a class="admin-secondary-button" href="{{ route('admin.users.export') }}" aria-label="Xuất CSV">
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 17v3h14v-3" /></svg>
                     Export
@@ -26,15 +33,48 @@
             </div>
         </div>
 
+        <form class="admin-filter-card" method="GET" action="{{ route('admin.users.index') }}">
+            <div class="admin-filter-grid">
+                <label>Tìm kiếm
+                    <input type="search" name="search" value="{{ request('search') }}" placeholder="Tên hoặc email">
+                </label>
+                <label>Vai trò
+                    <select name="role_id">
+                        <option value="">Tất cả vai trò</option>
+                        @foreach ($roles as $role)
+                            <option value="{{ $role->id }}" @selected((string) request('role_id') === (string) $role->id)>{{ $role->name }}</option>
+                        @endforeach
+                    </select>
+                </label>
+                <label>Loại tài khoản
+                    <select name="admin_status">
+                        <option value="all" @selected(request('admin_status', 'all') === 'all')>Tất cả</option>
+                        <option value="admin" @selected(request('admin_status') === 'admin')>Quản trị viên</option>
+                        <option value="member" @selected(request('admin_status') === 'member')>Người dùng</option>
+                    </select>
+                </label>
+            </div>
+            <div class="admin-filter-actions">
+                <button class="admin-primary-button" type="submit">Tìm kiếm</button>
+                <a class="admin-secondary-button" href="{{ route('admin.users.index') }}">Xóa bộ lọc</a>
+            </div>
+        </form>
+
         <div class="admin-table-card">            
             <div class="admin-table-wrap">                
                 <table class="admin-table">
                     <thead>
-                        <tr><th>Người dùng</th><th>Vai trò</th><th>Quyền quản trị</th><th>Ngày tạo</th><th class="text-end">Thao tác</th></tr>
+                        <tr>
+                            <th class="admin-select-column"><input type="checkbox" data-bulk-select-all aria-label="Chọn tất cả người dùng"></th>
+                            <th>Người dùng</th><th>Vai trò</th><th>Quyền quản trị</th><th>Ngày tạo</th><th class="text-end">Thao tác</th>
+                        </tr>
                     </thead>
                     <tbody>
                         @forelse ($users as $user)
                             <tr>
+                                <td class="admin-select-column">
+                                    <input type="checkbox" name="ids[]" value="{{ $user->id }}" form="bulk-users-form" data-bulk-checkbox aria-label="Chọn người dùng {{ $user->name }}">
+                                </td>
                                 <td>
                                     <div class="admin-identity">
                                         <span class="admin-avatar">{{ mb_strtoupper(mb_substr($user->name, 0, 1)) }}</span>
@@ -59,7 +99,7 @@
                                 </td>
                             </tr>
                         @empty
-                            <tr><td colspan="5" class="admin-empty">Chưa có người dùng.</td></tr>
+                            <tr><td colspan="6" class="admin-empty">Chưa có người dùng.</td></tr>
                         @endforelse
                     </tbody>
                 </table>

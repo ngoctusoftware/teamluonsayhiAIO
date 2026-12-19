@@ -16,6 +16,29 @@
             </div>
         </div>
 
+        <form class="admin-filter-card" method="GET" action="{{ route('admin.permissions.index') }}">
+            <div class="admin-filter-grid">
+                <label>Tìm kiếm vai trò
+                    <input type="search" name="search" value="{{ request('search') }}" placeholder="Tên hoặc slug vai trò">
+                </label>
+                <label>Tìm kiếm danh mục
+                    <input type="search" name="category_search" value="{{ request('category_search') }}" placeholder="Tên hoặc slug danh mục">
+                </label>
+                <label>Mức phân quyền
+                    <select name="coverage">
+                        <option value="all" @selected(request('coverage', 'all') === 'all')>Tất cả</option>
+                        <option value="full" @selected(request('coverage') === 'full')>Đầy đủ</option>
+                        <option value="partial" @selected(request('coverage') === 'partial')>Một phần</option>
+                        <option value="none" @selected(request('coverage') === 'none')>Chưa cấp quyền</option>
+                    </select>
+                </label>
+            </div>
+            <div class="admin-filter-actions">
+                <button class="admin-primary-button" type="submit">Tìm kiếm</button>
+                <a class="admin-secondary-button" href="{{ route('admin.permissions.index') }}">Xóa bộ lọc</a>
+            </div>
+        </form>
+
         <div class="admin-table-card">
             <!-- <div class="admin-table-meta"><span>{{ $roles->count() }} vai trò</span><span>{{ $categories->count() }} danh mục</span></div> -->
             <div class="admin-table-wrap">

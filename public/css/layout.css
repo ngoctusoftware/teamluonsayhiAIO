@@ -947,6 +947,116 @@ body.app-layout.sidebar-collapsed .sidebar-account {
     background: #fdf9fc;
 }
 
+.admin-select-column {
+    width: 44px;
+    text-align: center;
+}
+
+.admin-select-column input,
+.admin-bulk-selection input {
+    width: 16px;
+    height: 16px;
+    accent-color: var(--rose);
+    cursor: pointer;
+}
+
+.admin-toolbar .is-danger,
+.admin-secondary-button.is-danger {
+    color: #a23c57;
+}
+
+.admin-toolbar .is-danger:disabled {
+    cursor: not-allowed;
+    opacity: .45;
+}
+
+.admin-filter-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: 12px;
+    padding: 14px;
+    border: 1px solid #e8e4e8;
+    border-radius: 12px;
+    background: #fff;
+}
+
+.admin-filter-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    min-width: 0;
+    gap: 12px;
+}
+
+.admin-filter-grid-four {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.admin-filter-card label {
+    display: grid;
+    gap: 6px;
+    color: #756e79;
+    font-size: .78rem;
+    font-weight: 700;
+}
+
+.admin-filter-card input,
+.admin-filter-card select {
+    width: 100%;
+    min-height: 40px;
+    padding: 8px 10px;
+    border: 1px solid #ded7dc;
+    border-radius: 8px;
+    background: #fff;
+    color: #302b34;
+}
+
+.admin-filter-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+    gap: 8px;
+    white-space: nowrap;
+}
+
+.admin-filter-actions > * {
+    width: 100%;
+    min-height: 40px;
+}
+
+.admin-filter-actions .admin-primary-button {
+    border-color: #a14669;
+    background: #a14669;
+}
+
+.admin-filter-actions .admin-secondary-button {
+    border-color: #f1dce8;
+    background: #fff3f8;
+    color: #735b68;
+}
+
+@media (max-width: 900px) {
+    .admin-filter-card {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 680px) {
+    .admin-filter-grid,
+    .admin-filter-grid-four {
+        grid-template-columns: 1fr;
+    }
+
+    .admin-filter-actions {
+        grid-template-columns: 1fr;
+    }
+
+    .admin-filter-actions > * {
+        justify-content: center;
+        width: 100%;
+    }
+}
+
 .admin-table tbody tr:last-child td {
     border-bottom: 0;
 }

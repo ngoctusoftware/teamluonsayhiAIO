@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Category;
+use App\Models\Role;
 use App\Support\AdminCsv;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -24,25 +25,56 @@ class CategoryController extends Controller
         'regex:/^(?:https?:\/\/[^\/\s?#]+(?:[\/?#][^\s]*)?|\/(?!\/)[^\s]*)$/i',
     ];
 
-    public function index(): View
+    public function index(Request $request): View
     {
+        $validated = $request->validate([
+            'search' => ['nullable', 'string', 'max:100'],
+            'root_only' => ['nullable', Rule::in(['all', 'root', 'normal'])],
+            'role_id' => ['nullable', 'integer', Rule::exists('roles', 'id')],
+            'icon' => ['nullable', 'string', 'max:50'],
+        ]);
+
         $otherCategories = Category::query()
             ->with('roles:id,name')
-            ->where('root_only', false)
-            ->orderBy('position')
-            ->orderBy('id')
-            ->paginate(10, ['*'], 'other_page');
+            ->where('root_only', false);
         $rootCategories = Category::query()
             ->with('roles:id,name')
-            ->where('root_only', true)
-            ->orderBy('position')
-            ->orderBy('id')
-            ->paginate(10, ['*'], 'root_page');
+            ->where('root_only', true);
+
+        $applyFilters = function ($query) use ($validated): void {
+            $search = trim($validated['search'] ?? '');
+            if ($search !== '') {
+                $query->where(function ($query) use ($search): void {
+                    $query->where('name', 'like', '%'.$search.'%')
+                        ->orWhere('slug', 'like', '%'.$search.'%')
+                        ->orWhere('link', 'like', '%'.$search.'%');
+                });
+            }
+            if (($validated['root_only'] ?? 'all') === 'root') {
+                $query->where('root_only', true);
+            } elseif (($validated['root_only'] ?? 'all') === 'normal') {
+                $query->where('root_only', false);
+            }
+            if (isset($validated['role_id'])) {
+                $query->whereHas('roles', fn ($role) => $role->whereKey($validated['role_id']));
+            }
+            if (filled($validated['icon'] ?? null)) {
+                $query->where('icon', 'like', '%'.$validated['icon'].'%');
+            }
+        };
+        $applyFilters($otherCategories);
+        $applyFilters($rootCategories);
+
+        $otherCategories = $otherCategories->orderBy('position')->orderBy('id')
+            ->paginate(10, ['*'], 'other_page')->withQueryString();
+        $rootCategories = $rootCategories->orderBy('position')->orderBy('id')
+            ->paginate(10, ['*'], 'root_page')->withQueryString();
 
         return view('admin.categories.index', [
             'categories' => $otherCategories->getCollection()->concat($rootCategories->getCollection()),
             'otherCategories' => $otherCategories,
             'rootCategories' => $rootCategories,
+            'roles' => Role::query()->orderBy('name')->get(),
         ]);
     }
 
@@ -85,6 +117,21 @@ class CategoryController extends Controller
         $category->delete();
 
         return redirect()->route('admin.categories.index')->with('status', 'Đã xóa danh mục.');
+    }
+
+    public function bulkDestroy(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'ids' => ['required', 'array', 'min:1'],
+            'ids.*' => ['integer', 'distinct', Rule::exists('categories', 'id')],
+        ]);
+
+        $deletedCount = Category::query()->whereKey($validated['ids'])->delete();
+
+        return redirect()->route('admin.categories.index')->with(
+            'status',
+            'Đã xóa '.$deletedCount.' danh mục.',
+        );
     }
 
     public function export(): StreamedResponse

@@ -1,4 +1,7 @@
-<section class="admin-page admin-list-page">
+<section class="admin-page admin-list-page" data-bulk-delete data-bulk-label="danh mục">
+                    <form id="bulk-categories-form" method="POST" action="{{ route('admin.categories.bulk-destroy') }}">
+                        @csrf @method('DELETE')
+                    </form>
                     <div class="admin-page-header">
                         <div>
                             <h3>
@@ -14,6 +17,10 @@
                             </h3>
                         </div>
                         <div class="admin-toolbar">
+                            <button class="admin-secondary-button is-danger" type="submit" form="bulk-categories-form" data-bulk-delete-button disabled>
+                                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6m4-6v6M5 7l1 14h12l1-14M9 7V4h6v3" /></svg>
+                                <span data-bulk-delete-label>Xóa đã chọn</span>
+                            </button>
                             <a class="admin-secondary-button" href="{{ route('admin.categories.export') }}"><svg
                                     viewBox="0 0 24 24" aria-hidden="true">
                                     <path d="M12 3v12m0 0 4-4m-4 4-4-4M5 17v3h14v-3" />
@@ -31,10 +38,40 @@
                         </div>
                     </div>
 
+                    <form class="admin-filter-card" method="GET" action="{{ route('admin.categories.index') }}">
+                        <div class="admin-filter-grid admin-filter-grid-four">
+                            <label>Tìm kiếm
+                                <input type="search" name="search" value="{{ request('search') }}" placeholder="Tên, slug hoặc liên kết">
+                            </label>
+                            <label>Phạm vi
+                                <select name="root_only">
+                                    <option value="all" @selected(request('root_only', 'all') === 'all')>Tất cả</option>
+                                    <option value="root" @selected(request('root_only') === 'root')>Chỉ Root</option>
+                                    <option value="normal" @selected(request('root_only') === 'normal')>Theo vai trò</option>
+                                </select>
+                            </label>
+                            <label>Vai trò
+                                <select name="role_id">
+                                    <option value="">Tất cả vai trò</option>
+                                    @foreach ($roles as $role)
+                                        <option value="{{ $role->id }}" @selected((string) request('role_id') === (string) $role->id)>{{ $role->name }}</option>
+                                    @endforeach
+                                </select>
+                            </label>
+                            <label>Icon
+                                <input type="search" name="icon" value="{{ request('icon') }}" placeholder="Ví dụ: home">
+                            </label>
+                        </div>
+                        <div class="admin-filter-actions">
+                            <button class="admin-primary-button" type="submit">Tìm kiếm</button>
+                            <a class="admin-secondary-button" href="{{ route('admin.categories.index') }}">Xóa bộ lọc</a>
+                        </div>
+                    </form>
+
                     <div class="admin-category-columns">
                         @foreach ([
-                            ['title' => 'Danh mục cho Người dùng', 'categories' => $otherCategories],
-                            ['title' => 'Danh mục cho Root', 'categories' => $rootCategories],
+                            ['title' => 'Danh mục phạm vi khác Root', 'categories' => $otherCategories],
+                            ['title' => 'Danh mục chỉ dành cho Root', 'categories' => $rootCategories],
                         ] as $categoryGroup)
                             <section class="admin-category-column">
                                 <h4 class="admin-category-column-title">
@@ -46,6 +83,7 @@
                                         <table class="admin-table admin-category-table">
                                             <thead>
                                                 <tr>
+                                                    <th class="admin-select-column"><input type="checkbox" data-bulk-select-all aria-label="Chọn tất cả danh mục"></th>
                                                     <th>Danh mục</th>
                                                     <th>Slug</th>
                                                     <th>Icon</th>
@@ -59,6 +97,7 @@
                                             <tbody>
                                                 @forelse ($categoryGroup['categories'] as $category)
                                                     <tr>
+                                                        <td class="admin-select-column"><input type="checkbox" name="ids[]" value="{{ $category->id }}" form="bulk-categories-form" data-bulk-checkbox aria-label="Chọn danh mục {{ $category->name }}"></td>
                                                         <td>
                                                             <div class="admin-primary-cell">
                                                                 <strong>{{ $category->name }}</strong>
@@ -111,7 +150,7 @@
                                                     </tr>
                                                 @empty
                                                     <tr>
-                                                        <td colspan="8" class="admin-empty">Chưa có danh mục.</td>
+                                                        <td colspan="9" class="admin-empty">Chưa có danh mục.</td>
                                                     </tr>
                                                 @endforelse
                                             </tbody>

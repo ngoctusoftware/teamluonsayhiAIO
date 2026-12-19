@@ -28,7 +28,7 @@ class CategorySeeder extends Seeder
             ['name' => 'Quản lý người dùng', 'slug' => 'quan-ly-nguoi-dung', 'icon' => 'users'],
             ['name' => 'Quản lý vai trò', 'slug' => 'quan-ly-vai-tro', 'icon' => 'shield'],
             ['name' => 'Quản lý danh mục', 'slug' => 'quan-ly-danh-muc', 'icon' => 'folder'],
-            ['name' => 'Quản lý phân quyền', 'slug' => 'quan-ly-phan-quyen', 'icon' => 'key'],
+            ['name' => 'Quản lý phân quyền', 'slug' => 'quan-ly-phan-quyen', 'icon' => 'lock'],
             ['name' => 'Phong trào', 'slug' => 'phong-trao', 'icon' => 'trophy'],
             ['name' => 'Đánh giá site', 'slug' => 'danh-gia-site', 'icon' => 'star'],
             ['name' => 'Buổi được phân công', 'slug' => 'buoi-duoc-phan-cong', 'icon' => 'clipboard-check'],

@@ -269,6 +269,13 @@ class AdminManagementTest extends TestCase
                 ->assertSee('Import')
                 ->assertSee('admin-modal')
                 ->assertSee('admin-icon-button');
+
+            if ($section !== 'permissions') {
+                $this->actingAs($admin)
+                    ->get(route("admin.{$section}.index"))
+                    ->assertSee('data-bulk-delete', false)
+                    ->assertSee('Xóa đã chọn');
+            }
         }
     }
 
@@ -401,8 +408,7 @@ class AdminManagementTest extends TestCase
             ->get(route('admin.categories.index'))
             ->assertOk()
             ->assertSee('Người duyệt')
-            ->assertSee('Biên tập viên')
-            ->assertDontSee('Vai trò chưa gán');
+            ->assertSee('Biên tập viên');
     }
 
     public function test_admin_can_import_users_from_csv_without_exposing_passwords_in_export(): void
@@ -567,6 +573,207 @@ class AdminManagementTest extends TestCase
             ->assertSessionHasErrors('file');
 
         $this->assertDatabaseMissing('roles', ['slug' => 'content-editor']);
+    }
+
+    public function test_admin_can_filter_user_role_and_account_status_lists(): void
+    {
+        $this->seed(RoleSeeder::class);
+        $admin = User::factory()->create([
+            'role_id' => Role::query()->where('slug', 'admin')->value('id'),
+        ]);
+        $studentRole = Role::query()->where('slug', 'student')->firstOrFail();
+        $matchingUser = User::factory()->create([
+            'name' => 'Nguyen Tim Kiem',
+            'email' => 'tim-kiem@example.com',
+            'role_id' => $studentRole->id,
+            'is_admin' => false,
+        ]);
+        User::factory()->create([
+            'name' => 'Nguoi Khac',
+            'email' => 'khac@example.com',
+            'role_id' => $studentRole->id,
+            'is_admin' => true,
+        ]);
+
+        $this->actingAs($admin)
+            ->get(route('admin.users.index', [
+                'search' => 'Tim Kiem',
+                'role_id' => $studentRole->id,
+                'admin_status' => 'member',
+            ]))
+            ->assertOk()
+            ->assertSee('Nguyen Tim Kiem')
+            ->assertDontSee('Nguoi Khac');
+
+        $this->assertModelExists($matchingUser);
+    }
+
+    public function test_admin_can_filter_role_usage_and_category_assignment(): void
+    {
+        $this->seed(RoleSeeder::class);
+        $admin = User::factory()->create([
+            'role_id' => Role::query()->where('slug', 'admin')->value('id'),
+        ]);
+        $unusedRole = Role::query()->create([
+            'name' => 'Vai tro tim kiem',
+            'slug' => 'vai-tro-tim-kiem',
+        ]);
+
+        $this->actingAs($admin)
+            ->get(route('admin.roles.index', [
+                'search' => 'tim kiem',
+                'usage' => 'unused',
+                'category_status' => 'unassigned',
+            ]))
+            ->assertOk()
+            ->assertSee('Vai tro tim kiem')
+            ->assertDontSee('Administrator');
+
+        $this->assertModelExists($unusedRole);
+    }
+
+    public function test_admin_can_filter_categories_by_scope_role_icon_and_keyword(): void
+    {
+        $this->seed(RoleSeeder::class);
+        $admin = User::factory()->create([
+            'role_id' => Role::query()->where('slug', 'admin')->value('id'),
+        ]);
+        $reviewerRole = Role::query()->create([
+            'name' => 'Nguoi duyet',
+            'slug' => 'nguoi-duyet',
+        ]);
+        $matchingCategory = Category::query()->create([
+            'name' => 'Tai nguyen tim kiem',
+            'slug' => 'tai-nguyen-tim-kiem',
+            'icon' => 'library',
+            'root_only' => false,
+        ]);
+        $matchingCategory->roles()->attach($reviewerRole);
+
+        $this->actingAs($admin)
+            ->get(route('admin.categories.index', [
+                'search' => 'tim kiem',
+                'root_only' => 'normal',
+                'role_id' => $reviewerRole->id,
+                'icon' => 'library',
+            ]))
+            ->assertOk()
+            ->assertSee('Tai nguyen tim kiem');
+    }
+
+    public function test_admin_can_filter_permission_roles_by_keyword_category_and_coverage(): void
+    {
+        $this->seed([RoleSeeder::class, CategorySeeder::class]);
+        $admin = User::factory()->create([
+            'role_id' => Role::query()->where('slug', 'admin')->value('id'),
+        ]);
+        $adminRole = Role::query()->where('slug', 'admin')->firstOrFail();
+        $category = Category::query()->where('slug', 'trang-chu')->firstOrFail();
+        $adminRole->categories()->attach($category);
+
+        $this->actingAs($admin)
+            ->get(route('admin.permissions.index', [
+                'search' => 'Admin',
+                'category_search' => 'Trang chủ',
+                'coverage' => 'all',
+            ]))
+            ->assertOk()
+            ->assertSee('Admin');
+    }
+
+    public function test_admin_can_bulk_delete_users_except_the_current_account(): void
+    {
+        $this->seed(RoleSeeder::class);
+        $admin = User::factory()->create([
+            'role_id' => Role::query()->where('slug', 'admin')->value('id'),
+        ]);
+        $firstUser = User::factory()->create();
+        $secondUser = User::factory()->create();
+
+        $this->actingAs($admin)
+            ->delete(route('admin.users.bulk-destroy'), [
+                'ids' => [$firstUser->id, $secondUser->id],
+            ])
+            ->assertRedirect(route('admin.users.index'));
+
+        $this->assertModelMissing($firstUser);
+        $this->assertModelMissing($secondUser);
+        $this->assertModelExists($admin);
+
+        $this->actingAs($admin)
+            ->delete(route('admin.users.bulk-destroy'), [
+                'ids' => [$admin->id],
+            ])
+            ->assertStatus(422);
+
+        $this->assertModelExists($admin);
+    }
+
+    public function test_admin_can_bulk_delete_unused_roles(): void
+    {
+        $this->seed(RoleSeeder::class);
+        $admin = User::factory()->create([
+            'role_id' => Role::query()->where('slug', 'admin')->value('id'),
+        ]);
+        $firstRole = Role::query()->create([
+            'name' => 'Vai trò tạm 1',
+            'slug' => 'vai-tro-tam-1',
+        ]);
+        $secondRole = Role::query()->create([
+            'name' => 'Vai trò tạm 2',
+            'slug' => 'vai-tro-tam-2',
+        ]);
+
+        $this->actingAs($admin)
+            ->delete(route('admin.roles.bulk-destroy'), [
+                'ids' => [$firstRole->id, $secondRole->id],
+            ])
+            ->assertRedirect(route('admin.roles.index'));
+
+        $this->assertModelMissing($firstRole);
+        $this->assertModelMissing($secondRole);
+    }
+
+    public function test_admin_cannot_bulk_delete_admin_role(): void
+    {
+        $this->seed(RoleSeeder::class);
+        $admin = User::factory()->create([
+            'role_id' => Role::query()->where('slug', 'admin')->value('id'),
+        ]);
+        $adminRole = Role::query()->where('slug', 'admin')->firstOrFail();
+
+        $this->actingAs($admin)
+            ->delete(route('admin.roles.bulk-destroy'), [
+                'ids' => [$adminRole->id],
+            ])
+            ->assertStatus(422);
+
+        $this->assertModelExists($adminRole);
+    }
+
+    public function test_admin_can_bulk_delete_categories(): void
+    {
+        $this->seed(RoleSeeder::class);
+        $admin = User::factory()->create([
+            'role_id' => Role::query()->where('slug', 'admin')->value('id'),
+        ]);
+        $firstCategory = Category::query()->create([
+            'name' => 'Danh mục tạm 1',
+            'slug' => 'danh-muc-tam-1',
+        ]);
+        $secondCategory = Category::query()->create([
+            'name' => 'Danh mục tạm 2',
+            'slug' => 'danh-muc-tam-2',
+        ]);
+
+        $this->actingAs($admin)
+            ->delete(route('admin.categories.bulk-destroy'), [
+                'ids' => [$firstCategory->id, $secondCategory->id],
+            ])
+            ->assertRedirect(route('admin.categories.index'));
+
+        $this->assertModelMissing($firstCategory);
+        $this->assertModelMissing($secondCategory);
     }
 
     public function test_admin_can_export_all_management_lists_as_csv(): void

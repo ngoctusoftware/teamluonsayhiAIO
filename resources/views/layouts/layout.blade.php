@@ -118,6 +118,9 @@
                                     @case('key')
                                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="8" cy="15" r="4" /><path d="m11 12 8-8 2 2-2 2 2 2-3 3-2-2-2 2" /></svg>
                                         @break
+                                    @case('lock')
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="11" width="16" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4M12 15v2" /></svg>
+                                        @break
                                     @case('settings')
                                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3" /><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a8 8 0 0 1-1.6.9l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.6-.9l-1.7.7-1.4-2.4 1.4-1.1a8 8 0 0 1 0-2l-1.4-1.1 1.4-2.4 1.7.7a8 8 0 0 1 1.6-.9l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.6.9l1.7-.7 1.4 2.4-1.4 1.1a8 8 0 0 1 0 2z" /></svg>
                                         @break
@@ -252,6 +255,57 @@
                     });
                 });
             }
+
+            document.querySelectorAll('[data-bulk-delete]').forEach((scope) => {
+                const checkboxes = [...scope.querySelectorAll('[data-bulk-checkbox]')];
+                const selectAllControls = [...scope.querySelectorAll('[data-bulk-select-all]')];
+                const deleteButton = scope.querySelector('[data-bulk-delete-button]');
+                const deleteLabel = scope.querySelector('[data-bulk-delete-label]');
+
+                const syncBulkSelection = () => {
+                    const checkedCount = checkboxes.filter((checkbox) => checkbox.checked).length;
+
+                    selectAllControls.forEach((selectAll) => {
+                        selectAll.checked = checkboxes.length > 0 && checkedCount === checkboxes.length;
+                        selectAll.indeterminate = checkedCount > 0 && checkedCount < checkboxes.length;
+                    });
+
+                    if (deleteButton) {
+                        deleteButton.disabled = checkedCount === 0;
+                    }
+                    if (deleteLabel) {
+                        deleteLabel.textContent = checkedCount === 0
+                            ? 'Xóa đã chọn'
+                            : `Xóa ${checkedCount} đã chọn`;
+                    }
+                };
+
+                selectAllControls.forEach((selectAll) => {
+                    selectAll.addEventListener('change', () => {
+                        checkboxes.forEach((checkbox) => {
+                            checkbox.checked = selectAll.checked;
+                        });
+                        syncBulkSelection();
+                    });
+                });
+
+                checkboxes.forEach((checkbox) => {
+                    checkbox.addEventListener('change', syncBulkSelection);
+                });
+
+                if (deleteButton) {
+                    deleteButton.addEventListener('click', (event) => {
+                        const checkedCount = checkboxes.filter((checkbox) => checkbox.checked).length;
+                        const label = scope.dataset.bulkLabel ?? 'bản ghi';
+
+                        if (!window.confirm(`Xóa ${checkedCount} ${label} đã chọn?`)) {
+                            event.preventDefault();
+                        }
+                    });
+                }
+
+                syncBulkSelection();
+            });
 
             document.querySelectorAll('[data-permission-select-all]').forEach((selectAll) => {
                 const modal = selectAll.closest('.modal');

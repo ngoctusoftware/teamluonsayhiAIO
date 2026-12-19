@@ -17,10 +17,47 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class PermissionController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View
     {
+        $validated = $request->validate([
+            'search' => ['nullable', 'string', 'max:100'],
+            'coverage' => ['nullable', Rule::in(['all', 'full', 'partial', 'none'])],
+            'category_search' => ['nullable', 'string', 'max:100'],
+        ]);
+
+        $roles = Role::query()->with(['categories'])->withCount('categories');
+        $search = trim($validated['search'] ?? '');
+        if ($search !== '') {
+            $roles->where(function ($query) use ($search): void {
+                $query->where('name', 'like', '%'.$search.'%')
+                    ->orWhere('slug', 'like', '%'.$search.'%');
+            });
+        }
+        $categorySearch = trim($validated['category_search'] ?? '');
+        if ($categorySearch !== '') {
+            $roles->whereHas('categories', function ($category) use ($categorySearch): void {
+                $category->where(function ($query) use ($categorySearch): void {
+                    $query->where('name', 'like', '%'.$categorySearch.'%')
+                        ->orWhere('slug', 'like', '%'.$categorySearch.'%');
+                });
+            });
+        }
+        $roles = $roles->orderBy('name')->get();
+        $coverage = $validated['coverage'] ?? 'all';
+        $categoryCount = Category::query()->count();
+        if ($coverage === 'none') {
+            $roles = $roles->filter(fn (Role $role): bool => $role->categories_count === 0);
+        } elseif ($coverage === 'full' && $categoryCount > 0) {
+            $roles = $roles->filter(fn (Role $role): bool => $role->categories_count === $categoryCount);
+        } elseif ($coverage === 'partial') {
+            $roles = $roles->filter(
+                fn (Role $role): bool => $role->categories_count > 0
+                    && $role->categories_count < $categoryCount,
+            );
+        }
+
         return view('admin.permissions.index', [
-            'roles' => Role::query()->with('categories')->withCount('categories')->orderBy('name')->get(),
+            'roles' => $roles,
             'categories' => Category::query()->orderBy('position')->orderBy('id')->get(),
         ]);
     }

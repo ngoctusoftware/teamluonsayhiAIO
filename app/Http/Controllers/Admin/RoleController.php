@@ -17,10 +17,35 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class RoleController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View
     {
+        $validated = $request->validate([
+            'search' => ['nullable', 'string', 'max:100'],
+            'usage' => ['nullable', Rule::in(['all', 'assigned', 'unused'])],
+            'category_status' => ['nullable', Rule::in(['all', 'assigned', 'unassigned'])],
+        ]);
+
+        $roles = Role::query()->withCount(['users', 'categories']);
+        $search = trim($validated['search'] ?? '');
+        if ($search !== '') {
+            $roles->where(function ($query) use ($search): void {
+                $query->where('name', 'like', '%'.$search.'%')
+                    ->orWhere('slug', 'like', '%'.$search.'%');
+            });
+        }
+        if (($validated['usage'] ?? 'all') === 'assigned') {
+            $roles->has('users');
+        } elseif (($validated['usage'] ?? 'all') === 'unused') {
+            $roles->doesntHave('users');
+        }
+        if (($validated['category_status'] ?? 'all') === 'assigned') {
+            $roles->has('categories');
+        } elseif (($validated['category_status'] ?? 'all') === 'unassigned') {
+            $roles->doesntHave('categories');
+        }
+
         return view('admin.roles.index', [
-            'roles' => Role::query()->withCount(['users', 'categories'])->latest('id')->paginate(10),
+            'roles' => $roles->latest('id')->paginate(10)->withQueryString(),
         ]);
     }
 
@@ -56,6 +81,25 @@ class RoleController extends Controller
         $role->delete();
 
         return redirect()->route('admin.roles.index')->with('status', 'Đã xóa vai trò.');
+    }
+
+    public function bulkDestroy(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'ids' => ['required', 'array', 'min:1'],
+            'ids.*' => ['integer', 'distinct', Rule::exists('roles', 'id')],
+        ]);
+
+        $roles = Role::query()->whereKey($validated['ids'])->get();
+        abort_if($roles->contains('slug', 'admin'), 422, 'Không thể xóa vai trò Admin.');
+        abort_if($roles->contains(fn (Role $role): bool => $role->users()->exists()), 422, 'Một số vai trò đang được gán cho người dùng.');
+
+        $deletedCount = Role::query()->whereKey($validated['ids'])->delete();
+
+        return redirect()->route('admin.roles.index')->with(
+            'status',
+            'Đã xóa '.$deletedCount.' vai trò.',
+        );
     }
 
     public function export(): StreamedResponse

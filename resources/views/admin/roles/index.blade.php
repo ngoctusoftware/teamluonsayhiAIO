@@ -1,7 +1,10 @@
 @extends('layouts.layout')
 
 @section('content')
-    <section class="admin-page admin-list-page">
+    <section class="admin-page admin-list-page" data-bulk-delete data-bulk-label="vai trò">
+        <form id="bulk-roles-form" method="POST" action="{{ route('admin.roles.bulk-destroy') }}">
+            @csrf @method('DELETE')
+        </form>
         <div class="admin-page-header">
             <div>
                 <h1>
@@ -12,19 +15,50 @@
                 </h1>
             </div>
             <div class="admin-toolbar">
+                <button class="admin-secondary-button is-danger" type="submit" form="bulk-roles-form" data-bulk-delete-button disabled>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6m4-6v6M5 7l1 14h12l1-14M9 7V4h6v3" /></svg>
+                    <span data-bulk-delete-label>Xóa đã chọn</span>
+                </button>
                 <a class="admin-secondary-button" href="{{ route('admin.roles.export') }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 17v3h14v-3" /></svg>Export</a>
                 <button class="admin-secondary-button" type="button" data-bs-toggle="modal" data-bs-target="#import-roles-modal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0L8 8m4-4 4 4M5 17v3h14v-3" /></svg>Import</button>
                 <button class="admin-primary-button" type="button" data-bs-toggle="modal" data-bs-target="#create-role-modal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14m-7-7h14" /></svg></button>
             </div>
         </div>
 
+        <form class="admin-filter-card" method="GET" action="{{ route('admin.roles.index') }}">
+            <div class="admin-filter-grid">
+                <label>Tìm kiếm
+                    <input type="search" name="search" value="{{ request('search') }}" placeholder="Tên hoặc slug">
+                </label>
+                <label>Người dùng
+                    <select name="usage">
+                        <option value="all" @selected(request('usage', 'all') === 'all')>Tất cả</option>
+                        <option value="assigned" @selected(request('usage') === 'assigned')>Đang được gán</option>
+                        <option value="unused" @selected(request('usage') === 'unused')>Chưa được gán</option>
+                    </select>
+                </label>
+                <label>Danh mục
+                    <select name="category_status">
+                        <option value="all" @selected(request('category_status', 'all') === 'all')>Tất cả</option>
+                        <option value="assigned" @selected(request('category_status') === 'assigned')>Đã được cấp</option>
+                        <option value="unassigned" @selected(request('category_status') === 'unassigned')>Chưa được cấp</option>
+                    </select>
+                </label>
+            </div>
+            <div class="admin-filter-actions">
+                <button class="admin-primary-button" type="submit">Tìm kiếm</button>
+                <a class="admin-secondary-button" href="{{ route('admin.roles.index') }}">Xóa bộ lọc</a>
+            </div>
+        </form>
+
         <div class="admin-table-card">            
             <div class="admin-table-wrap">
                 <table class="admin-table">
-                    <thead><tr><th>Vai trò</th><th>Slug</th><th>Người dùng</th><th>Danh mục được cấp</th><th class="text-end">Thao tác</th></tr></thead>
+                    <thead><tr><th class="admin-select-column"><input type="checkbox" data-bulk-select-all aria-label="Chọn tất cả vai trò"></th><th>Vai trò</th><th>Slug</th><th>Người dùng</th><th>Danh mục được cấp</th><th class="text-end">Thao tác</th></tr></thead>
                     <tbody>
                         @forelse ($roles as $role)
                             <tr>
+                                <td class="admin-select-column"><input type="checkbox" name="ids[]" value="{{ $role->id }}" form="bulk-roles-form" data-bulk-checkbox aria-label="Chọn vai trò {{ $role->name }}"></td>
                                 <td><div class="admin-primary-cell"><strong>{{ $role->name }}</strong><small>Vai trò hệ thống</small></div></td>
                                 <td><code class="admin-code-chip">{{ $role->slug }}</code></td>
                                 <td>{{ number_format($role->users_count) }}</td>
@@ -35,7 +69,7 @@
                                 </div></td>
                             </tr>
                         @empty
-                            <tr><td colspan="5" class="admin-empty">Chưa có vai trò.</td></tr>
+                            <tr><td colspan="6" class="admin-empty">Chưa có vai trò.</td></tr>
                         @endforelse
                     </tbody>
                 </table>

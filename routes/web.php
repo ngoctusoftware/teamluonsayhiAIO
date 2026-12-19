@@ -47,12 +47,15 @@ Route::prefix('admin')
         Route::get('/dashboard', DashboardController::class)->name('dashboard');
         Route::get('users/export', [AdminUserController::class, 'export'])->name('users.export');
         Route::post('users/import', [AdminUserController::class, 'import'])->name('users.import');
+        Route::delete('users/bulk-destroy', [AdminUserController::class, 'bulkDestroy'])->name('users.bulk-destroy');
         Route::resource('users', AdminUserController::class)->except(['create', 'edit', 'show']);
         Route::get('roles/export', [AdminRoleController::class, 'export'])->name('roles.export');
         Route::post('roles/import', [AdminRoleController::class, 'import'])->name('roles.import');
+        Route::delete('roles/bulk-destroy', [AdminRoleController::class, 'bulkDestroy'])->name('roles.bulk-destroy');
         Route::resource('roles', AdminRoleController::class)->except(['create', 'edit', 'show']);
         Route::get('categories/export', [AdminCategoryController::class, 'export'])->name('categories.export');
         Route::post('categories/import', [AdminCategoryController::class, 'import'])->name('categories.import');
+        Route::delete('categories/bulk-destroy', [AdminCategoryController::class, 'bulkDestroy'])->name('categories.bulk-destroy');
         Route::resource('categories', AdminCategoryController::class)->except(['create', 'edit', 'show']);
         Route::get('permissions', [PermissionController::class, 'index'])->name('permissions.index');
         Route::get('permissions/export', [PermissionController::class, 'export'])->name('permissions.export');

@@ -17,10 +17,40 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class UserController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View
     {
+        $validated = $request->validate([
+            'search' => ['nullable', 'string', 'max:100'],
+            'role_id' => ['nullable', 'integer', Rule::exists('roles', 'id')],
+            'admin_status' => ['nullable', Rule::in(['all', 'admin', 'member'])],
+        ]);
+
+        $users = User::query()->with('role');
+        $search = trim($validated['search'] ?? '');
+        if ($search !== '') {
+            $users->where(function ($query) use ($search): void {
+                $query->where('name', 'like', '%'.$search.'%')
+                    ->orWhere('email', 'like', '%'.$search.'%');
+            });
+        }
+        if (isset($validated['role_id'])) {
+            $users->where('role_id', $validated['role_id']);
+        }
+        if (($validated['admin_status'] ?? 'all') === 'admin') {
+            $users->where(function ($query): void {
+                $query->where('is_admin', true)
+                    ->orWhereHas('role', fn ($role) => $role->whereIn('slug', ['admin', 'root']));
+            });
+        } elseif (($validated['admin_status'] ?? 'all') === 'member') {
+            $users->where('is_admin', false)
+                ->where(function ($query): void {
+                    $query->whereDoesntHave('role')
+                        ->orWhereHas('role', fn ($role) => $role->whereNotIn('slug', ['admin', 'root']));
+                });
+        }
+
         return view('admin.users.index', [
-            'users' => User::query()->with('role')->latest('id')->paginate(10),
+            'users' => $users->latest('id')->paginate(10)->withQueryString(),
             'roles' => Role::query()->orderBy('name')->get(),
         ]);
     }
@@ -70,6 +100,27 @@ class UserController extends Controller
         $user->delete();
 
         return redirect()->route('admin.users.index')->with('status', 'Đã xóa người dùng.');
+    }
+
+    public function bulkDestroy(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'ids' => ['required', 'array', 'min:1'],
+            'ids.*' => ['integer', 'distinct', Rule::exists('users', 'id')],
+        ]);
+
+        abort_if(
+            in_array($request->user()?->id, array_map('intval', $validated['ids']), true),
+            422,
+            'Không thể xóa chính tài khoản đang đăng nhập.',
+        );
+
+        $deletedCount = User::query()->whereKey($validated['ids'])->delete();
+
+        return redirect()->route('admin.users.index')->with(
+            'status',
+            'Đã xóa '.$deletedCount.' người dùng.',
+        );
     }
 
     public function export(): StreamedResponse
