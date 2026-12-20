@@ -44,8 +44,8 @@
                         ? 'Danh mục cho Root'
                         : 'Danh mục cho Người dùng';
                     $categoryRoutes = [
-                        'trang-chu' => 'preface',
-                        'cua-hang' => 'books',
+                        'home' => 'preface',
+                        'shop' => 'books',
                         'hoc-tap' => 'units',
                         'danh-gia-site' => 'comments',
                         'quan-tri' => 'admin.dashboard',

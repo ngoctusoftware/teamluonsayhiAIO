@@ -760,7 +760,7 @@ class AdminManagementTest extends TestCase
             'role_id' => Role::query()->where('slug', 'admin')->value('id'),
         ]);
         $adminRole = Role::query()->where('slug', 'admin')->firstOrFail();
-        $category = Category::query()->where('slug', 'trang-chu')->firstOrFail();
+        $category = Category::query()->where('slug', 'home')->firstOrFail();
         $adminRole->categories()->attach($category);
 
         $this->actingAs($admin)

@@ -44,10 +44,10 @@ class CategorySeederTest extends TestCase
 
         $this->assertSame(
             [
-                'trang-chu' => 'home',
-                'cua-hang' => 'store',
-                'tai-lieu-goc' => 'file-text',
-                'tuyen-sinh' => 'user-plus',
+                'home' => 'home',
+                'shop' => 'store',
+                'original-document' => 'file-text',
+                'admissions' => 'user-plus',
                 'hoc-tap' => 'book-open',
                 'thu-vien-hoc-lieu' => 'library',
                 'lich' => 'calendar',

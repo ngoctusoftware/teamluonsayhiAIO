@@ -28,7 +28,7 @@ class SidebarCategoriesTest extends TestCase
             ->assertSee('<span class="sidebar-label">Trang chủ</span>', false)
             ->assertDontSee('<span class="sidebar-label">Học tập</span>', false)
             ->assertDontSee('<span class="sidebar-label">Quản trị</span>', false)
-            ->assertSee('href="'.route('categories.show', 'tuyen-sinh').'"', false)
+            ->assertSee('href="'.route('categories.show', 'admissions').'"', false)
             ->assertDontSee('is-disabled', false);
 
         $admin = User::factory()->create([
@@ -89,7 +89,7 @@ class SidebarCategoriesTest extends TestCase
         ]);
 
         $this->actingAs($guest)
-            ->get(route('categories.show', 'tuyen-sinh'))
+            ->get(route('categories.show', 'admissions'))
             ->assertOk()
             ->assertSee('Tuyển sinh')
             ->assertSee('Nội dung danh mục này đang được cập nhật.');
@@ -99,7 +99,7 @@ class SidebarCategoriesTest extends TestCase
         ]);
 
         $this->actingAs($admin)
-            ->get(route('categories.show', 'tuyen-sinh'))
+            ->get(route('categories.show', 'admissions'))
             ->assertForbidden();
     }
 

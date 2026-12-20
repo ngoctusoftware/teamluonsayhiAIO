@@ -18,21 +18,21 @@ class CategoryRoleSeederTest extends TestCase
         $this->seed(CategoryRoleSeeder::class);
 
         $expectedCategorySlugsByRole = [
-            'guest' => ['trang-chu', 'cua-hang', 'tai-lieu-goc', 'tuyen-sinh'],
-            'parent' => ['trang-chu', 'cua-hang', 'tai-lieu-goc', 'hoc-tap', 'thu-vien-hoc-lieu', 'lich', 'thong-bao', 'ca-nhan'],
-            'student' => ['trang-chu', 'cua-hang', 'tai-lieu-goc', 'hoc-tap', 'thu-vien-hoc-lieu', 'lich-hoc', 'thong-bao'],
-            'admin' => ['trang-chu', 'cua-hang', 'tai-lieu-goc', 'quan-tri', 'thu-vien-hoc-lieu', 'phong-trao', 'lich', 'danh-gia-site'],
+            'guest' => ['home', 'shop', 'original-document', 'admissions'],
+            'parent' => ['home', 'shop', 'original-document', 'hoc-tap', 'thu-vien-hoc-lieu', 'lich', 'thong-bao', 'ca-nhan'],
+            'student' => ['home', 'shop', 'original-document', 'hoc-tap', 'thu-vien-hoc-lieu', 'lich-hoc', 'thong-bao'],
+            'admin' => ['home', 'shop', 'original-document', 'quan-tri', 'thu-vien-hoc-lieu', 'phong-trao', 'lich', 'danh-gia-site'],
             'root' => [
-                'trang-chu',
-                'cua-hang',
-                'tai-lieu-goc',
+                'home',
+                'shop',
+                'original-document',
                 'quan-ly-nguoi-dung',
                 'quan-ly-vai-tro',
                 'quan-ly-danh-muc',
                 'quan-ly-phan-quyen',
             ],
-            'leader' => ['trang-chu', 'cua-hang', 'tai-lieu-goc', 'buoi-duoc-phan-cong', 'danh-gia-site'],
-            'referee' => ['trang-chu', 'cua-hang', 'tai-lieu-goc', 'buoi-duoc-phan-cong', 'danh-gia-site'],
+            'leader' => ['home', 'shop', 'original-document', 'buoi-duoc-phan-cong', 'danh-gia-site'],
+            'referee' => ['home', 'shop', 'original-document', 'buoi-duoc-phan-cong', 'danh-gia-site'],
         ];
 
         foreach ($expectedCategorySlugsByRole as $roleSlug => $expectedCategorySlugs) {

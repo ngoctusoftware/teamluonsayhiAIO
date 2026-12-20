@@ -2,11 +2,8 @@
 
 namespace Database\Seeders;
 
-use App\Models\Role;
 use App\Models\Unit;
-use App\Models\User;
 use DB;
-use Hash;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
@@ -23,6 +20,7 @@ class DatabaseSeeder extends Seeder
             RoleSeeder::class,
             CategorySeeder::class,
             CategoryRoleSeeder::class,
+            UsersSeeder::class,
         ]);
 
         $book = DB::table('books')->insertGetId(['title' => 'Debate Pro Junior Book 1']);
@@ -33,15 +31,6 @@ class DatabaseSeeder extends Seeder
             foreach ($questions as $q) {
                 $unit->questions()->create($q);
             }
-        }
-        if ($password = env('ADMIN_PASSWORD')) {
-            $admin = User::create([
-                'name' => 'Admin',
-                'email' => env('ADMIN_EMAIL', 'admin@gmail.com'),
-                'password' => Hash::make($password),
-                'role_id' => Role::query()->where('slug', 'root')->value('id'),
-            ]);
-            $admin->forceFill(['is_admin' => true])->save();
-        }
+        }        
     }
 }
