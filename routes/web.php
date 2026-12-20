@@ -44,6 +44,7 @@ Route::prefix('admin')
     ->name('admin.')
     ->middleware(['auth', 'ensure.admin'])
     ->group(function (): void {
+        Route::get('/', DashboardController::class)->name('admin.home');
         Route::get('/dashboard', DashboardController::class)->name('dashboard');
         Route::get('users/export', [AdminUserController::class, 'export'])->name('users.export');
         Route::post('users/import', [AdminUserController::class, 'import'])->name('users.import');

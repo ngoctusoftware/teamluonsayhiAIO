@@ -61,6 +61,8 @@ class SidebarCategoriesTest extends TestCase
         $this->actingAs($admin)
             ->get(route('preface'))
             ->assertOk()
+            ->assertSee('Danh mục cho Người dùng')
+            ->assertDontSee('Danh mục cho Root')
             ->assertDontSee('Khu vực Root');
 
         $this->actingAs($admin)
@@ -69,7 +71,9 @@ class SidebarCategoriesTest extends TestCase
 
         $this->actingAs($root)
             ->get(route('categories.show', $category))
-            ->assertOk();
+            ->assertOk()
+            ->assertSee('Danh mục cho Root')
+            ->assertDontSee('Danh mục cho Người dùng');
 
         $this->actingAs($admin)
             ->postJson(route('categories.reorder'), ['category_ids' => [$category->id]])

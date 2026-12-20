@@ -85,6 +85,7 @@
                                                 <tr>
                                                     <th class="admin-select-column"><input type="checkbox" data-bulk-select-all aria-label="Chọn tất cả danh mục"></th>
                                                     <th>Danh mục</th>
+                                                    <th>Danh mục cha</th>
                                                     <th>Slug</th>
                                                     <th>Icon</th>
                                                     <th>Liên kết</th>
@@ -103,6 +104,7 @@
                                                                 <strong>{{ $category->name }}</strong>
                                                             </div>
                                                         </td>
+                                                        <td>{{ $category->parent?->name ?? '—' }}</td>
                                                         <td><code class="admin-code-chip">{{ $category->slug }}</code></td>
                                                         <td><span class="admin-icon-label">{{ $category->icon ?: 'Chưa đặt' }}</span>
                                                         </td>
@@ -150,7 +152,7 @@
                                                     </tr>
                                                 @empty
                                                     <tr>
-                                                        <td colspan="9" class="admin-empty">Chưa có danh mục.</td>
+                                                        <td colspan="10" class="admin-empty">Chưa có danh mục.</td>
                                                     </tr>
                                                 @endforelse
                                             </tbody>

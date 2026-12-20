@@ -40,6 +40,9 @@
                         ->orderBy('categories.position')
                         ->orderBy('categories.id')
                         ->get() ?? collect();
+                    $sidebarSectionLabel = auth()->user()->role?->slug === 'root'
+                        ? 'Danh mục cho Root'
+                        : 'Danh mục cho Người dùng';
                     $categoryRoutes = [
                         'trang-chu' => 'preface',
                         'cua-hang' => 'books',
@@ -53,6 +56,7 @@
                     ];
                 @endphp
 
+                
                 <nav class="sidebar-nav" aria-label="Điều hướng chính">
                     @foreach ($sidebarCategories as $category)
                         @php

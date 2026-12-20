@@ -151,6 +151,98 @@ class AdminManagementTest extends TestCase
         ]);
     }
 
+    public function test_admin_can_create_category_with_a_parent(): void
+    {
+        $this->seed(RoleSeeder::class);
+        $admin = User::factory()->create([
+            'role_id' => Role::query()->where('slug', 'admin')->value('id'),
+        ]);
+        $parent = Category::query()->create([
+            'name' => 'Danh mục cha',
+            'slug' => 'danh-muc-cha',
+        ]);
+
+        $this->actingAs($admin)
+            ->get(route('admin.categories.index'))
+            ->assertOk()
+            ->assertSee('<option value="'.$parent->id.'"', false)
+            ->assertSee($parent->name);
+
+        $this->actingAs($admin)
+            ->post(route('admin.categories.store'), [
+                'name' => 'Danh mục con mới',
+                'slug' => 'danh-muc-con-moi',
+                'parent_id' => $parent->id,
+            ])
+            ->assertRedirect(route('admin.categories.index'));
+
+        $this->assertDatabaseHas('categories', [
+            'slug' => 'danh-muc-con-moi',
+            'parent_id' => $parent->id,
+        ]);
+    }
+
+    public function test_admin_can_update_a_category_parent(): void
+    {
+        $this->seed(RoleSeeder::class);
+        $admin = User::factory()->create([
+            'role_id' => Role::query()->where('slug', 'admin')->value('id'),
+        ]);
+        $parent = Category::query()->create([
+            'name' => 'Danh mục cha mới',
+            'slug' => 'danh-muc-cha-moi',
+        ]);
+        $category = Category::query()->create([
+            'name' => 'Danh mục con',
+            'slug' => 'danh-muc-con',
+        ]);
+
+        $this->actingAs($admin)
+            ->put(route('admin.categories.update', $category), [
+                'name' => $category->name,
+                'slug' => $category->slug,
+                'parent_id' => $parent->id,
+            ])
+            ->assertRedirect(route('admin.categories.index'));
+
+        $this->assertDatabaseHas('categories', [
+            'id' => $category->id,
+            'parent_id' => $parent->id,
+        ]);
+    }
+
+    public function test_admin_cannot_assign_a_category_to_its_descendant(): void
+    {
+        $this->seed(RoleSeeder::class);
+        $admin = User::factory()->create([
+            'role_id' => Role::query()->where('slug', 'admin')->value('id'),
+        ]);
+        $parent = Category::query()->create([
+            'name' => 'Danh mục cha',
+            'slug' => 'danh-muc-cha',
+        ]);
+        $child = Category::query()->create([
+            'name' => 'Danh mục con',
+            'slug' => 'danh-muc-con',
+            'parent_id' => $parent->id,
+        ]);
+
+        $this->actingAs($admin)
+            ->put(route('admin.categories.update', $parent), [
+                'name' => $parent->name,
+                'slug' => $parent->slug,
+                'parent_id' => $child->id,
+            ])
+            ->assertSessionHasErrors([
+                'parent_id' => 'Danh mục cha không được là chính danh mục hoặc danh mục con.',
+            ]);
+
+        $this->assertDatabaseHas('categories', [
+            'id' => $parent->id,
+            'parent_id' => null,
+        ]);
+    }
+
     public function test_admin_can_clear_root_only_when_updating_a_category(): void
     {
         $this->seed(RoleSeeder::class);

@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Models\Role;
 use App\Support\AdminCsv;
+use Closure;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -35,11 +36,12 @@ class CategoryController extends Controller
         ]);
 
         $otherCategories = Category::query()
-            ->with('roles:id,name')
+            ->with(['roles:id,name', 'parent:id,name'])
             ->where('root_only', false);
         $rootCategories = Category::query()
-            ->with('roles:id,name')
+            ->with(['roles:id,name', 'parent:id,name'])
             ->where('root_only', true);
+        $parentCategories = Category::query()->orderBy('name')->get(['id', 'name']);
 
         $applyFilters = function ($query) use ($validated): void {
             $search = trim($validated['search'] ?? '');
@@ -74,6 +76,7 @@ class CategoryController extends Controller
             'categories' => $otherCategories->getCollection()->concat($rootCategories->getCollection()),
             'otherCategories' => $otherCategories,
             'rootCategories' => $rootCategories,
+            'parentCategories' => $parentCategories,
             'roles' => Role::query()->orderBy('name')->get(),
         ]);
     }
@@ -86,6 +89,7 @@ class CategoryController extends Controller
             'icon' => ['nullable', 'string', 'max:50'],
             'link' => self::LINK_VALIDATION_RULES,
             'root_only' => ['sometimes', 'boolean'],
+            'parent_id' => ['nullable', 'integer', Rule::exists('categories', 'id')],
         ]);
         $validated['root_only'] = $request->boolean('root_only');
         $validated['slug'] = filled($validated['slug'] ?? null) ? Str::slug($validated['slug']) : Str::slug($validated['name']);
@@ -104,6 +108,30 @@ class CategoryController extends Controller
             'icon' => ['nullable', 'string', 'max:50'],
             'link' => self::LINK_VALIDATION_RULES,
             'root_only' => ['sometimes', 'boolean'],
+            'parent_id' => [
+                'nullable',
+                'integer',
+                Rule::exists('categories', 'id'),
+                function (string $attribute, mixed $value, Closure $fail) use ($category): void {
+                    if (! is_scalar($value) || filter_var($value, FILTER_VALIDATE_INT) === false) {
+                        return;
+                    }
+
+                    $parent = Category::query()->find($value);
+                    $visited = [];
+
+                    while ($parent !== null && ! in_array($parent->id, $visited, true)) {
+                        if ($parent->is($category)) {
+                            $fail('Danh mục cha không được là chính danh mục hoặc danh mục con.');
+
+                            return;
+                        }
+
+                        $visited[] = $parent->id;
+                        $parent = $parent->parent;
+                    }
+                },
+            ],
         ]);
         $validated['root_only'] = $request->boolean('root_only');
         $validated['slug'] = filled($validated['slug'] ?? null) ? Str::slug($validated['slug']) : Str::slug($validated['name']);

@@ -30,6 +30,26 @@
                     <label>Tên danh mục<input name="name"
                             value="{{ old('_modal') === 'edit-category-' . $category->id ? old('name', $category->name) : $category->name }}"
                             required maxlength="100"></label>
+                    <label>Danh mục cha
+                        <select name="parent_id">
+                            <option value="">Không có danh mục cha</option>
+                            @foreach ($parentCategories as $parentCategory)
+                                @if ($parentCategory->id !== $category->id)
+                                    <option value="{{ $parentCategory->id }}"
+                                        @selected(old('_modal') === 'edit-category-' . $category->id
+                                            ? (string) old('parent_id') === (string) $parentCategory->id
+                                            : $category->parent_id === $parentCategory->id)>
+                                        {{ $parentCategory->name }}
+                                    </option>
+                                @endif
+                            @endforeach
+                        </select>
+                        @if (old('_modal') === 'edit-category-' . $category->id)
+                            @error('parent_id')
+                                <small class="text-danger">{{ $message }}</small>
+                            @enderror
+                        @endif
+                    </label>
                     <label>Slug<input name="slug"
                             value="{{ old('_modal') === 'edit-category-' . $category->id ? old('slug', $category->slug) : $category->slug }}"
                             maxlength="100"></label>

@@ -15,17 +15,24 @@
                     </svg></button>
             </header>
             <div class="modal-body admin-modal-body admin-form-grid">
-                <div class="form-check">
-                    <input class="form-check-input" type="checkbox" name="root_only" id="root-only-new" value="1"
-                        @checked(old('_modal') === 'create-category-modal' && old('root_only'))>
-                    <label class="form-check-label" for="root-only-new">
-                        Chỉ dành cho tài khoản Root
-                    </label>
-                </div>
-                <br>
                 <label>Tên danh mục<input name="name"
                         value="{{ old('_modal') === 'create-category-modal' ? old('name') : '' }}" required
                         maxlength="100"></label>
+                <label>Danh mục cha
+                    <select name="parent_id">
+                        <option value="">Không có danh mục cha</option>
+                        @foreach ($parentCategories as $parentCategory)
+                            <option value="{{ $parentCategory->id }}" @selected(old('_modal') === 'create-category-modal' && (string) old('parent_id') === (string) $parentCategory->id)>
+                                {{ $parentCategory->name }}
+                            </option>
+                        @endforeach
+                    </select>
+                    @if (old('_modal') === 'create-category-modal')
+                        @error('parent_id')
+                            <small class="text-danger">{{ $message }}</small>
+                        @enderror
+                    @endif
+                </label>
                 <label>Slug
                     <input name="slug" value="{{ old('_modal') === 'create-category-modal' ? old('slug') : '' }}"
                         maxlength="100"></label>
@@ -35,9 +42,23 @@
                     <input name="link" value="{{ old('_modal') === 'create-category-modal' ? old('link') : '' }}"
                         maxlength="255" placeholder="Nhập đường dẫn /duong-dan">
                 </label>
+
+                <label>
+                    Dành cho
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" name="root_only" id="root-only-new" value="1"
+                            @checked(old('_modal') === 'create-category-modal' && old('root_only'))>
+                        <label class="form-check-label" for="root-only-new">
+                            Tài khoản Root
+                        </label>
+                    </div>
+                </label>
+
+
             </div>
             <footer class="modal-footer admin-modal-footer">
-                <button class="admin-secondary-button" type="button" data-bs-dismiss="modal">Hủy</button><button class="admin-primary-button" type="submit">Tạo danh mục</button>
+                <button class="admin-primary-button" type="submit">Tạo danh mục</button>
+                <button class="admin-secondary-button" type="button" data-bs-dismiss="modal">Hủy</button>
             </footer>
         </form>
     </div>
