@@ -14,26 +14,26 @@ class CategoryRoleSeeder extends Seeder
      */
     public function run(): void
     {
-        $commonCategorySlugs = ['home', 'shop', 'original-document'];
+        // $commonCategorySlugs = ['home', 'shop', 'original-document'];
         $roleCategorySlugs = [
-            'guest' => ['admissions'],
-            'parent' => ['hoc-tap', 'thu-vien-hoc-lieu', 'lich', 'thong-bao', 'ca-nhan'],
-            'student' => ['hoc-tap', 'thu-vien-hoc-lieu', 'lich-hoc', 'thong-bao'],
-            'admin' => ['quan-tri', 'thu-vien-hoc-lieu', 'phong-trao', 'lich', 'danh-gia-site'],
+            // 'guest' => ['admissions'],
+            // 'parent' => ['hoc-tap', 'thu-vien-hoc-lieu', 'lich', 'thong-bao', 'ca-nhan'],
+            // 'student' => ['hoc-tap', 'thu-vien-hoc-lieu', 'lich-hoc', 'thong-bao'],
+            // 'admin' => ['quan-tri', 'thu-vien-hoc-lieu', 'phong-trao', 'lich', 'danh-gia-site'],
             'root' => [
                 'users',
                 'roles',
                 'categories',
                 'permissions'
             ],
-            'leader' => ['buoi-duoc-phan-cong', 'danh-gia-site'],
-            'referee' => ['buoi-duoc-phan-cong', 'danh-gia-site'],
+            // 'leader' => ['buoi-duoc-phan-cong', 'danh-gia-site'],
+            // 'referee' => ['buoi-duoc-phan-cong', 'danh-gia-site'],
         ];
 
         foreach ($roleCategorySlugs as $roleSlug => $additionalCategorySlugs) {
             $role = Role::query()->where('slug', $roleSlug)->firstOrFail();
             $categorySlugs = array_values(array_unique([
-                ...$commonCategorySlugs,
+                // ...$commonCategorySlugs,
                 ...$additionalCategorySlugs,
             ]));
             $categories = Category::query()

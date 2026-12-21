@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\BookController;
 use App\Http\Controllers\Admin\CategoryController as AdminCategoryController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\PermissionController;
@@ -62,4 +63,7 @@ Route::prefix('admin')
         Route::get('permissions/export', [PermissionController::class, 'export'])->name('permissions.export');
         Route::post('permissions/import', [PermissionController::class, 'import'])->name('permissions.import');
         Route::patch('permissions/{role}', [PermissionController::class, 'update'])->name('permissions.update');
+
+        // Quản lý học tập
+        Route::resource('books', BookController::class)->except('show');
     });

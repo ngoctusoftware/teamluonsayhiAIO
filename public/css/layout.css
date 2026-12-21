@@ -1,3 +1,7 @@
+.container {
+    width: 100%;
+    max-width: 1900px;
+}
 body.app-layout {
     display: grid;
     grid-template-columns: 232px minmax(0, 1fr);
