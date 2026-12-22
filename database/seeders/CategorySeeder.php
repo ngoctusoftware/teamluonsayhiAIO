@@ -14,8 +14,8 @@ class CategorySeeder extends Seeder
     {
         try {
             $parent_categories = [
-                ['id' => 1, 'name' => 'Danh mục quản trị', 'slug' => 'root', 'icon' => 'home'],
-                ['id' => 2, 'name' => 'Danh mục người dùng', 'slug' => 'guests', 'icon' => 'groups'],
+                ['id' => 1, 'name' => 'Danh mục hệ thống', 'slug' => 'root', 'icon' => 'home', 'root_only' => 1],
+                ['id' => 2, 'name' => 'Danh mục người dùng', 'slug' => 'guests', 'icon' => 'groups', 'root_only' => 1],
             ];
 
             $child_categories = [
@@ -24,12 +24,12 @@ class CategorySeeder extends Seeder
                 // ----------------------------------------------------------------------------------
                 // Danh mục quản trị --> Danh mục con
 
-                ['name' => 'Bảng điều khiển', 'slug' => 'dashboard', 'icon' => 'dashboard', 'parent_id' => 1, 'link' => '/admin/dashboard'],
-                ['name' => 'Quản lý người dùng', 'slug' => 'users', 'icon' => 'users', 'parent_id' => 1, 'link' => '/admin/users'],
-                ['name' => 'Quản lý vai trò', 'slug' => 'roles', 'icon' => 'shield', 'parent_id' => 1, 'link' => '/admin/roles'],
-                ['name' => 'Quản lý danh mục', 'slug' => 'categories', 'icon' => 'folder', 'parent_id' => 1, 'link' => '/admin/categories'],
-                ['name' => 'Quản lý phân quyền', 'slug' => 'permissions', 'icon' => 'lock', 'parent_id' => 1, 'link' => '/admin/permissions'],
-
+                ['name' => 'Bảng điều khiển', 'slug'    => 'dashboard', 'icon'   => 'layout-dashboard', 'parent_id' => 1, 'link' => '/admin/dashboard', 'root_only'   => 1],
+                ['name' => 'Quản lý người dùng', 'slug' => 'users', 'icon'       => 'user-check', 'parent_id'     => 1, 'link' => '/admin/users', 'root_only'       => 1],
+                ['name' => 'Quản lý vai trò', 'slug'    => 'roles', 'icon'       => 'lock', 'parent_id'    => 1, 'link' => '/admin/roles', 'root_only'       => 1],
+                ['name' => 'Quản lý danh mục', 'slug'   => 'categories', 'icon'  => 'folder', 'parent_id'    => 1, 'link' => '/admin/categories', 'root_only'  => 1],
+                ['name' => 'Quản lý phân quyền', 'slug' => 'permissions', 'icon' => 'lock', 'parent_id'      => 1, 'link' => '/admin/permissions', 'root_only' => 1],
+                ['name' => 'Quản lý icon', 'slug'       => 'icons', 'icon'       => 'award', 'parent_id'     => 1, 'link' => '/admin/icons', 'root_only'       => 1],
                 // ----------------------------------------------------------------------------------
                 // Danh mục người dùng --> Danh mục con
 
@@ -56,7 +56,7 @@ class CategorySeeder extends Seeder
             Category::insert($child_categories);
         } catch (\Exception $e) {
             // Log the error message
-            \Log::error('Error seeding categories: ' . $e->getMessage());            
+            \Log::error('Error seeding categories: '.$e->getMessage());
         }
     }
 }

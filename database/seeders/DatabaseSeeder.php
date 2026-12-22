@@ -21,6 +21,7 @@ class DatabaseSeeder extends Seeder
             CategorySeeder::class,
             CategoryRoleSeeder::class,
             UsersSeeder::class,
+            IconSeeder::class,
         ]);
 
         $book = DB::table('books')->insertGetId(['title' => 'Debate Pro Junior Book 1']);

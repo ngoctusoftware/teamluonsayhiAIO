@@ -8,6 +8,7 @@ use App\Http\Controllers\Admin\PermissionController;
 use App\Http\Controllers\Admin\RoleController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\CategoryController as PublicCategoryController;
 use App\Http\Controllers\LearnController;
 use Illuminate\Support\Facades\Route;
 
@@ -33,11 +34,11 @@ Route::middleware('auth')->controller(LearnController::class)->group(function ()
     Route::post('comments', 'comment');
 });
 
-Route::get('categories/{category:slug}', [CategoryController::class, 'show'])
+Route::get('categories/{category:slug}', [PublicCategoryController::class, 'show'])
     ->middleware('auth')
     ->name('categories.show');
 
-Route::post('categories/reorder', [CategoryController::class, 'reorder'])
+Route::post('categories/reorder', [PublicCategoryController::class, 'reorder'])
     ->middleware('auth')
     ->name('categories.reorder');
 
