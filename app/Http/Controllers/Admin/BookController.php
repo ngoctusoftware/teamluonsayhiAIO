@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\BookRequest;
 use App\Models\Books;
+use App\Models\Icon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
@@ -14,7 +15,9 @@ class BookController extends Controller
     {
         $keyword = trim($request->string('q')->toString());
         $books = Books::search($keyword)->latest('id')->paginate(15)->withQueryString();
-        return view('admin.books.index', compact('books', 'keyword'));
+        $iconRecords = Icon::query()->orderBy('name')->get(['name', 'img_url']);
+        $icons = $iconRecords->pluck('img_url', 'name')->all(); 
+        return view('admin.books.index', compact('books', 'keyword', 'icons'));
     }
 
     public function create()
