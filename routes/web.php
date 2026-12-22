@@ -1,13 +1,13 @@
 <?php
 
 use App\Http\Controllers\Admin\BookController;
-use App\Http\Controllers\Admin\CategoryController as AdminCategoryController;
+use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\IconController;
 use App\Http\Controllers\Admin\PermissionController;
-use App\Http\Controllers\Admin\RoleController as AdminRoleController;
-use App\Http\Controllers\Admin\UserController as AdminUserController;
+use App\Http\Controllers\Admin\RoleController;
+use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\AuthController;
-use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\LearnController;
 use Illuminate\Support\Facades\Route;
 
@@ -47,23 +47,33 @@ Route::prefix('admin')
     ->group(function (): void {
         Route::get('/', DashboardController::class)->name('admin.home');
         Route::get('/dashboard', DashboardController::class)->name('dashboard');
-        Route::get('users/export', [AdminUserController::class, 'export'])->name('users.export');
-        Route::post('users/import', [AdminUserController::class, 'import'])->name('users.import');
-        Route::delete('users/bulk-destroy', [AdminUserController::class, 'bulkDestroy'])->name('users.bulk-destroy');
-        Route::resource('users', AdminUserController::class)->except(['create', 'edit', 'show']);
-        Route::get('roles/export', [AdminRoleController::class, 'export'])->name('roles.export');
-        Route::post('roles/import', [AdminRoleController::class, 'import'])->name('roles.import');
-        Route::delete('roles/bulk-destroy', [AdminRoleController::class, 'bulkDestroy'])->name('roles.bulk-destroy');
-        Route::resource('roles', AdminRoleController::class)->except(['create', 'edit', 'show']);
-        Route::get('categories/export', [AdminCategoryController::class, 'export'])->name('categories.export');
-        Route::post('categories/import', [AdminCategoryController::class, 'import'])->name('categories.import');
-        Route::delete('categories/bulk-destroy', [AdminCategoryController::class, 'bulkDestroy'])->name('categories.bulk-destroy');
-        Route::resource('categories', AdminCategoryController::class)->except(['create', 'edit', 'show']);
+        Route::get('users/export', [UserController::class, 'export'])->name('users.export');
+        Route::post('users/import', [UserController::class, 'import'])->name('users.import');
+        Route::delete('users/bulk-destroy', [UserController::class, 'bulkDestroy'])->name('users.bulk-destroy');
+        Route::resource('users', UserController::class)->except(['create', 'edit', 'show']);
+        Route::get('roles/export', [RoleController::class, 'export'])->name('roles.export');
+        Route::post('roles/import', [RoleController::class, 'import'])->name('roles.import');
+        Route::delete('roles/bulk-destroy', [RoleController::class, 'bulkDestroy'])->name('roles.bulk-destroy');
+        Route::resource('roles', RoleController::class)->except(['create', 'edit', 'show']);
+        Route::get('categories/export', [CategoryController::class, 'export'])->name('categories.export');
+        Route::post('categories/import', [CategoryController::class, 'import'])->name('categories.import');
+        Route::delete('categories/bulk-destroy', [CategoryController::class, 'bulkDestroy'])->name('categories.bulk-destroy');
+        Route::resource('categories', CategoryController::class)->except(['create', 'edit', 'show']);
         Route::get('permissions', [PermissionController::class, 'index'])->name('permissions.index');
         Route::get('permissions/export', [PermissionController::class, 'export'])->name('permissions.export');
         Route::post('permissions/import', [PermissionController::class, 'import'])->name('permissions.import');
         Route::patch('permissions/{role}', [PermissionController::class, 'update'])->name('permissions.update');
 
         // Quản lý học tập
+        Route::prefix('icons')->name('icons.')->controller(IconController::class)->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::get('/create', 'create')->name('create');
+            Route::post('/', 'store')->name('store');
+            Route::get('/export', 'export')->name('export');
+            Route::delete('/bulk', 'bulkDestroy')->name('bulk-destroy');
+            Route::get('/{icon}/edit', 'edit')->name('edit');
+            Route::put('/{icon}', 'update')->name('update');
+            Route::delete('/{icon}', 'destroy')->name('destroy');
+        });
         Route::resource('books', BookController::class)->except('show');
     });

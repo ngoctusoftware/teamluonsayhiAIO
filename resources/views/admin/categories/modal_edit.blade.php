@@ -53,9 +53,20 @@
                     <label>Slug<input name="slug"
                             value="{{ old('_modal') === 'edit-category-' . $category->id ? old('slug', $category->slug) : $category->slug }}"
                             maxlength="100"></label>
-                    <label>Icon<input name="icon"
-                            value="{{ old('_modal') === 'edit-category-' . $category->id ? old('icon', $category->icon) : $category->icon }}"
-                            maxlength="50"></label>
+                    @php($selectedIcon = old('_modal') === 'edit-category-' . $category->id ? old('icon', $category->icon) : $category->icon)
+                    <label>Icon
+                        <select name="icon">
+                            <option value="">Không sử dụng icon</option>
+                            @if (filled($selectedIcon) && !$iconOptions->contains($selectedIcon))
+                                <option value="{{ $selectedIcon }}" selected>{{ $selectedIcon }} (không có trong thư viện)</option>
+                            @endif
+                            @foreach ($iconOptions as $iconName)
+                                <option value="{{ $iconName }}" @selected($selectedIcon === $iconName)>
+                                    {{ $iconName }}
+                                </option>
+                            @endforeach
+                        </select>
+                    </label>
                     <label>Liên kết
                         <input name="link"
                             value="{{ old('_modal') === 'edit-category-' . $category->id ? old('link', $category->link) : $category->link }}"

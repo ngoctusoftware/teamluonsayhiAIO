@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Category;
+use App\Models\Icon;
 use App\Models\Role;
 use App\Support\AdminCsv;
 use Closure;
@@ -27,7 +28,7 @@ class CategoryController extends Controller
     ];
 
     public function index(Request $request): View
-    {
+    {        
         $validated = $request->validate([
             'search' => ['nullable', 'string', 'max:100'],
             'root_only' => ['nullable', Rule::in(['all', 'root', 'normal'])],
@@ -72,12 +73,17 @@ class CategoryController extends Controller
         $rootCategories = $rootCategories->orderBy('position')->orderBy('id')
             ->paginate(10, ['*'], 'root_page')->withQueryString();
 
+        $iconRecords = Icon::query()->orderBy('name')->get(['name', 'img_url']);
+        $icons = $iconRecords->pluck('img_url', 'name')->all();
+
         return view('admin.categories.index', [
             'categories' => $otherCategories->getCollection()->concat($rootCategories->getCollection()),
             'otherCategories' => $otherCategories,
             'rootCategories' => $rootCategories,
             'parentCategories' => $parentCategories,
             'roles' => Role::query()->orderBy('name')->get(),
+            'icons' => $icons,
+            'iconOptions' => $iconRecords->pluck('name'),
         ]);
     }
 

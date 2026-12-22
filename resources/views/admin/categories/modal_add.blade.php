@@ -36,8 +36,17 @@
                 <label>Slug
                     <input name="slug" value="{{ old('_modal') === 'create-category-modal' ? old('slug') : '' }}"
                         maxlength="100"></label>
-                <label>Icon<input name="icon" value="{{ old('_modal') === 'create-category-modal' ? old('icon') : '' }}"
-                        maxlength="50" placeholder="Ví dụ: home"></label>
+                <label>Icon
+                    <select name="icon">
+                        <option value="">Không sử dụng icon</option>
+                        @foreach ($iconOptions as $iconName)
+                            <option value="{{ $iconName }}"
+                                @selected(old('_modal') === 'create-category-modal' && old('icon') === $iconName)>
+                                {{ $iconName }}
+                            </option>
+                        @endforeach
+                    </select>
+                </label>
                 <label>Liên kết
                     <input name="link" value="{{ old('_modal') === 'create-category-modal' ? old('link') : '' }}"
                         maxlength="255" placeholder="Nhập đường dẫn /duong-dan">

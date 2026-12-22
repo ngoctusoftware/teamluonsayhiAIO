@@ -1,0 +1,257 @@
+@extends('layouts.layout')
+
+@section('content')
+    <div class="ic">
+        <div class="ic-bar">
+            <div class="ic-name">
+                <span class="ic-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                        <rect x="3" y="3" width="7" height="7" rx="1" />
+                        <rect x="14" y="3" width="7" height="7" rx="1" />
+                        <rect x="14" y="14" width="7" height="7" rx="1" />
+                        <rect x="3" y="14" width="7" height="7" rx="1" />
+                    </svg></span>
+                <h1>Quản lý biểu tượng</h1>
+            </div>
+            <div class="ic-actions">
+                <button type="submit" form="ic-bulk" id="ic-bulk-btn" class="ic-btn" disabled>Xóa đã chọn</button>
+                <a href="{{ route('admin.icons.export', request()->query()) }}" class="ic-btn">Export</a>
+                <button type="button" class="ic-btn" disabled title="Chưa hỗ trợ">Import</button>
+                <button type="button" class="ic-btn primary" data-bs-toggle="modal"
+                    data-bs-target="#create-icon-modal">+ Thêm</button>
+            </div>
+        </div>
+
+        @if (session('success'))
+            <div class="ic-card" style="padding:12px 16px">{{ session('success') }}</div>
+        @endif
+
+        <form method="GET" action="{{ route('admin.icons.index') }}" class="ic-card ic-filter">
+            <label>Tìm kiếm
+                <input type="text" name="q" value="{{ request('q') }}" placeholder="Tên biểu tượng">
+            </label>
+            <label>Sắp xếp
+                <select name="sort">
+                    <option value="asc">Tên A → Z</option>
+                    <option value="desc" @selected(request('sort') === 'desc')>Tên Z → A</option>
+                </select>
+            </label>
+            <button class="ic-btn search">Tìm kiếm</button>
+            <a href="{{ route('admin.icons.index') }}" class="ic-btn clear">Xóa bộ lọc</a>
+        </form>
+
+        <form id="ic-bulk" method="POST" action="{{ route('admin.icons.bulk-destroy') }}"
+            onsubmit="return confirm('Xóa các biểu tượng đã chọn?')">
+            @csrf
+            @method('DELETE')
+        </form>
+        <div class="ic-card ic-scroll">
+                <table>
+                    <thead>
+                        <tr>
+                            <th><input type="checkbox" id="ic-all" aria-label="Chọn tất cả"></th>
+                            <th>Biểu tượng</th>
+                            <th>Mã SVG</th>
+                            <th>Ngày tạo</th>
+                            <th class="right">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @forelse ($data as $icon)
+                            <tr>
+                                <td><input type="checkbox" name="ids[]" value="{{ $icon->id }}" form="ic-bulk" class="ic-check" aria-label="Chọn {{ $icon->name }}"></td>
+                                <td>
+                                    <div class="ic-name">
+                                        <span class="ic-badge">
+                                            {!! $icon->img_url !!}
+                                        </span>
+                                        <strong>{{ $icon->name }}</strong>
+                                    </div>
+                                </td>
+                                <td><code>{{ $icon->img_url }}</code></td>
+                                <td>{{ $icon->created_at?->format('d/m/Y') }}</td>
+                                <td class="right">
+                                    <div class="ic-row-actions">
+                                        <a href="{{ route('admin.icons.edit', $icon) }}" class="admin-icon-button"
+                                            aria-label="Sửa {{ $icon->name }}" title="Sửa">
+                                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                                <path d="m14 5 5 5M4 20l4.5-1 10-10a2.1 2.1 0 0 0-3-3l-10 10L4 20Z" />
+                                            </svg>
+                                        </a>
+                                        <form method="POST" action="{{ route('admin.icons.destroy', $icon) }}"
+                                            onsubmit="return confirm('Xóa biểu tượng này?')">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button class="ic-del" aria-label="Xóa {{ $icon->name }}">
+                                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                                                    <path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+                                                </svg>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="5">Không tìm thấy biểu tượng nào.</td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+
+        <div class="admin-pagination">{{  $data->links('pagination::bootstrap-5') }}</div>
+    </div>
+
+    <div class="modal fade admin-modal icon-create-modal" id="create-icon-modal" tabindex="-1"
+        aria-labelledby="create-icon-title" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable">
+            <form class="modal-content admin-modal-content" method="POST" action="{{ route('admin.icons.store') }}">
+                @csrf
+                <input type="hidden" name="_modal" value="create-icon-modal">
+                <header class="modal-header admin-modal-header">
+                    <div>
+                        <p class="admin-eyebrow">Thư viện giao diện</p>
+                        <h2 id="create-icon-title">Thêm biểu tượng</h2>
+                    </div>
+                    <button class="admin-modal-close" type="button" data-bs-dismiss="modal" aria-label="Đóng">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25"
+                            stroke-linecap="round" aria-hidden="true">
+                            <path d="m7 7 10 10M17 7 7 17" />
+                        </svg>
+                    </button>
+                </header>
+                <div class="modal-body admin-modal-body">
+                    <div class="icon-create-grid">
+                        <div class="icon-create-fields">
+                            <label>Tên biểu tượng
+                                <input name="name" type="text" maxlength="255" required autocomplete="off"
+                                    value="{{ old('_modal') === 'create-icon-modal' ? old('name') : '' }}"
+                                    placeholder="Ví dụ: book-open">
+                                @error('name')
+                                    @if (old('_modal') === 'create-icon-modal')
+                                        <small class="icon-modal-error">{{ $message }}</small>
+                                    @endif
+                                @enderror
+                            </label>
+                            <label>Mã SVG
+                                <textarea id="create-icon-svg" name="img_url" rows="10" maxlength="20000" required
+                                    spellcheck="false"
+                                    placeholder="&lt;svg viewBox=&quot;0 0 24 24&quot;&gt;...&lt;/svg&gt;">{{ old('_modal') === 'create-icon-modal' ? old('img_url') : '' }}</textarea>
+                                @error('img_url')
+                                    @if (old('_modal') === 'create-icon-modal')
+                                        <small class="icon-modal-error">{{ $message }}</small>
+                                    @endif
+                                @enderror
+                                <small>Dán mã SVG bắt đầu bằng thẻ &lt;svg&gt;.</small>
+                            </label>
+                        </div>
+                        <div class="icon-create-preview">
+                            <div class="icon-create-preview-header">
+                                <strong>Xem trước</strong>
+                                <span id="create-icon-status">Chưa có dữ liệu</span>
+                            </div>
+                            <div class="icon-create-preview-stage">
+                                <div id="create-icon-preview" class="icon-create-svg-preview" hidden></div>
+                                <span id="create-icon-placeholder" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+                                        stroke-linecap="round" stroke-linejoin="round">
+                                        <rect x="3" y="3" width="18" height="18" rx="2" />
+                                        <circle cx="8.5" cy="8.5" r="1.5" />
+                                        <path d="m21 15-5-5L5 21" />
+                                    </svg>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <footer class="modal-footer admin-modal-footer">
+                    <button class="admin-secondary-button" type="button" data-bs-dismiss="modal">Hủy</button>
+                    <button class="admin-primary-button" type="submit">Lưu biểu tượng</button>
+                </footer>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        (() => {
+            const all = document.getElementById('ic-all');
+            const btn = document.getElementById('ic-bulk-btn');
+            if (all && btn) {
+                const checks = [...document.querySelectorAll('.ic-check')];
+                const sync = () => {
+                    const n = checks.filter(c => c.checked).length;
+                    btn.disabled = n === 0;
+                    all.checked = n > 0 && n === checks.length;
+                };
+                all.addEventListener('change', () => { checks.forEach(c => c.checked = all.checked); sync(); });
+                checks.forEach(c => c.addEventListener('change', sync));
+            }
+        })();
+    </script>
+
+    <script>
+        (() => {
+            // Lắng nghe trên document: vẫn chạy khi textarea bị render lại sau lúc script thực thi
+            const updatePreview = () => {
+                const svgInput = document.getElementById('create-icon-svg');
+                const preview = document.getElementById('create-icon-preview');
+                const placeholder = document.getElementById('create-icon-placeholder');
+                const status = document.getElementById('create-icon-status');
+                if (!svgInput || !preview || !placeholder || !status) {
+                    return;
+                }
+
+                const svg = svgInput.value.trim();
+                const parsedSvg = new DOMParser().parseFromString(svg, 'image/svg+xml');
+                const valid = parsedSvg.documentElement.localName === 'svg' &&
+                    !parsedSvg.querySelector('parsererror');
+
+                preview.hidden = !valid;
+                placeholder.hidden = valid;
+                // Phòng trường hợp CSS đặt display làm mất tác dụng của thuộc tính hidden
+                preview.style.display = valid ? '' : 'none';
+                placeholder.style.display = valid ? 'none' : '';
+
+                if (!valid) {
+                    preview.replaceChildren();
+                    status.textContent = svg ? 'Chờ mã SVG hợp lệ' : 'Chưa có dữ liệu';
+                    return;
+                }
+
+                const frame = document.createElement('iframe');
+                frame.setAttribute('sandbox', '');
+                frame.title = 'Xem trước biểu tượng';
+                frame.referrerPolicy = 'no-referrer';
+                frame.width = 160;
+                frame.height = 160;
+                frame.style.border = '0';
+                frame.srcdoc = `<!doctype html><html><head><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; style-src 'unsafe-inline'; font-src data:"><style>html,body{width:100%;height:100%;margin:0}svg{display:block;width:100%;height:100%}</style></head><body>${svg}</body></html>`;
+                preview.replaceChildren(frame);
+                status.textContent = 'Sẵn sàng';
+            };
+
+            const onSvgChange = (event) => {
+                if (event.target.id === 'create-icon-svg') {
+                    updatePreview();
+                }
+            };
+            document.addEventListener('input', onSvgChange);
+            document.addEventListener('change', onSvgChange);
+            document.addEventListener('shown.bs.modal', (event) => {
+                if (event.target.id === 'create-icon-modal') {
+                    updatePreview();
+                }
+            });
+            updatePreview();
+
+            @if ($errors->any() && old('_modal') === 'create-icon-modal')
+                window.setTimeout(() => {
+                    const modal = document.getElementById('create-icon-modal');
+                    if (window.bootstrap && modal) {
+                        window.bootstrap.Modal.getOrCreateInstance(modal).show();
+                    }
+                }, 0);
+            @endif
+        })();
+    </script>
+@endsection

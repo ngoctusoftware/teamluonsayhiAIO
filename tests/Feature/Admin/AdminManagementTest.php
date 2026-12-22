@@ -3,6 +3,7 @@
 namespace Tests\Feature\Admin;
 
 use App\Models\Category;
+use App\Models\Icon;
 use App\Models\Role;
 use App\Models\User;
 use Database\Seeders\CategorySeeder;
@@ -180,6 +181,29 @@ class AdminManagementTest extends TestCase
             'slug' => 'danh-muc-con-moi',
             'parent_id' => $parent->id,
         ]);
+    }
+
+    public function test_category_icon_selects_use_icons_from_the_icon_library(): void
+    {
+        $this->seed(RoleSeeder::class);
+        $admin = User::factory()->create([
+            'role_id' => Role::query()->where('slug', 'admin')->value('id'),
+        ]);
+        Icon::query()->create([
+            'name' => 'camera',
+            'img_url' => '<svg viewBox="0 0 24 24"></svg>',
+        ]);
+        Category::query()->create([
+            'name' => 'Danh mục có icon',
+            'slug' => 'danh-muc-co-icon',
+            'icon' => 'camera',
+        ]);
+
+        $this->actingAs($admin)
+            ->get(route('admin.categories.index'))
+            ->assertOk()
+            ->assertSee('<option value="camera"', false)
+            ->assertSee('<option value="camera" selected', false);
     }
 
     public function test_admin_can_update_a_category_parent(): void

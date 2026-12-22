@@ -3,18 +3,18 @@
 namespace App\Http\Controllers;
 
 use App\Models\Category;
+use App\Models\Icon;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
-class CategoryController extends Controller
-{
+class CategoryController extends Controller {
     public function show(Request $request, Category $category): View
     {
         $user = $request->user();
-
+        $icon = Icon::all()->pluck("name","id")->toArray();        
         abort_unless(
             $user instanceof User && $user->role?->visibleCategories()->whereKey($category->getKey())->exists(),
             403,

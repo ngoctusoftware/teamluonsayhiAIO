@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Category;
+use App\Models\Icon;
 use App\Models\Role;
 use App\Support\AdminCsv;
 use Illuminate\Http\RedirectResponse;
@@ -55,10 +56,12 @@ class PermissionController extends Controller
                     && $role->categories_count < $categoryCount,
             );
         }
-
+        $iconRecords = Icon::query()->orderBy('name')->get(['name', 'img_url']);
+        $icons = $iconRecords->pluck('img_url', 'name')->all(); 
         return view('admin.permissions.index', [
             'roles' => $roles,
             'categories' => Category::query()->orderBy('position')->orderBy('id')->get(),
+            'icons' => $icons
         ]);
     }
 
