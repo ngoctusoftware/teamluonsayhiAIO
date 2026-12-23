@@ -2,11 +2,14 @@
 
 namespace Tests\Feature;
 
-// use Illuminate\Foundation\Testing\RefreshDatabase;
+use App\Models\Icon;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class ExampleTest extends TestCase
 {
+    use RefreshDatabase;
+
     /**
      * A basic test example.
      */
@@ -19,12 +22,22 @@ class ExampleTest extends TestCase
 
     public function test_login_page_renders_authentication_forms(): void
     {
+        $eyeSvg = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3" /></svg>';
+        $eyeOffSvg = '<svg viewBox="0 0 24 24"><path d="M2 2 22 22" /></svg>';
+
+        Icon::query()->create(['name' => 'eye', 'img_url' => $eyeSvg]);
+        Icon::query()->create(['name' => 'eye-off', 'img_url' => $eyeOffSvg]);
+
         $response = $this->get('/login');
 
         $response->assertOk();
         $response->assertSee('Đăng nhập tài khoản');
         $response->assertSee('Tạo tài khoản mới');
         $response->assertSee('data-password-toggle', false);
+        $response->assertSee('data-password-icon="hidden"', false);
+        $response->assertSee('data-password-icon="visible"', false);
+        $response->assertSee($eyeSvg, false);
+        $response->assertSee($eyeOffSvg, false);
         $response->assertSee('class="auth-page"', false);
         $response->assertDontSee('<header>', false);
         $response->assertDontSee('<footer>', false);

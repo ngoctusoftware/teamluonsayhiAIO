@@ -48,7 +48,7 @@
             var input = document.getElementById(button.dataset.passwordToggle);
             var show = input.type === 'password';
             input.type = show ? 'text' : 'password';
-            button.textContent = show ? 'Ẩn' : 'Hiện';
+            button.classList.toggle('is-password-visible', show);
             button.setAttribute('aria-label', (show ? 'Ẩn' : 'Hiện') + ' mật khẩu');
         });
     });

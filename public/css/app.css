@@ -1236,20 +1236,39 @@ thead{background:var(--blush)}
     position: relative;
 }
 .password-field input {
-    padding-right: 68px;
+    padding-right: 52px;
 }
 .password-toggle {
     position: absolute;
     top: 50%;
     right: 8px;
-    min-height: 34px;
-    padding: 6px 8px;
+    width: 38px;
+    min-height: 38px;
+    padding: 8px;
     transform: translateY(-50%);
     border: 0;
     background: transparent;
     color: var(--rose);
-    font-size: .82rem;
-    font-weight: 750;
+}
+.password-toggle:hover {
+    background: var(--blush);
+}
+.password-toggle-icon {
+    display: block;
+    width: 20px;
+    height: 20px;
+}
+.password-toggle-icon svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+.password-toggle-icon[data-password-icon="visible"],
+.password-toggle.is-password-visible .password-toggle-icon[data-password-icon="hidden"] {
+    display: none;
+}
+.password-toggle.is-password-visible .password-toggle-icon[data-password-icon="visible"] {
+    display: block;
 }
 .auth-submit {
     width: 100%;

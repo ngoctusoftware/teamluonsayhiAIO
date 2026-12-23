@@ -8,8 +8,8 @@ use App\Http\Controllers\Admin\PermissionController;
 use App\Http\Controllers\Admin\RoleController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\AuthController;
-use App\Http\Controllers\CategoryController as PublicCategoryController;
 use App\Http\Controllers\LearnController;
+use App\Http\Controllers\Sites\HomeController;
 use Illuminate\Support\Facades\Route;
 
 Route::controller(AuthController::class)->group(function () {
@@ -19,28 +19,9 @@ Route::controller(AuthController::class)->group(function () {
     Route::post('logout', 'logout')->name('logout');
 });
 
-Route::middleware('auth')->controller(LearnController::class)->group(function () {
-    Route::get('/', 'preface')->name('preface');
-    Route::get('books', 'books')->name('books');
-    Route::post('books/{id}', 'choose')->name('choose');
-    Route::get('units', 'units')->name('units');
-    Route::get('units/{unit}', 'lesson')->name('lesson');
-    Route::post('units/{unit}', 'complete')->name('complete');
-    Route::get('tests', 'tests')->name('tests');
-    Route::get('units/{unit}/test', 'test')->name('test');
-    Route::post('units/{unit}/test', 'submit')->name('submit');
-    Route::get('results/{attempt}', 'result')->name('result');
-    Route::get('comments', 'comments')->name('comments');
-    Route::post('comments', 'comment');
+Route::middleware('auth')->group(function () {
+        Route::get('/', [HomeController::class, 'index'])->name('site.home');
 });
-
-Route::get('categories/{category:slug}', [PublicCategoryController::class, 'show'])
-    ->middleware('auth')
-    ->name('categories.show');
-
-Route::post('categories/reorder', [PublicCategoryController::class, 'reorder'])
-    ->middleware('auth')
-    ->name('categories.reorder');
 
 Route::prefix('admin')
     ->name('admin.')

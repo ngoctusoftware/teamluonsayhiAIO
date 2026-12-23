@@ -17,13 +17,7 @@ class Role extends Model
 
     public function visibleCategories(): BelongsToMany
     {
-        $categories = $this->categories();
-
-        if ($this->slug !== 'root') {
-            $categories->getQuery()->where('categories.root_only', false);
-        }
-
-        return $categories;
+        return $this->categories();
     }
 
     public function users(): HasMany

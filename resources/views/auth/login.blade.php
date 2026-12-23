@@ -18,7 +18,14 @@
                 <input id="login-password" type="password" name="password" placeholder="Nhập mật khẩu"
                     autocomplete="current-password" required>
                 <button type="button" class="password-toggle" data-password-toggle="login-password"
-                    aria-label="Hiện mật khẩu">Hiện</button>
+                    aria-label="Hiện mật khẩu">
+                    <span class="password-toggle-icon" data-password-icon="hidden" aria-hidden="true">
+                        {!! $passwordIcons['eye'] !!}
+                    </span>
+                    <span class="password-toggle-icon" data-password-icon="visible" aria-hidden="true">
+                        {!! $passwordIcons['eye-off'] !!}
+                    </span>
+                </button>
             </div>
         </div>
         <button type="submit" class="auth-submit">Đăng nhập <span aria-hidden="true">→</span></button>

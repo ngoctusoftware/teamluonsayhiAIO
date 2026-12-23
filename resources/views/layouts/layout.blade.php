@@ -15,7 +15,9 @@
 <body @class(['app-layout' => !request()->routeIs('login')])>    
     @unless (request()->routeIs('login'))
         <aside class="app-sidebar" id="app-sidebar">
-            <a class="brand sidebar-brand" href="{{ route('preface') }}" aria-label="TEAM LƯỢN SAY HI - Trang chủ">
+            <a class="brand sidebar-brand"
+                href="{{ \Illuminate\Support\Facades\Route::has('preface') ? route('preface') : url('/') }}"
+                aria-label="TEAM LƯỢN SAY HI - Trang chủ">
                 <img src="{{ asset('img/logo.webp') }}" alt="" width="30" height="30">
                 <span class="sidebar-brand-copy">TEAM LƯỢN SAY HI<small>ALL IN ONE</small></span>
             </a>
@@ -29,7 +31,9 @@
 
             @auth
                 @php
+                    $isAdminRoute = request()->is('admin', 'admin/*');
                     $sidebarCategories = auth()->user()->role?->visibleCategories()
+                        ->where('categories.root_only', $isAdminRoute)
                         ->orderBy('categories.position')
                         ->orderBy('categories.id')
                         ->get() ?? collect();
@@ -53,7 +57,10 @@
                     // Hàm hỗ trợ xác định thông tin link và trạng thái active
                     $resolveCategoryMeta = function ($category) use ($categoryRoutes) {
                         $routeName = $categoryRoutes[$category->slug] ?? 'categories.show';
-                        $href = $category->link ?: route($routeName, $routeName === 'categories.show' ? $category->slug : []);
+                        $href = $category->link
+                            ?: (\Illuminate\Support\Facades\Route::has($routeName)
+                                ? route($routeName, $routeName === 'categories.show' ? $category->slug : [])
+                                : url('/'));
                         $opensInNewTab = $category->link && parse_url($category->link, PHP_URL_HOST) !== null;
                         $linkPath = $category->link ? parse_url($category->link, PHP_URL_PATH) : null;
                         $currentPath = '/'.trim(request()->path(), '/');
@@ -309,8 +316,9 @@
             });
 
             const sidebarNav = document.querySelector('.sidebar-nav');
+            const reorderUrl = @json(\Illuminate\Support\Facades\Route::has('categories.reorder') ? route('categories.reorder') : null);
 
-            if (sidebarNav) {
+            if (sidebarNav && reorderUrl) {
                 let draggingItem = null;
 
                 const persistSidebarOrder = async () => {
@@ -318,7 +326,7 @@
                         .map((item) => Number(item.dataset.categoryId));
 
                     try {
-                        const response = await fetch('{{ route('categories.reorder') }}', {
+                        const response = await fetch(reorderUrl, {
                             method: 'POST',
                             headers: {
                                 'Accept': 'application/json',

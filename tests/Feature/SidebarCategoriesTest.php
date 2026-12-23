@@ -7,6 +7,7 @@ use App\Models\Role;
 use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Route;
 use Tests\TestCase;
 
 class SidebarCategoriesTest extends TestCase
@@ -78,6 +79,41 @@ class SidebarCategoriesTest extends TestCase
         $this->actingAs($admin)
             ->postJson(route('categories.reorder'), ['category_ids' => [$category->id]])
             ->assertUnprocessable();
+    }
+
+    public function test_sidebar_filters_categories_by_the_current_route_prefix(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+        Route::get('/test-home', fn () => view('layouts.layout'))->name('preface');
+        Route::get('/test-public', fn () => view('layouts.layout'))->name('test.public');
+
+        $adminRole = Role::query()->where('slug', 'admin')->firstOrFail();
+        $normalCategory = Category::query()->create([
+            'name' => 'Danh mục thường',
+            'slug' => 'danh-muc-thuong',
+            'root_only' => false,
+            'link' => '/test-public',
+        ]);
+        $rootCategory = Category::query()->create([
+            'name' => 'Danh mục quản trị',
+            'slug' => 'danh-muc-quan-tri',
+            'root_only' => true,
+            'link' => '/admin/dashboard',
+        ]);
+        $adminRole->categories()->attach([$normalCategory->id, $rootCategory->id]);
+        $admin = User::factory()->create(['role_id' => $adminRole->id]);
+
+        $this->actingAs($admin)
+            ->get(route('admin.dashboard'))
+            ->assertOk()
+            ->assertSee('Danh mục quản trị')
+            ->assertDontSee('Danh mục thường');
+
+        $this->actingAs($admin)
+            ->get('/test-public')
+            ->assertOk()
+            ->assertSee('Danh mục thường')
+            ->assertDontSee('Danh mục quản trị');
     }
 
     public function test_placeholder_category_page_requires_a_role_assignment(): void

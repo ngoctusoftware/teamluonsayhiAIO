@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Icon;
 use App\Models\Role;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -12,7 +13,11 @@ class AuthController extends Controller
 {
     public function show()
     {
-        return view('auth.index');
+        return view('auth.index', [
+            'passwordIcons' => Icon::query()
+                ->whereIn('name', ['eye', 'eye-off'])
+                ->pluck('img_url', 'name'),
+        ]);
     }
 
     public function login(Request $r)
