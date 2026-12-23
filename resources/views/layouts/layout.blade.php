@@ -9,6 +9,7 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="{{ asset('css/app.css') }}" rel="stylesheet">
     <link href="{{ asset('css/layout.css') }}" rel="stylesheet">
+    @stack('styles')
 
 </head>
 
@@ -267,6 +268,7 @@
                 @endif
                 @yield('content')
             </main>
+            @stack('scripts')
 
             <footer class="app-footer">
                 <strong>TEAM LƯỢN SAY HI</strong>

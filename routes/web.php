@@ -8,7 +8,6 @@ use App\Http\Controllers\Admin\PermissionController;
 use App\Http\Controllers\Admin\RoleController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\AuthController;
-use App\Http\Controllers\LearnController;
 use App\Http\Controllers\Sites\HomeController;
 use Illuminate\Support\Facades\Route;
 
@@ -20,7 +19,8 @@ Route::controller(AuthController::class)->group(function () {
 });
 
 Route::middleware('auth')->group(function () {
-        Route::get('/', [HomeController::class, 'index'])->name('site.home');
+    Route::get('/', [HomeController::class, 'index'])->name('site.home');
+    Route::get('/supports', [HomeController::class, 'support'])->name('site.support');
 });
 
 Route::prefix('admin')

@@ -31,8 +31,20 @@ class ExampleTest extends TestCase
         $response = $this->get('/login');
 
         $response->assertOk();
-        $response->assertSee('Đăng nhập tài khoản');
-        $response->assertSee('Tạo tài khoản mới');
+        $response->assertSee('Đăng nhập Gmail');
+        $response->assertSee('Đăng ký tài khoản phụ huynh');
+        $response->assertSee('Gmail phụ huynh / Leader / Admin đã cấp quyền');
+        $response->assertSee('Vào Nhà Bìm Mộc');
+        $response->assertSee('VÀO NHANH 1 CHẠM ĐỂ TRẢI NGHIỆM NGAY');
+        $response->assertSee('Phụ huynh mẫu');
+        $response->assertSee('Bim Bim &amp; Mộc Nhi', false);
+        $response->assertSee('Leader / Referee');
+        $response->assertSee('Cô An (Chấm bài)');
+        $response->assertSee('Admin Center');
+        $response->assertSee('7 module quản trị');
+        $response->assertSee('data-email-gated-password', false);
+        $response->assertSee('hidden aria-hidden="true"', false);
+        $response->assertSee('disabled', false);
         $response->assertSee('data-password-toggle', false);
         $response->assertSee('data-password-icon="hidden"', false);
         $response->assertSee('data-password-icon="visible"', false);

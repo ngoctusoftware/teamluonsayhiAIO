@@ -1,7 +1,7 @@
 <div class="auth-tab-panel {{ old('name') ? 'active' : '' }}" id="register-form" role="tabpanel" aria-labelledby="register-tab">
     <div class="auth-heading">
-        <h2>Tạo tài khoản mới</h2>
-        <p>Tạo tài khoản để lưu tiến độ và theo dõi những bước tiến mỗi ngày.</p>
+        <h2>Đăng ký tài khoản phụ huynh</h2>
+        <p>Tạo tài khoản để đồng hành và theo dõi tiến độ học tập của con.</p>
     </div>
     <form method="post" action="{{ url('register') }}" class="auth-form">
         @csrf

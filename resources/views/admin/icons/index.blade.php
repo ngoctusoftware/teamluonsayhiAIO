@@ -62,7 +62,7 @@
                                 <td>
                                     <div class="ic-name">
                                         <span class="ic-badge">
-                                            {!! $icon->img_url !!}
+                                             {!! $icon->img_url !!}
                                         </span>
                                         <strong>{{ $icon->name }}</strong>
                                     </div>
@@ -191,58 +191,6 @@
 
     <script>
         (() => {
-            // Lắng nghe trên document: vẫn chạy khi textarea bị render lại sau lúc script thực thi
-            const updatePreview = () => {
-                const svgInput = document.getElementById('create-icon-svg');
-                const preview = document.getElementById('create-icon-preview');
-                const placeholder = document.getElementById('create-icon-placeholder');
-                const status = document.getElementById('create-icon-status');
-                if (!svgInput || !preview || !placeholder || !status) {
-                    return;
-                }
-
-                const svg = svgInput.value.trim();
-                const parsedSvg = new DOMParser().parseFromString(svg, 'image/svg+xml');
-                const valid = parsedSvg.documentElement.localName === 'svg' &&
-                    !parsedSvg.querySelector('parsererror');
-
-                preview.hidden = !valid;
-                placeholder.hidden = valid;
-                // Phòng trường hợp CSS đặt display làm mất tác dụng của thuộc tính hidden
-                preview.style.display = valid ? '' : 'none';
-                placeholder.style.display = valid ? 'none' : '';
-
-                if (!valid) {
-                    preview.replaceChildren();
-                    status.textContent = svg ? 'Chờ mã SVG hợp lệ' : 'Chưa có dữ liệu';
-                    return;
-                }
-
-                const frame = document.createElement('iframe');
-                frame.setAttribute('sandbox', '');
-                frame.title = 'Xem trước biểu tượng';
-                frame.referrerPolicy = 'no-referrer';
-                frame.width = 160;
-                frame.height = 160;
-                frame.style.border = '0';
-                frame.srcdoc = `<!doctype html><html><head><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; style-src 'unsafe-inline'; font-src data:"><style>html,body{width:100%;height:100%;margin:0}svg{display:block;width:100%;height:100%}</style></head><body>${svg}</body></html>`;
-                preview.replaceChildren(frame);
-                status.textContent = 'Sẵn sàng';
-            };
-
-            const onSvgChange = (event) => {
-                if (event.target.id === 'create-icon-svg') {
-                    updatePreview();
-                }
-            };
-            document.addEventListener('input', onSvgChange);
-            document.addEventListener('change', onSvgChange);
-            document.addEventListener('shown.bs.modal', (event) => {
-                if (event.target.id === 'create-icon-modal') {
-                    updatePreview();
-                }
-            });
-            updatePreview();
 
             @if ($errors->any() && old('_modal') === 'create-icon-modal')
                 window.setTimeout(() => {
