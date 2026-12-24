@@ -91,7 +91,7 @@
 
 .support-card-image {
     display: block;
-    aspect-ratio: 4 / 3.15;
+    /* aspect-ratio: 4 / 3.15; */
     overflow: hidden;
     background: #fbf7f9;
     border-bottom: 1px solid #f0e5ea;
@@ -107,19 +107,20 @@
 
 .support-card-copy {
     display: grid;
-    min-height: 92px;
+    /* min-height: 92px; */
     align-content: start;
     gap: 4px;
     padding: 12px 13px 10px;
     color: #5e4a58;
+    line-height: 2.2;
 }
 
 .support-card-number {
     color: #82264d;
-    font-size: 0.68rem;
-    font-weight: 800;
+    font-size: 0.88rem;
+    font-weight: bold;
     letter-spacing: 0.04em;
-    text-transform: uppercase;
+    /* text-transform: uppercase; */
 }
 
 .support-card-title {
@@ -135,7 +136,7 @@
     align-items: center;
     justify-content: space-between;
     margin-top: 2px;
-    color: #9a4b70;
+    color: #635f5f;
     font-size: 0.72rem;
     font-weight: 800;
 }

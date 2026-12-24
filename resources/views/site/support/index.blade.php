@@ -40,11 +40,10 @@
         ];
     @endphp
 
+    <h3 class="support-page-title">Hướng dẫn phụ huynh</h3>
     <div class="support-page">
         <header class="support-header">
             <div>
-                <span class="support-eyebrow">Trung tâm hướng dẫn</span>
-                <h1 class="support-page-title">Hướng dẫn phụ huynh</h1>
                 <p class="support-subtitle">Tổng hợp hướng dẫn ngắn gọn giúp phụ huynh đồng hành cùng con hiệu quả.</p>
             </div>
             <div class="support-progress" aria-label="Tiến độ đọc hướng dẫn">
@@ -67,10 +66,10 @@
                             alt="Bìa hướng dẫn {{ $guide['number'] }}: {{ $guide['title'] }}">
                     </span>
                     <span class="support-card-copy">
-                        <span class="support-card-number">Hướng dẫn {{ $guide['number'] }}</span>
-                        <span class="support-card-title">{{ $guide['title'] }}</span>
+                        <span class="support-card-number">{{ $guide['number'] }} - {{ $guide['title'] }}</span>
+                        {{-- <span class="support-card-title"></span> --}}
                         <span class="support-card-action">
-                            Xem hướng dẫn
+                            Mở poster
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                                 <path d="m9 18 6-6-6-6" />
                             </svg>
