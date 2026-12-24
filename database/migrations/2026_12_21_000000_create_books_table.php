@@ -9,6 +9,33 @@ return new class extends Migration
     public function up(): void
     {
         if (Schema::hasTable('books')) {
+            Schema::table('books', function (Blueprint $table) {
+                if (! Schema::hasColumn('books', 'author')) {
+                    $table->string('author')->nullable()->after('title');
+                }
+                if (! Schema::hasColumn('books', 'category')) {
+                    $table->string('category', 100)->nullable()->after('author')->index();
+                }
+                if (! Schema::hasColumn('books', 'isbn')) {
+                    $table->string('isbn', 20)->nullable()->unique()->after('category');
+                }
+                if (! Schema::hasColumn('books', 'price')) {
+                    $table->unsignedInteger('price')->default(0)->after('isbn');
+                }
+                if (! Schema::hasColumn('books', 'quantity')) {
+                    $table->unsignedInteger('quantity')->default(0)->after('price');
+                }
+                if (! Schema::hasColumn('books', 'cover')) {
+                    $table->string('cover')->nullable()->after('quantity');
+                }
+                if (! Schema::hasColumn('books', 'description')) {
+                    $table->text('description')->nullable()->after('cover');
+                }
+                if (! Schema::hasColumn('books', 'is_visible')) {
+                    $table->boolean('is_visible')->default(true)->after('description');
+                }
+            });
+
             return;
         }
         Schema::create('books', function (Blueprint $table) {

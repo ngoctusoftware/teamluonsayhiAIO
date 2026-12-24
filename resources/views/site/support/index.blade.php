@@ -40,17 +40,27 @@
         ];
     @endphp
 
-    <h3 class="support-page-title">Hướng dẫn phụ huynh</h3>
-    <div class="support-page">
-        <header class="support-header">
-            <div>
-                <p class="support-subtitle">Tổng hợp hướng dẫn ngắn gọn giúp phụ huynh đồng hành cùng con hiệu quả.</p>
-            </div>
-            <div class="support-progress" aria-label="Tiến độ đọc hướng dẫn">
-                <span class="support-progress-label">Tiến độ đọc</span>
-                <strong><span id="supportReadCount">0</span>/<span>{{ count($guides) }}</span></strong>
-            </div>
-        </header>
+    <span class="support-page-header mt-4">
+        {!! $icons['help-circle'] !!}
+        <h3 class="support-page-title">
+            Hướng dẫn phụ huynh
+        </h3>
+    </span>
+
+    <div class="row flex-nowrap support-summary-row">
+        <div class="col mx-2 px-0">
+           <p class="support-subtitle">Tổng hợp hướng dẫn ngắn gọn giúp phụ huynh đồng hành cùng con hiệu quả.</p>
+        </div>
+        <div class="col-auto px-0 mx-0 d-flex justify-content-end align-items-center">
+            <header class="support-header">
+                <div class="support-progress" aria-label="Tiến độ đọc hướng dẫn">
+                    <span class="support-progress-label">Tiến độ đọc</span>
+                    <strong><span id="supportReadCount">0</span>/<span>{{ count($guides) }}</span></strong>
+                </div>
+            </header>
+        </div>
+    </div>
+    <div class="support-page my-3">
 
         <section class="support-grid" aria-label="Danh sách hướng dẫn">
             @foreach ($guides as $guide)

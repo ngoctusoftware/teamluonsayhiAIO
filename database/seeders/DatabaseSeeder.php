@@ -24,7 +24,15 @@ class DatabaseSeeder extends Seeder
             IconSeeder::class,
         ]);
 
-        $book = DB::table('books')->insertGetId(['title' => 'Debate Pro Junior Book 1']);
+        $book = DB::table('books')->insertGetId([
+            'title' => 'Debate Pro Junior Book 1',
+            'author' => 'TEAM LUON SAY HI',
+            'category' => 'Debate Pro Junior',
+            'quantity' => 1,
+            'is_visible' => true,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
         foreach (json_decode(file_get_contents(database_path('data/units.json')), true) as $row) {
             $questions = $row['questions'];
             unset($row['questions']);
@@ -32,6 +40,6 @@ class DatabaseSeeder extends Seeder
             foreach ($questions as $q) {
                 $unit->questions()->create($q);
             }
-        }        
+        }
     }
 }

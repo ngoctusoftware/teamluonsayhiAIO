@@ -22,7 +22,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/', [HomeController::class, 'index'])->name('site.home');
     Route::get('/supports', [HomeController::class, 'support'])->name('site.support');
     Route::get('/books', [HomeController::class, 'books'])->name('site.books');
-    
+
 });
 
 Route::prefix('admin')
@@ -59,5 +59,8 @@ Route::prefix('admin')
             Route::put('/{icon}', 'update')->name('update');
             Route::delete('/{icon}', 'destroy')->name('destroy');
         });
+        Route::get('books/export', [BookController::class, 'export'])->name('books.export');
+        Route::delete('books/bulk-destroy', [BookController::class, 'bulkDestroy'])->name('books.bulk-destroy');
+        Route::patch('books/{book}/visibility', [BookController::class, 'toggleVisibility'])->name('books.visibility');
         Route::resource('books', BookController::class)->except('show');
     });

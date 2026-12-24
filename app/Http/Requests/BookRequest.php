@@ -9,7 +9,7 @@ class BookRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return (bool) $this->user()?->can('access-admin');
+        return (bool) $this->user()?->isAdmin();
     }
 
     protected function prepareForValidation(): void
