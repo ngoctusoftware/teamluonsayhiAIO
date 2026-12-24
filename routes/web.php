@@ -21,6 +21,8 @@ Route::controller(AuthController::class)->group(function () {
 Route::middleware('auth')->group(function () {
     Route::get('/', [HomeController::class, 'index'])->name('site.home');
     Route::get('/supports', [HomeController::class, 'support'])->name('site.support');
+    Route::get('/books', [HomeController::class, 'books'])->name('site.books');
+    
 });
 
 Route::prefix('admin')
