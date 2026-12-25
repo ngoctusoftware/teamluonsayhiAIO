@@ -2,11 +2,19 @@
 
 @section('content')
     <section class="admin-page">
-        <div class="admin-page-header">
-            <div>
-                <p class="admin-eyebrow">Trang quản trị</p>
-                <h1>Bảng điều khiển</h1>
+        <div class="ic mt-3">
+            <div class="ic-bar">
+                <div class="ic-name">
+                    <span class="ic-badge">
+                        {!! $icons['layout-dashboard'] !!}
+                    </span>
+                    <h1>BẢNG ĐIỀU KHIỂN</h1>
+                </div>                
             </div>
+            @if (session('success'))
+                <div class="ic-card" style="padding:12px 16px">{{ session('success') }}</div>
+            @endif
+
         </div>
 
         <div class="admin-stat-grid">

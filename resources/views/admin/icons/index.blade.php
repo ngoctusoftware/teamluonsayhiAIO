@@ -1,15 +1,12 @@
 @extends('layouts.layout')
 
-@section('content')
-    <div class="ic">
+@section('content')    
+    <div class="ic mt-3">
         <div class="ic-bar">
             <div class="ic-name">
-                <span class="ic-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                        <rect x="3" y="3" width="7" height="7" rx="1" />
-                        <rect x="14" y="3" width="7" height="7" rx="1" />
-                        <rect x="14" y="14" width="7" height="7" rx="1" />
-                        <rect x="3" y="14" width="7" height="7" rx="1" />
-                    </svg></span>
+                <span class="ic-badge">
+                    {!! $icons['layout-dashboard'] !!}
+                </span>
                 <h1>Quản lý biểu tượng</h1>
             </div>
             <div class="ic-actions">
@@ -71,12 +68,13 @@
                                 <td>{{ $icon->created_at?->format('d/m/Y') }}</td>
                                 <td class="right">
                                     <div class="ic-row-actions">
-                                        <a href="{{ route('admin.icons.edit', $icon) }}" class="admin-icon-button"
+                                        <button type="button" class="admin-icon-button" data-bs-toggle="modal"
+                                            data-bs-target="#edit-icon-modal-{{ $icon->id }}"
                                             aria-label="Sửa {{ $icon->name }}" title="Sửa">
                                             <svg viewBox="0 0 24 24" aria-hidden="true">
                                                 <path d="m14 5 5 5M4 20l4.5-1 10-10a2.1 2.1 0 0 0-3-3l-10 10L4 20Z" />
                                             </svg>
-                                        </a>
+                                        </button>
                                         <form method="POST" action="{{ route('admin.icons.destroy', $icon) }}"
                                             onsubmit="return confirm('Xóa biểu tượng này?')">
                                             @csrf
@@ -102,6 +100,60 @@
         <div class="admin-pagination">{{  $data->links('pagination::bootstrap-5') }}</div>
     </div>
 
+    @foreach ($data as $icon)
+        @php($editModalId = 'edit-icon-modal-' . $icon->id)
+        <div class="modal fade admin-modal icon-create-modal" id="{{ $editModalId }}" tabindex="-1"
+            aria-labelledby="{{ $editModalId }}-title" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable">
+                <form class="modal-content admin-modal-content" method="POST"
+                    action="{{ route('admin.icons.update', $icon) }}">
+                    @csrf
+                    @method('PUT')
+                    <input type="hidden" name="_modal" value="{{ $editModalId }}">
+                    <header class="modal-header admin-modal-header">
+                        <div>
+                            <h2 id="{{ $editModalId }}-title" class="fw-bold">Sửa biểu tượng</h2>
+                            <p class="admin-eyebrow">{{ $icon->name }}</p>
+                        </div>
+                        <button class="admin-modal-close" type="button" data-bs-dismiss="modal" aria-label="Đóng">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25"
+                                stroke-linecap="round" aria-hidden="true">
+                                <path d="m7 7 10 10M17 7 7 17" />
+                            </svg>
+                        </button>
+                    </header>
+                    <div class="modal-body admin-modal-body">
+                        <div class="icon-create-fields">
+                            <label>Tên biểu tượng
+                                <input name="name" type="text" maxlength="255" required autocomplete="off"
+                                    value="{{ old('_modal') === $editModalId ? old('name', $icon->name) : $icon->name }}">
+                                @error('name')
+                                    @if (old('_modal') === $editModalId)
+                                        <small class="icon-modal-error">{{ $message }}</small>
+                                    @endif
+                                @enderror
+                            </label>
+                            <label>Mã SVG
+                                <textarea name="img_url" rows="10" maxlength="20000" required
+                                    spellcheck="false">{{ old('_modal') === $editModalId ? old('img_url', $icon->img_url) : $icon->img_url }}</textarea>
+                                @error('img_url')
+                                    @if (old('_modal') === $editModalId)
+                                        <small class="icon-modal-error">{{ $message }}</small>
+                                    @endif
+                                @enderror
+                                <small>Dán mã SVG bắt đầu bằng thẻ &lt;svg&gt;.</small>
+                            </label>
+                        </div>
+                    </div>
+                    <footer class="modal-footer admin-modal-footer">
+                        <button class="admin-secondary-button" type="button" data-bs-dismiss="modal">Hủy</button>
+                        <button class="admin-primary-button" type="submit">Lưu thay đổi</button>
+                    </footer>
+                </form>
+            </div>
+        </div>
+    @endforeach
+
     <div class="modal fade admin-modal icon-create-modal" id="create-icon-modal" tabindex="-1"
         aria-labelledby="create-icon-title" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable">
@@ -109,9 +161,8 @@
                 @csrf
                 <input type="hidden" name="_modal" value="create-icon-modal">
                 <header class="modal-header admin-modal-header">
-                    <div>
-                        <p class="admin-eyebrow">Thư viện giao diện</p>
-                        <h2 id="create-icon-title">Thêm biểu tượng</h2>
+                    <div>                        
+                        <h2 id="create-icon-title" class="fw-bold">Thêm biểu tượng</h2>
                     </div>
                     <button class="admin-modal-close" type="button" data-bs-dismiss="modal" aria-label="Đóng">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25"

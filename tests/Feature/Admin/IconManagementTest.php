@@ -48,6 +48,56 @@ class IconManagementTest extends TestCase
         $this->assertDatabaseMissing('icons', ['id' => $icon->getKey()]);
     }
 
+    public function test_icon_edit_form_is_available_in_a_modal_on_the_index_page(): void
+    {
+        $this->signInAsAdmin();
+        $svg = '<svg viewBox="0 0 24 24"><path d="M1 1"/></svg>';
+        $icon = Icon::query()->create(['name' => 'custom-icon', 'img_url' => $svg]);
+        $modalId = 'edit-icon-modal-'.$icon->getKey();
+
+        $this->get(route('admin.icons.index'))
+            ->assertOk()
+            ->assertSee('data-bs-target="#'.$modalId.'"', false)
+            ->assertSee('id="'.$modalId.'"', false)
+            ->assertSee(route('admin.icons.update', $icon), false)
+            ->assertSee('value="custom-icon"', false)
+            ->assertSee($svg);
+    }
+
+    public function test_invalid_icon_edits_return_to_the_edit_modal_with_validation_errors(): void
+    {
+        $this->signInAsAdmin();
+        Icon::query()->create([
+            'name' => 'existing-icon',
+            'img_url' => '<svg viewBox="0 0 24 24"></svg>',
+        ]);
+        $icon = Icon::query()->create([
+            'name' => 'custom-icon',
+            'img_url' => '<svg viewBox="0 0 24 24"></svg>',
+        ]);
+        $modalId = 'edit-icon-modal-'.$icon->getKey();
+
+        $response = $this->from(route('admin.icons.index'))
+            ->put(route('admin.icons.update', $icon), [
+                '_modal' => $modalId,
+                'name' => 'existing-icon',
+                'img_url' => '<div>not an icon</div>',
+            ]);
+
+        $response
+            ->assertRedirect(route('admin.icons.index'))
+            ->assertSessionHasErrors(['name', 'img_url']);
+
+        $this->get(route('admin.icons.index'))
+            ->assertOk()
+            ->assertSee('id="'.$modalId.'"', false)
+            ->assertSee('value="existing-icon"', false)
+            ->assertSee('<div>not an icon</div>')
+            ->assertSee('bootstrap.Modal.getOrCreateInstance(failedModal).show();', false);
+
+        $this->assertDatabaseHas('icons', ['id' => $icon->getKey(), 'name' => 'custom-icon']);
+    }
+
     public function test_icon_name_must_be_unique_and_svg_markup_must_be_valid(): void
     {
         $this->signInAsAdmin();
