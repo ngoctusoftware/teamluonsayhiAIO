@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Category;
 use App\Models\Role;
 use Database\Seeders\CategoryRoleSeeder;
 use Database\Seeders\DatabaseSeeder;
@@ -12,7 +13,7 @@ class CategoryRoleSeederTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_database_seeder_assigns_required_system_categories_to_root_role(): void
+    public function test_database_seeder_assigns_every_category_to_root_role(): void
     {
         $this->seed(DatabaseSeeder::class);
 
@@ -20,6 +21,11 @@ class CategoryRoleSeederTest extends TestCase
             'slug' => 'admin-support',
             'link' => '/admin/support',
         ]);
+
+        $allCategorySlugs = Category::query()
+            ->orderBy('slug')
+            ->pluck('slug')
+            ->all();
 
         $rootCategorySlugs = Role::query()
             ->where('slug', 'root')
@@ -29,7 +35,8 @@ class CategoryRoleSeederTest extends TestCase
             ->pluck('categories.slug')
             ->all();
 
-        $this->assertSame(['admin-support', 'categories', 'permissions', 'roles', 'users'], $rootCategorySlugs);
+        $this->assertNotEmpty($allCategorySlugs);
+        $this->assertSame($allCategorySlugs, $rootCategorySlugs);
     }
 
     public function test_categories_are_assigned_to_roles_and_common_categories_are_inherited(): void

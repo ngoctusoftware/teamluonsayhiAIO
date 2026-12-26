@@ -7,6 +7,7 @@ use App\Models\Icon;
 use App\Models\Role;
 use App\Models\User;
 use Database\Seeders\CategorySeeder;
+use Database\Seeders\IconSeeder;
 use Database\Seeders\RoleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -24,7 +25,7 @@ class AdminManagementTest extends TestCase
             ->assertRedirect(route('login'));
     }
 
-    public function test_non_admin_user_is_forbidden(): void
+    public function test_user_without_an_admin_role_sees_the_access_denied_modal_at_admin_home(): void
     {
         $this->seed(RoleSeeder::class);
         $guest = User::factory()->create([
@@ -32,11 +33,14 @@ class AdminManagementTest extends TestCase
         ]);
 
         $this->actingAs($guest)
-            ->get(route('admin.dashboard'))
-            ->assertForbidden();
+            ->get('/admin')
+            ->assertForbidden()
+            ->assertSee('Bạn không có quyền vào hệ thống này')
+            ->assertSee('id="admin-access-denied-modal"', false)
+            ->assertSee('bootstrap.Modal.getOrCreateInstance(modal).show()', false);
     }
 
-    public function test_is_admin_flag_grants_admin_access_without_admin_role(): void
+    public function test_is_admin_flag_does_not_grant_access_without_an_admin_role(): void
     {
         $this->seed(RoleSeeder::class);
         $admin = User::factory()->create([
@@ -46,12 +50,27 @@ class AdminManagementTest extends TestCase
 
         $this->actingAs($admin)
             ->get(route('admin.dashboard'))
-            ->assertOk();
+            ->assertForbidden()
+            ->assertSee('Bạn không có quyền vào hệ thống này');
+    }
+
+    public function test_non_admin_json_request_receives_a_forbidden_response(): void
+    {
+        $this->seed(RoleSeeder::class);
+        $guest = User::factory()->create([
+            'role_id' => Role::query()->where('slug', 'guest')->value('id'),
+        ]);
+
+        $this->actingAs($guest)
+            ->getJson('/admin')
+            ->assertForbidden()
+            ->assertJson(['message' => 'Bạn không có quyền vào hệ thống này']);
     }
 
     public function test_root_role_grants_admin_access(): void
     {
         $this->seed(RoleSeeder::class);
+        $this->seed(IconSeeder::class);
         $root = User::factory()->create([
             'role_id' => Role::query()->where('slug', 'root')->value('id'),
             'is_admin' => false,
@@ -65,6 +84,7 @@ class AdminManagementTest extends TestCase
     public function test_admin_dashboard_renders_management_sections(): void
     {
         $this->seed(RoleSeeder::class);
+        $this->seed(IconSeeder::class);
         $admin = User::factory()->create([
             'role_id' => Role::query()->where('slug', 'admin')->value('id'),
         ]);

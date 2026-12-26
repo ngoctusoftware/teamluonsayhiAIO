@@ -15,7 +15,15 @@ class EnsureAdmin
      */
     public function handle(Request $request, Closure $next): Response
     {
-        abort_unless($request->user()?->isAdmin(), 403);
+        $roleSlug = $request->user()?->role?->slug;
+
+        if (! in_array($roleSlug, ['root', 'admin'], true)) {
+            if ($request->expectsJson()) {
+                abort(403, 'Bạn không có quyền vào hệ thống này');
+            }
+
+            return response()->view('errors.admin-access-denied', status: Response::HTTP_FORBIDDEN);
+        }
 
         return $next($request);
     }
