@@ -480,8 +480,13 @@ class AdminManagementTest extends TestCase
         $this->actingAs($admin)
             ->get(route('admin.categories.index'))
             ->assertOk()
-            ->assertSee('Danh mục phạm vi khác Root')
-            ->assertSee('Danh mục chỉ dành cho Root')
+            ->assertSee('Danh mục Website')
+            ->assertSee('Danh mục Quản trị')
+            ->assertSee('class="dropdown category-actions-dropdown"', false)
+            ->assertSee('data-bs-toggle="dropdown"', false)
+            ->assertSee('>Export</a>', false)
+            ->assertSee('>Import</button>', false)
+            ->assertSee('>Thêm mới</button>', false)
             ->assertViewHas(
                 'otherCategories',
                 fn (LengthAwarePaginator $paginator): bool => $paginator->getCollection()
@@ -758,6 +763,10 @@ class AdminManagementTest extends TestCase
             'name' => 'Nguoi duyet',
             'slug' => 'nguoi-duyet',
         ]);
+        Icon::query()->create([
+            'name' => 'library',
+            'img_url' => '<svg viewBox="0 0 24 24"></svg>',
+        ]);
         $matchingCategory = Category::query()->create([
             'name' => 'Tai nguyen tim kiem',
             'slug' => 'tai-nguyen-tim-kiem',
@@ -774,6 +783,8 @@ class AdminManagementTest extends TestCase
                 'icon' => 'library',
             ]))
             ->assertOk()
+            ->assertSee('<select name="icon">', false)
+            ->assertSee('<option value="library" selected>', false)
             ->assertSee('Tai nguyen tim kiem');
     }
 

@@ -736,13 +736,70 @@ footer.app-footer {
         flex-direction: row;
     }
 
-    body.app-layout.sidebar-collapsed .sidebar-label {
+    body.app-layout.sidebar-collapsed .sidebar-label,
+    body.app-layout.sidebar-collapsed .sidebar-brand-copy,
+    body.app-layout.sidebar-collapsed .sidebar-user-copy,
+    body.app-layout.sidebar-collapsed .sidebar-chevron,
+    body.app-layout.sidebar-collapsed .sidebar-nav .collapse {
+        display: none;
+    }
+
+    body.app-layout.sidebar-collapsed .sidebar-nav .sidebar-link {
+        width: 36px;
+        justify-content: center;
+        gap: 0;
+    }
+
+    body.app-layout:not(.sidebar-collapsed) .app-sidebar {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+    }
+
+    body.app-layout:not(.sidebar-collapsed) .sidebar-brand {
+        width: auto;
+        justify-content: flex-start;
+        padding-bottom: 10px;
+        border-bottom: 1px solid var(--line);
+    }
+
+    body.app-layout:not(.sidebar-collapsed) .sidebar-brand-copy {
+        display: block;
+    }
+
+    body.app-layout:not(.sidebar-collapsed) .sidebar-section-label {
+        display: block;
+    }
+
+    body.app-layout:not(.sidebar-collapsed) .sidebar-nav {
+        flex-direction: column;
+        align-items: stretch;
+        width: 100%;
+        overflow: visible;
+    }
+
+    body.app-layout:not(.sidebar-collapsed) .sidebar-nav .sidebar-link {
+        width: 100%;
+        justify-content: flex-start;
+        gap: 11px;
+        min-height: 42px;
+        padding: 9px 11px;
+        font-size: 0.86rem;
+    }
+
+    body.app-layout:not(.sidebar-collapsed) .sidebar-label {
         display: inline;
     }
 
-    .sidebar-user-copy,
-    body.app-layout.sidebar-collapsed .sidebar-brand-copy {
-        display: none;
+    body.app-layout:not(.sidebar-collapsed) .sidebar-chevron {
+        display: block;
+    }
+
+    body.app-layout:not(.sidebar-collapsed) .sidebar-account {
+        width: 100%;
+        margin-top: 0;
+        padding-top: 12px;
+        border-top: 1px solid var(--line);
     }
 
     .sidebar-account form {
@@ -757,7 +814,12 @@ footer.app-footer {
     }
 
     .sidebar-toggle {
-        display: none;
+        position: static;
+        display: grid;
+        width: 32px;
+        min-height: 32px;
+        height: 32px;
+        margin-left: 0;
     }
 
     .app-main {
@@ -789,6 +851,18 @@ footer.app-footer {
         flex-direction: column;
         gap: 2px;
         font-size: 0.58rem;
+    }
+
+    body.app-layout:not(.sidebar-collapsed) .sidebar-brand {
+        justify-content: flex-start;
+    }
+
+    body.app-layout:not(.sidebar-collapsed) .sidebar-brand-copy {
+        display: block;
+    }
+
+    body.app-layout:not(.sidebar-collapsed) .sidebar-nav .sidebar-link {
+        flex-direction: row;
     }
 
     .app-main {
@@ -1012,6 +1086,38 @@ footer.app-footer {
 .admin-empty {
     color: var(--muted);
     text-align: center;
+}
+
+.admin-support-thumbnail {
+    width: 48px;
+    height: 64px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    object-fit: cover;
+}
+
+.admin-support-image-field {
+    grid-column: 1 / -1;
+}
+
+.admin-support-form-image {
+    display: block;
+    width: min(100%, 260px);
+    max-height: 360px;
+    margin-top: 8px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    object-fit: contain;
+}
+
+.admin-support-form-image[hidden] {
+    display: none;
+}
+
+.admin-support-form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
 }
 
 .admin-badge {
@@ -1299,6 +1405,108 @@ footer.app-footer {
 
     .admin-category-columns {
         grid-template-columns: 1fr;
+    }
+}
+
+.category-toolbar-desktop-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.category-actions-dropdown {
+    display: none;
+}
+
+.category-actions-dropdown > .admin-secondary-button {
+    width: 40px;
+    height: 38px;
+    padding: 8px;
+}
+
+@media (max-width: 968px) {
+    .admin-category-list-page .admin-page-header {
+        flex-direction: row;
+        align-items: center;
+    }
+
+    .admin-category-list-page .admin-toolbar {
+        width: auto;
+        flex: none;
+        flex-wrap: nowrap;
+    }
+
+    .admin-category-list-page .admin-toolbar > .admin-secondary-button.is-danger {
+        flex: none;
+    }
+
+    .category-toolbar-desktop-actions {
+        display: none;
+    }
+
+    .admin-category-list-page .category-actions-dropdown {
+        display: block;
+        flex: none;
+    }
+
+    .admin-category-list-page .admin-filter-card {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        align-items: end;
+    }
+
+    .admin-category-list-page .admin-filter-grid-four,
+    .admin-category-list-page .admin-filter-actions {
+        display: contents;
+    }
+
+    .admin-category-list-page .admin-category-columns {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 480px) {
+    .admin-category-list-page .admin-page-header h1 {
+        gap: 6px;
+        font-size: 0.75rem;
+    }
+
+    .admin-category-list-page .admin-page-title-icon {
+        width: 32px;
+        height: 32px;
+    }
+
+    .admin-category-list-page .admin-page-title-icon svg {
+        width: 18px;
+        height: 18px;
+    }
+
+    .admin-category-list-page .admin-toolbar {
+        gap: 5px;
+    }
+
+    .admin-category-list-page .admin-toolbar > .admin-secondary-button.is-danger {
+        gap: 4px;
+        padding: 6px 7px;
+        font-size: 0.68rem;
+    }
+
+    .admin-category-list-page .category-actions-dropdown > .admin-secondary-button {
+        width: 34px;
+        height: 34px;
+        padding: 6px;
+    }
+
+    .admin-category-list-page .admin-filter-card {
+        gap: 8px;
+        padding: 10px;
+    }
+
+    .admin-category-list-page .admin-filter-card input,
+    .admin-category-list-page .admin-filter-card select,
+    .admin-category-list-page .admin-filter-actions > * {
+        padding-right: 6px;
+        padding-left: 6px;
+        font-size: 0.7rem;
     }
 }
 

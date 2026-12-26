@@ -24,7 +24,8 @@ class CategoryRoleSeeder extends Seeder
                 'users',
                 'roles',
                 'categories',
-                'permissions'
+                'permissions',
+                'admin-support',
             ],
             // 'leader' => ['buoi-duoc-phan-cong', 'danh-gia-site'],
             // 'referee' => ['buoi-duoc-phan-cong', 'danh-gia-site'],

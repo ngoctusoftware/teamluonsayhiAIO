@@ -14,12 +14,16 @@ document.addEventListener('DOMContentLoaded', () => {
     const readButton = document.getElementById('supportModalRead');
     const zoomButton = document.getElementById('supportModalZoom');
     const readCount = document.getElementById('supportReadCount');
-    const readKey = 'support-guides-read';
+    const readKey = 'support-guides-read-v2';
+    const guideIds = new Set(guides.map((guide) => String(guide.id)));
     let activeIndex = 0;
 
     const getReadGuides = () => {
         try {
-            return JSON.parse(localStorage.getItem(readKey) || '[]');
+            const readGuides = JSON.parse(localStorage.getItem(readKey) || '[]');
+            return Array.isArray(readGuides)
+                ? readGuides.map(String).filter((guideId) => guideIds.has(guideId))
+                : [];
         } catch {
             return [];
         }
@@ -31,14 +35,15 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const syncReadState = () => {
         const readGuides = getReadGuides();
-        const isRead = readGuides.includes(activeIndex);
+        const activeGuideId = String(guides[activeIndex].id);
+        const isRead = readGuides.includes(activeGuideId);
         readButton.classList.toggle('is-read', isRead);
         readButton.textContent = isRead ? 'Đã đọc' : 'Đánh dấu đã đọc';
 
         document.querySelectorAll('[data-guide-index]').forEach((card) => {
-            const cardIndex = Number(card.dataset.guideIndex);
+            const cardGuideId = String(guides[Number(card.dataset.guideIndex)].id);
             const badge = card.querySelector('.support-card-read');
-            badge.hidden = !readGuides.includes(cardIndex);
+            badge.hidden = !readGuides.includes(cardGuideId);
         });
 
         if (readCount) {
@@ -53,7 +58,7 @@ document.addEventListener('DOMContentLoaded', () => {
         titleNumber.textContent = guide.number;
         titleText.textContent = guide.title;
         current.textContent = String(activeIndex + 1);
-        image.src = `/img/supports/${guide.image}`;
+        image.src = guide.image_url;
         image.alt = `Hướng dẫn ${guide.number}: ${guide.title}`;
 
         modalBody.classList.remove('is-zoomed');
@@ -85,10 +90,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
     readButton.addEventListener('click', () => {
         const readGuides = getReadGuides();
-        if (readGuides.includes(activeIndex)) {
-            saveReadGuides(readGuides.filter((index) => index !== activeIndex));
+        const activeGuideId = String(guides[activeIndex].id);
+        if (readGuides.includes(activeGuideId)) {
+            saveReadGuides(readGuides.filter((guideId) => guideId !== activeGuideId));
         } else {
-            saveReadGuides([...readGuides, activeIndex]);
+            saveReadGuides([...readGuides, activeGuideId]);
         }
         syncReadState();
     });

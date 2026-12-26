@@ -1,4 +1,4 @@
-<section class="admin-page admin-list-page" data-bulk-delete data-bulk-label="danh mục">
+<section class="admin-page admin-list-page admin-category-list-page" data-bulk-delete data-bulk-label="danh mục">
     <form id="bulk-categories-form" method="POST" action="{{ route('admin.categories.bulk-destroy') }}">
         @csrf @method('DELETE')
     </form>
@@ -21,20 +21,39 @@
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6m4-6v6M5 7l1 14h12l1-14M9 7V4h6v3" /></svg>
                 <span data-bulk-delete-label>Xóa đã chọn</span>
             </button>
-            <a class="admin-secondary-button" href="{{ route('admin.categories.export') }}"><svg
-                    viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="M12 3v12m0 0 4-4m-4 4-4-4M5 17v3h14v-3" />
-                </svg>Export</a>
-            <button class="admin-secondary-button" type="button" data-bs-toggle="modal"
-                data-bs-target="#import-categories-modal"><svg viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="M12 16V4m0 0L8 8m4-4 4 4M5 17v3h14v-3" />
-                </svg>Import</button>
-            <button class="admin-primary-button" type="button" data-bs-toggle="modal"
-                data-bs-target="#create-category-modal">
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="M12 5v14m-7-7h14" />
-                </svg>
-            </button>
+            <div class="category-toolbar-desktop-actions">
+                <a class="admin-secondary-button" href="{{ route('admin.categories.export') }}"><svg
+                        viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M12 3v12m0 0 4-4m-4 4-4-4M5 17v3h14v-3" />
+                    </svg>Export</a>
+                <button class="admin-secondary-button" type="button" data-bs-toggle="modal"
+                    data-bs-target="#import-categories-modal"><svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M12 16V4m0 0L8 8m4-4 4 4M5 17v3h14v-3" />
+                    </svg>Import</button>
+                <button class="admin-primary-button" type="button" data-bs-toggle="modal"
+                    data-bs-target="#create-category-modal">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M12 5v14m-7-7h14" />
+                    </svg>
+                </button>
+            </div>
+            <div class="dropdown category-actions-dropdown">
+                <button class="admin-secondary-button" type="button" data-bs-toggle="dropdown"
+                    aria-expanded="false" aria-label="Thao tác khác" title="Thao tác khác">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <circle cx="12" cy="5" r="1.5" />
+                        <circle cx="12" cy="12" r="1.5" />
+                        <circle cx="12" cy="19" r="1.5" />
+                    </svg>
+                </button>
+                <div class="dropdown-menu dropdown-menu-end">
+                    <a class="dropdown-item" href="{{ route('admin.categories.export') }}">Export</a>
+                    <button class="dropdown-item" type="button" data-bs-toggle="modal"
+                        data-bs-target="#import-categories-modal">Import</button>
+                    <button class="dropdown-item" type="button" data-bs-toggle="modal"
+                        data-bs-target="#create-category-modal">Thêm mới</button>
+                </div>
+            </div>
         </div>
     </div>
 
@@ -59,7 +78,14 @@
                 </select>
             </label>
             <label>Icon
-                <input type="search" name="icon" value="{{ request('icon') }}" placeholder="Ví dụ: home">
+                <select name="icon">
+                    <option value="">Tất cả icon</option>
+                    @foreach ($iconOptions as $iconName)
+                        <option value="{{ $iconName }}" @selected(request('icon') === $iconName)>
+                            {{ $iconName }}
+                        </option>
+                    @endforeach
+                </select>
             </label>
         </div>
         <div class="admin-filter-actions">
@@ -70,12 +96,12 @@
 
     <div class="admin-category-columns">
         @foreach ([
-            ['title' => 'Danh mục phạm vi khác Root', 'categories' => $otherCategories],
-            ['title' => 'Danh mục chỉ dành cho Root', 'categories' => $rootCategories],
+            ['title' => 'Danh mục Website', 'categories' => $otherCategories],
+            ['title' => 'Danh mục Quản trị', 'categories' => $rootCategories],
         ] as $categoryGroup)
             <section class="admin-category-column">
                 <h4 class="admin-category-column-title">
-                    {{ $categoryGroup['title'] }}
+                    <strong>{{ $categoryGroup['title'] }}</strong>
                     <span class="admin-position-chip">{{ $categoryGroup['categories']->total() }}</span>
                 </h4>
                 <div class="admin-table-card">

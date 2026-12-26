@@ -33,7 +33,7 @@ class CategorySeeder extends Seeder
 
             // ----------------------------------------------------------------------------------
             // Danh mục người dùng --> Danh mục con
-            ['name' => 'Quản lý Hướng dẫn', 'slug' => 'admin-support', 'icon' => 'info', 'parent_id' => 2, 'link' => '/admin', 'root_only' => 1],
+            ['name' => 'Quản lý Hướng dẫn', 'slug' => 'admin-support', 'icon' => 'info', 'parent_id' => 2, 'link' => '/admin/support', 'root_only' => 1],
             ['name' => 'Quản lý Kho học liệu', 'slug' => 'admin-books', 'icon' => 'bookmark', 'parent_id' => 2, 'link' => '/admin/books', 'root_only' => 1],
             ['name' => 'Quản lý Lịch thi đấu', 'slug' => 'admin-tournament', 'icon' => 'calendar', 'parent_id' => 2, 'link' => '/admin/tournaments', 'root_only' => 1],
             ['name' => 'Quản lý Thông báo', 'slug' => 'admin-announcement', 'icon' => 'bell', 'parent_id' => 2, 'link' => '/admin/notifications', 'root_only' => 1],

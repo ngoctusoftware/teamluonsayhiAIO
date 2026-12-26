@@ -245,6 +245,12 @@
                 updateSidebarCollapsedState(!document.body.classList.contains('sidebar-collapsed'));
             });
 
+            const mobileSidebarQuery = window.matchMedia('(max-width: 680px)');
+            updateSidebarCollapsedState(mobileSidebarQuery.matches);
+            mobileSidebarQuery.addEventListener('change', (event) => {
+                updateSidebarCollapsedState(event.matches);
+            });
+
             // Tự động mở lại sidebar khi bấm vào nút danh mục cha lúc đang thu gọn
             document.querySelectorAll('.sidebar-parent-toggle').forEach((btn) => {
                 btn.addEventListener('click', () => {

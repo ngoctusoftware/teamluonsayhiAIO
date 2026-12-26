@@ -5,41 +5,6 @@
 @endpush
 
 @section('content')
-    @php
-        $guides = [
-            [
-                'number' => '01',
-                'title' => 'Tổng quan website Team Lượn',
-                'image' => '001.jpg',
-            ],
-            [
-                'number' => '02',
-                'title' => 'Đăng nhập và nộp bài',
-                'image' => '002.jpg',
-            ],
-            [
-                'number' => '03',
-                'title' => 'Kho học liệu, Mindmap và luyện tập',
-                'image' => '003.jpg',
-            ],
-            [
-                'number' => '04',
-                'title' => 'Tiến độ, thông báo và quy chế 7–10–15',
-                'image' => '004.jpg',
-            ],
-            [
-                'number' => '05',
-                'title' => 'Lịch đấu và chuẩn bị tranh biện',
-                'image' => '005.jpg',
-            ],
-            [
-                'number' => '06',
-                'title' => 'Bảo mật tài khoản, học liệu và xử lý lỗi',
-                'image' => '006.jpg',
-            ],
-        ];
-    @endphp
-
     <span class="support-page-header mt-4">
         {!! $icons['help-circle'] !!}
         <h3 class="support-page-title">
@@ -63,7 +28,7 @@
     <div class="support-page my-3">
 
         <section class="support-grid" aria-label="Danh sách hướng dẫn">
-            @foreach ($guides as $guide)
+            @forelse ($guides as $guide)
                 <button type="button" class="support-guide-card" data-guide-index="{{ $loop->index }}"
                     aria-label="Mở hướng dẫn {{ $guide['number'] }}: {{ $guide['title'] }}">
                     <span class="support-card-read" aria-label="Đã đánh dấu đã đọc" hidden>
@@ -72,7 +37,7 @@
                         </svg>
                     </span>
                     <span class="support-card-image">
-                        <img src="{{ asset('img/supports/' . $guide['image']) }}"
+                        <img src="{{ $guide['image_url'] }}"
                             alt="Bìa hướng dẫn {{ $guide['number'] }}: {{ $guide['title'] }}">
                     </span>
                     <span class="support-card-copy">
@@ -86,7 +51,9 @@
                         </span>
                     </span>
                 </button>
-            @endforeach
+            @empty
+                <p class="admin-empty">Hiện chưa có hướng dẫn.</p>
+            @endforelse
         </section>
 
         <section class="support-guideline-card" aria-labelledby="support-guideline-title">
@@ -114,8 +81,8 @@
             <div class="modal-content">
                 <div class="modal-header support-modal-header">
                     <h2 class="modal-title" id="supportModalTitle">
-                        <span id="supportModalNumber">06</span> · <span id="supportModalTitleText">Bảo mật tài khoản, học
-                            liệu và xử lý lỗi</span>
+                        <span id="supportModalNumber">{{ $initialGuide['number'] ?? '00' }}</span> ·
+                        <span id="supportModalTitleText">{{ $initialGuide['title'] ?? 'Chưa có hướng dẫn' }}</span>
                     </h2>
                     <div class="support-modal-actions">
                         <button type="button" class="support-modal-read" id="supportModalRead">Đánh dấu đã đọc</button>
@@ -134,7 +101,7 @@
                         </svg>
                         Trước
                     </button>
-                    <span class="support-modal-counter"><span id="supportModalCurrent">6</span> /
+                    <span class="support-modal-counter"><span id="supportModalCurrent">{{ $guides->isNotEmpty() ? '1' : '0' }}</span> /
                         {{ count($guides) }}</span>
                     <button type="button" class="support-modal-nav" id="supportModalNext">
                         Sau
@@ -148,7 +115,8 @@
                 </div>
                 <div class="modal-body support-modal-body">
                     <div class="support-modal-image">
-                        <img id="supportModalImage" src="{{ asset('img/supports/006.jpg') }}" alt="Hướng dẫn 06">
+                        <img id="supportModalImage" src="{{ $initialGuide['image_url'] ?? '' }}"
+                            alt="{{ $initialGuide ? 'Hướng dẫn '.$initialGuide['number'].': '.$initialGuide['title'] : 'Chưa có hướng dẫn' }}">
                     </div>
                 </div>
             </div>

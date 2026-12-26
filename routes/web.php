@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\IconController;
 use App\Http\Controllers\Admin\PermissionController;
 use App\Http\Controllers\Admin\RoleController;
+use App\Http\Controllers\Admin\SupportController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\Sites\HomeController;
@@ -59,8 +60,30 @@ Route::prefix('admin')
             Route::put('/{icon}', 'update')->name('update');
             Route::delete('/{icon}', 'destroy')->name('destroy');
         });
-        Route::get('books/export', [BookController::class, 'export'])->name('books.export');
-        Route::delete('books/bulk-destroy', [BookController::class, 'bulkDestroy'])->name('books.bulk-destroy');
-        Route::patch('books/{book}/visibility', [BookController::class, 'toggleVisibility'])->name('books.visibility');
-        Route::resource('books', BookController::class)->except('show');
+
+        Route::prefix('books')->name('books.')->controller(BookController::class)->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::get('/create', 'create')->name('create');
+            Route::post('/', 'store')->name('store');
+            Route::get('/export', 'export')->name('export');
+            Route::delete('/bulk', 'bulkDestroy')->name('bulk-destroy');
+            Route::patch('/{book}/visibility', 'toggleVisibility')->name('visibility');
+            Route::get('/{book}/edit', 'edit')->name('edit');
+            Route::put('/{book}', 'update')->name('update');
+            Route::delete('/{book}', 'destroy')->name('destroy');
+        });
+        // Route::get('books/export', [BookController::class, 'export'])->name('books.export');
+        // Route::delete('books/bulk-destroy', [BookController::class, 'bulkDestroy'])->name('books.bulk-destroy');
+        // Route::resource('books', BookController::class)->except('show');
+
+        Route::prefix('supports')->name('support.')->controller(SupportController::class)->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::get('/create', 'create')->name('create');
+            Route::post('/', 'store')->name('store');
+            Route::get('/export', 'export')->name('export');
+            Route::delete('/bulk', 'bulkDestroy')->name('bulk-destroy');
+            Route::get('/{support}/edit', 'edit')->name('edit');
+            Route::put('/{support}', 'update')->name('update');
+            Route::delete('/{support}', 'destroy')->name('destroy');
+        });
     });

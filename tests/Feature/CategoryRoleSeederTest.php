@@ -16,6 +16,11 @@ class CategoryRoleSeederTest extends TestCase
     {
         $this->seed(DatabaseSeeder::class);
 
+        $this->assertDatabaseHas('categories', [
+            'slug' => 'admin-support',
+            'link' => '/admin/support',
+        ]);
+
         $rootCategorySlugs = Role::query()
             ->where('slug', 'root')
             ->firstOrFail()
@@ -24,7 +29,7 @@ class CategoryRoleSeederTest extends TestCase
             ->pluck('categories.slug')
             ->all();
 
-        $this->assertSame(['categories', 'permissions', 'roles', 'users'], $rootCategorySlugs);
+        $this->assertSame(['admin-support', 'categories', 'permissions', 'roles', 'users'], $rootCategorySlugs);
     }
 
     public function test_categories_are_assigned_to_roles_and_common_categories_are_inherited(): void
@@ -38,6 +43,7 @@ class CategoryRoleSeederTest extends TestCase
             'student' => ['home', 'shop', 'original-document', 'hoc-tap', 'thu-vien-hoc-lieu', 'lich-hoc', 'thong-bao'],
             'admin' => ['home', 'shop', 'original-document', 'quan-tri', 'thu-vien-hoc-lieu', 'phong-trao', 'lich', 'danh-gia-site'],
             'root' => [
+                'admin-support',
                 'home',
                 'shop',
                 'original-document',

@@ -22,6 +22,7 @@ class DatabaseSeeder extends Seeder
             CategoryRoleSeeder::class,
             UsersSeeder::class,
             IconSeeder::class,
+            SupportSeeder::class,
         ]);
 
         $book = DB::table('books')->insertGetId([
