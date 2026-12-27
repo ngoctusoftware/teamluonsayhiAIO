@@ -113,6 +113,105 @@ class BookManagementTest extends TestCase
         $this->assertDatabaseMissing('books', ['id' => $hidden->id]);
     }
 
+    public function test_admin_can_import_books_and_update_existing_isbns(): void
+    {
+        $this->signInAsAdmin();
+        $existingBook = Books::query()->create([
+            'title' => 'Old title',
+            'author' => 'Old author',
+            'isbn' => '9783333333333',
+            'price' => 10000,
+            'quantity' => 1,
+            'cover' => 'covers/existing.jpg',
+        ]);
+        $csv = "title,author,category,isbn,price,quantity,description,is_visible\n".
+            "New book,New author,Debate,9781111111111,25000,4,\"Description, with comma\",1\n".
+            "Updated title,Updated author,,9783333333333,50000,8,Updated description,0\n".
+            "Book without ISBN,Another author,,,0,0,,1\n";
+
+        $this->post(route('admin.books.import'), [
+            'file' => UploadedFile::fake()->createWithContent('books.csv', $csv),
+        ])->assertRedirect(route('admin.books.index'))
+            ->assertSessionHas('success', 'Đã nhập 3 học liệu.');
+
+        $this->assertDatabaseHas('books', [
+            'title' => 'New book',
+            'category' => 'Debate',
+            'isbn' => '9781111111111',
+            'price' => 25000,
+            'quantity' => 4,
+            'description' => 'Description, with comma',
+            'is_visible' => 1,
+        ]);
+        $this->assertDatabaseHas('books', [
+            'id' => $existingBook->getKey(),
+            'title' => 'Updated title',
+            'price' => 50000,
+            'quantity' => 8,
+            'description' => 'Updated description',
+            'is_visible' => 0,
+            'cover' => 'covers/existing.jpg',
+        ]);
+        $this->assertDatabaseHas('books', [
+            'title' => 'Book without ISBN',
+            'isbn' => null,
+            'is_visible' => 1,
+        ]);
+        $this->assertDatabaseCount('books', 3);
+    }
+
+    public function test_invalid_book_import_does_not_save_valid_rows_from_the_same_file(): void
+    {
+        $this->signInAsAdmin();
+        $csv = "title,author,category,isbn,price,quantity,description,is_visible\n".
+            "Valid book,Author,,,10,1,Description,1\n".
+            "Invalid book,Author,,,-1,1,Description,1\n";
+
+        $this->followingRedirects()
+            ->from(route('admin.books.index'))
+            ->post(route('admin.books.import'), [
+                '_modal' => 'import-books-modal',
+                'file' => UploadedFile::fake()->createWithContent('books.csv', $csv),
+            ])
+            ->assertOk()
+            ->assertSee('Dòng 3:')
+            ->assertSee('bootstrap.Modal.getOrCreateInstance(modal).show();', false);
+
+        $this->assertDatabaseCount('books', 0);
+    }
+
+    public function test_book_import_rejects_duplicate_isbns_without_saving_any_rows(): void
+    {
+        $this->signInAsAdmin();
+        $csv = "title,author,category,isbn,price,quantity,description,is_visible\n".
+            "First book,Author,,9781111111111,10,1,,1\n".
+            "Second book,Author,,9781111111111,20,2,,1\n";
+
+        $this->from(route('admin.books.index'))
+            ->post(route('admin.books.import'), [
+                'file' => UploadedFile::fake()->createWithContent('books.csv', $csv),
+            ])
+            ->assertRedirect(route('admin.books.index'))
+            ->assertSessionHasErrors('file');
+
+        $this->assertDatabaseCount('books', 0);
+    }
+
+    public function test_book_import_requires_an_admin_and_the_import_modal_is_available(): void
+    {
+        $this->post(route('admin.books.import'))
+            ->assertRedirect(route('login'));
+
+        $this->signInAsAdmin();
+
+        $this->get(route('admin.books.index'))
+            ->assertOk()
+            ->assertSee('data-bs-target="#import-books-modal"', false)
+            ->assertSee('id="import-books-modal"', false)
+            ->assertSee(route('admin.books.import'), false)
+            ->assertSee('title,author,category,isbn,price,quantity,description,is_visible');
+    }
+
     public function test_public_library_only_shows_visible_books(): void
     {
         $this->seed(RoleSeeder::class);

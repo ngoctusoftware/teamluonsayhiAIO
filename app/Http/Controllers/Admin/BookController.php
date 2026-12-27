@@ -5,12 +5,14 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\BookRequest;
 use App\Models\Books;
-use App\Models\Icon;
 use App\Support\AdminCsv;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -44,8 +46,7 @@ class BookController extends Controller
         };
 
         $books = $query->paginate(15)->withQueryString();
-        $iconRecords = Icon::query()->orderBy('name')->get(['name', 'img_url']);
-        $icons = $iconRecords->pluck('img_url', 'name')->all();
+        $icons = $this->get_data_icon();
         $categories = Books::query()
             ->whereNotNull('category')
             ->where('category', '!=', '')
@@ -168,5 +169,83 @@ class BookController extends Controller
             $book->description ?? '',
             $book->is_visible ? '1' : '0',
         ]));
+    }
+
+    public function import(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'file' => ['required', 'file', 'extensions:csv,txt', 'max:10240'],
+        ]);
+        $rows = AdminCsv::parse($validated['file'], [
+            'title', 'author', 'category', 'isbn', 'price', 'quantity', 'description', 'is_visible',
+        ]);
+        $validatedRows = [];
+        $errors = [];
+        $seenIsbns = [];
+
+        foreach ($rows as $index => $row) {
+            $row['category'] = $row['category'] === '' ? null : $row['category'];
+            $row['isbn'] = $row['isbn'] === '' ? null : $row['isbn'];
+            $row['description'] = $row['description'] === '' ? null : $row['description'];
+
+            if ($row['isbn'] !== null) {
+                $normalizedIsbn = strtolower($row['isbn']);
+
+                if (isset($seenIsbns[$normalizedIsbn])) {
+                    $errors[] = 'Dòng '.($index + 2).': ISBN bị lặp trong tệp.';
+
+                    continue;
+                }
+
+                $seenIsbns[$normalizedIsbn] = true;
+            }
+
+            $book = $row['isbn'] === null
+                ? null
+                : Books::query()->where('isbn', $row['isbn'])->first();
+            $validator = Validator::make($row, [
+                'title' => ['required', 'string', 'max:255'],
+                'author' => ['required', 'string', 'max:255'],
+                'category' => ['nullable', 'string', 'max:100'],
+                'isbn' => [
+                    'nullable',
+                    'string',
+                    'max:20',
+                    Rule::unique('books', 'isbn')->ignore($book?->getKey()),
+                ],
+                'price' => ['required', 'integer', 'min:0', 'max:4000000000'],
+                'quantity' => ['required', 'integer', 'min:0', 'max:1000000'],
+                'description' => ['nullable', 'string', 'max:5000'],
+                'is_visible' => ['required', Rule::in(['0', '1'])],
+            ]);
+
+            if ($validator->fails()) {
+                $errors[] = 'Dòng '.($index + 2).': '.$validator->errors()->first();
+
+                continue;
+            }
+
+            $validatedRows[] = [$validator->validated(), $book];
+        }
+
+        if ($errors !== []) {
+            throw ValidationException::withMessages(['file' => implode(' ', $errors)]);
+        }
+
+        DB::transaction(function () use ($validatedRows): void {
+            foreach ($validatedRows as [$row, $book]) {
+                $row['is_visible'] = $row['is_visible'] === '1';
+
+                if ($book !== null) {
+                    $book->fill($row)->save();
+
+                    continue;
+                }
+
+                Books::query()->create($row);
+            }
+        });
+
+        return redirect()->route('admin.books.index')->with('success', 'Đã nhập '.count($validatedRows).' học liệu.');
     }
 }

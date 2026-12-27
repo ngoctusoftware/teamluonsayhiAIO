@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\Icon;
 use App\Models\Role;
 use App\Models\User;
 use App\Support\AdminCsv;
@@ -50,9 +49,7 @@ class UserController extends Controller
                 });
         }
 
-        $iconRecords = Icon::query()->orderBy('name')->get(['name', 'img_url']);
-        $icons = $iconRecords->pluck('img_url', 'name')->all();        
-        
+        $icons = $this->get_data_icon();
 
         return view('admin.users.index', [
             'users' => $users->latest('id')->paginate(10)->withQueryString(),

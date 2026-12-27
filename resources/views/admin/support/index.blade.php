@@ -23,10 +23,12 @@
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 17v3h14v-3" /></svg>
                     Export
                 </a>
-                <button class="admin-primary-button" type="button" data-bs-toggle="modal"
-                    data-bs-target="#create-support-modal">
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14m-7-7h14" /></svg>
-                    Thêm hướng dẫn
+                <a class="admin-secondary-button" href="{{ route('admin.support.export', request()->query()) }}">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 17v3h14v-3" /></svg>
+                    Import
+                </a>
+                <button class="admin-primary-button" type="button" data-bs-toggle="modal" data-bs-target="#create-support-modal">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14m-7-7h14" /></svg>                    
                 </button>
             </div>
         </header>
@@ -43,55 +45,69 @@
             </div>
         </form>
 
-        <div class="admin-table-card">
-            <div class="admin-table-wrap">
-                <table class="admin-table">
-                    <thead>
-                        <tr>
-                            <th class="admin-select-column">
-                                <input type="checkbox" data-bulk-select-all aria-label="Chọn tất cả hướng dẫn">
-                            </th>
-                            <th>Poster</th>
-                            <th>Tiêu đề</th>
-                            <th>Thứ tự</th>
-                            <th class="text-end">Thao tác</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @forelse ($guides as $guide)
-                            <tr>
-                                <td class="admin-select-column">
-                                    <input type="checkbox" name="ids[]" value="{{ $guide->id }}" form="bulk-support-form"
-                                        data-bulk-checkbox aria-label="Chọn hướng dẫn {{ $guide->title }}">
-                                </td>
-                                <td><img class="admin-support-thumbnail" src="{{ $guide->imageUrl() }}" alt=""></td>
-                                <td><div class="admin-primary-cell"><strong>{{ $guide->title }}</strong><small>Hướng dẫn phụ huynh</small></div></td>
-                                <td>{{ str_pad((string) $guide->position, 2, '0', STR_PAD_LEFT) }}</td>
-                                <td class="text-end">
-                                    <div class="admin-actions">
-                                        <button class="admin-icon-button" type="button" data-bs-toggle="modal"
-                                            data-bs-target="#edit-support-{{ $guide->id }}"
-                                            aria-label="Sửa hướng dẫn {{ $guide->title }}" title="Sửa">
-                                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 5 5 5M4 20l4.5-1 10-10a2.1 2.1 0 0 0-3-3l-10 10L4 20Z" /></svg>
-                                        </button>
-                                        <form method="POST" action="{{ route('admin.support.destroy', $guide) }}"
-                                            onsubmit="return confirm('Xóa hướng dẫn này?')">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button class="admin-icon-button is-danger" type="submit"
-                                                aria-label="Xóa hướng dẫn {{ $guide->title }}" title="Xóa">
-                                                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6m4-6v6M5 7l1 14h12l1-14M9 7V4h6v3" /></svg>
-                                            </button>
-                                        </form>
-                                    </div>
-                                </td>
-                            </tr>
-                        @empty
-                            <tr><td colspan="5" class="admin-empty">Chưa có hướng dẫn phù hợp.</td></tr>
-                        @endforelse
-                    </tbody>
-                </table>
+        <div class="admin-support-card-panel">
+            <div class="admin-support-card-toolbar">
+                <label class="admin-support-select-all">
+                    <input type="checkbox" data-bulk-select-all aria-label="Chọn tất cả hướng dẫn">
+                    <span>Chọn tất cả</span>
+                </label>
+                <span class="admin-support-result-count">{{ $guides->total() }} hướng dẫn</span>
             </div>
+
+            @if ($guides->isEmpty())
+                <div class="admin-support-empty">
+                    <span class="admin-support-empty-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M9.6 9a2.5 2.5 0 1 1 4.4 1.6c-1.2 1.2-2 1.4-2 3.4M12 17.5h.01" /></svg>
+                    </span>
+                    <strong>Chưa có hướng dẫn phù hợp</strong>
+                    <small>Hãy thêm hướng dẫn mới hoặc thay đổi bộ lọc.</small>
+                </div>
+            @else
+                <div class="admin-support-card-grid">
+                    @foreach ($guides as $guide)
+                        <article class="admin-support-guide-card">
+                            <label class="admin-support-card-select"
+                                title="Chọn hướng dẫn {{ $guide->title }}">
+                                <input type="checkbox" name="ids[]" value="{{ $guide->id }}" form="bulk-support-form"
+                                    data-bulk-checkbox aria-label="Chọn hướng dẫn {{ $guide->title }}">
+                            </label>
+
+                            <div class="admin-support-card-media">
+                                <img src="{{ $guide->imageUrl() }}" alt="Poster hướng dẫn {{ $guide->title }}">
+                                <span class="admin-support-position">
+                                    {{ str_pad((string) $guide->position, 2, '0', STR_PAD_LEFT) }}
+                                </span>
+                            </div>
+
+                            <div class="admin-support-card-body">
+                                <div class="admin-support-card-heading">
+                                    <small>Hướng dẫn phụ huynh</small>
+                                    <strong>{{ $guide->title }}</strong>
+                                </div>
+                                <div class="admin-support-card-actions">
+                                    <button class="admin-support-action" type="button" data-bs-toggle="modal"
+                                        data-bs-target="#edit-support-{{ $guide->id }}"
+                                        aria-label="Sửa hướng dẫn {{ $guide->title }}" title="Sửa">
+                                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 5 5 5M4 20l4.5-1 10-10a2.1 2.1 0 0 0-3-3l-10 10L4 20Z" /></svg>
+                                        <span>Sửa</span>
+                                    </button>
+                                    <form method="POST" action="{{ route('admin.support.destroy', $guide) }}"
+                                        onsubmit="return confirm('Xóa hướng dẫn này?')">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button class="admin-support-action is-danger" type="submit"
+                                            aria-label="Xóa hướng dẫn {{ $guide->title }}" title="Xóa">
+                                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6m4-6v6M5 7l1 14h12l1-14M9 7V4h6v3" /></svg>
+                                            <span>Xóa</span>
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        </article>
+                    @endforeach
+                </div>
+            @endif
+
             <div class="admin-pagination">{{ $guides->links() }}</div>
         </div>
     </section>

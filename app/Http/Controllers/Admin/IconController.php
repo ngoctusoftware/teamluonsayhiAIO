@@ -16,11 +16,11 @@ class IconController extends Controller
     public function index(Request $request): View
     {
         $data = $this->query($request)->paginate(20)->withQueryString();
-        $iconRecords = Icon::query()->orderBy('name')->get(['name', 'img_url']);
-        $icons = $iconRecords->pluck('img_url', 'name')->all(); 
+        $icons = $this->get_data_icon();
+
         return view('admin.icons.index', [
-            'data'=> $data,
-            'icons'=> $icons
+            'data' => $data,
+            'icons' => $icons,
         ]);
     }
 

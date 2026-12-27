@@ -4,19 +4,11 @@ namespace App\Http\Controllers\Sites;
 
 use App\Http\Controllers\Controller;
 use App\Models\Books;
-use App\Models\Icon;
 use App\Models\Support;
 use Illuminate\View\View;
 
 class HomeController extends Controller
 {
-    public function get_data_icon()
-    {
-        $iconRecords = Icon::query()->orderBy('name')->get(['name', 'img_url']);
-
-        return $iconRecords->pluck('img_url', 'name')->all();
-    }
-
     public function index()
     {
         $icons = $this->get_data_icon();

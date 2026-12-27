@@ -3,15 +3,21 @@
 
 @push('styles')
 <style>
-    .book-admin { display:grid; gap:18px; }
-    .book-admin-header { display:flex; align-items:center; justify-content:space-between; gap:16px; }
-    .book-admin-title { display:flex; align-items:center; gap:10px; margin:0; }
-    .book-admin-title svg { width:24px; height:24px; color:#b50050; }
-    .book-admin-actions { display:flex; flex-wrap:wrap; gap:8px; }
-    .book-filter { display:grid; grid-template-columns:minmax(220px,2fr) repeat(3,minmax(140px,1fr)); gap:12px; align-items:end; padding:16px; }
-    .book-filter label { display:grid; gap:7px; color:#77717b; font-size:.78rem; font-weight:800; }
-    .book-filter input,.book-filter select { width:100%; height:42px; border:1px solid #dfdae1; border-radius:8px; background:#fff; padding:0 12px; }
-    .book-filter-actions { display:flex; gap:8px; padding:0 16px 16px; }
+    .book-admin { display:grid; gap:14px; }
+    .book-admin-header { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px 16px; border:1px solid #eee3e9; border-radius:14px; background:#fff; box-shadow:0 8px 22px #39263308; }
+    .book-admin-title { display:flex; align-items:center; gap:10px; margin:0; color:var(--ink); font-size:1.2rem; font-weight:800; line-height:1.2; letter-spacing:-.025em; }
+    .book-admin-title-icon { display:grid; flex:none; width:36px; height:36px; place-items:center; border-radius:10px; background:#fff1f6; color:var(--rose); }
+    .book-admin-title-icon svg { width:19px; height:19px; }
+    .book-admin-actions { display:flex; align-items:center; flex-wrap:wrap; gap:8px; }
+    .book-admin-actions > .admin-primary-button,.book-admin-actions > .admin-secondary-button { min-height:36px; gap:7px; padding:7px 11px; border-radius:8px; font-size:.78rem; line-height:1; white-space:nowrap; }
+    .book-admin-actions > .admin-secondary-button.is-danger:disabled { cursor:not-allowed; opacity:.45; }
+    .book-admin-actions svg { flex:none; width:15px; height:15px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+    .book-filter { display:grid; grid-template-columns:minmax(220px,2fr) repeat(3,minmax(140px,1fr)); gap:10px; align-items:end; padding:0 2px; }
+    .book-filter label { display:grid; gap:5px; color:#77717b; font-size:.75rem; font-weight:750; }
+    .book-filter input,.book-filter select { width:100%; height:38px; border:1px solid #dfdae1; border-radius:8px; background:#fff; padding:0 10px; }
+    .book-filter-actions { display:flex; justify-content:flex-end; gap:8px; padding:0; }
+    .book-filter-actions > .admin-primary-button,.book-filter-actions > .admin-secondary-button { min-height:36px; padding:7px 11px; border-radius:8px; font-size:.78rem; }
+    .book-admin .admin-table-card { border-color:#eee3e9; border-radius:12px; box-shadow:0 8px 22px #39263308; }
     .book-cover-cell { display:flex; align-items:center; gap:12px; min-width:250px; }
     .book-cover { width:48px; height:64px; border-radius:7px; object-fit:cover; background:#f2edf0; border:1px solid #ebe5ea; }
     .book-cover-placeholder { display:grid; place-items:center; width:48px; height:64px; border-radius:7px; background:#f7eef3; color:#b50050; font-weight:800; }
@@ -27,7 +33,7 @@
     .book-icon-button svg { width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:1.8; }
     .book-icon-button.is-danger { color:#be3b49; }
     @media(max-width:900px){ .book-filter{grid-template-columns:1fr 1fr}.book-admin-header{align-items:flex-start}.book-admin-actions{justify-content:flex-end} }
-    @media(max-width:600px){ .book-filter{grid-template-columns:1fr}.book-admin-header{flex-direction:column}.book-admin-actions{width:100%;justify-content:flex-start}.book-filter-actions{flex-wrap:wrap} }
+    @media(max-width:600px){ .book-filter{grid-template-columns:1fr}.book-admin-header{flex-direction:column;align-items:stretch}.book-admin-title{font-size:1.05rem}.book-admin-actions{width:100%;justify-content:flex-start}.book-filter-actions{flex-wrap:wrap}.book-filter-actions > *{flex:1} }
 </style>
 @endpush
 
@@ -39,17 +45,27 @@
 
     <header class="book-admin-header">
         <h1 class="book-admin-title">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4H6.5A2.5 2.5 0 0 0 4 6.5v13Z"/><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/></svg>
-            <strong>QUẢN LÝ HỌC LIỆU</strong>
+            <span class="book-admin-title-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4H6.5A2.5 2.5 0 0 0 4 6.5v13Z"/><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/></svg>
+            </span>
+            <strong>Quản lý học liệu</strong>
         </h1>
         <div class="book-admin-actions">
             <button class="admin-secondary-button is-danger" type="submit" form="bulk-books-form" data-bulk-delete-button disabled>
                 Xóa đã chọn
             </button>
-            <a class="admin-secondary-button" href="{{ route('admin.books.export', request()->query()) }}">Export</a>
+            <a class="admin-secondary-button" href="{{ route('admin.books.export', request()->query()) }}">
+                @isset($icons['export'])
+                    {!! $icons['export'] !!}
+                @endisset
+                Xuất File
+            </a>
+            <button class="admin-secondary-button" type="button" data-bs-toggle="modal" data-bs-target="#import-books-modal">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0L8 8m4-4 4 4M5 17v3h14v-3" /></svg>
+                Import
+            </button>
             <a class="admin-primary-button" href="{{ route('admin.books.create') }}">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14m-7-7h14"/></svg>
-                Thêm học liệu
             </a>
         </div>
     </header>
@@ -166,9 +182,52 @@
     </div>
     <div class="admin-pagination">{{ $books->links('pagination::bootstrap-5') }}</div>
 </section>
-    @endsection
 
-    @push('scripts')
+<div class="modal fade admin-modal" id="import-books-modal" tabindex="-1" aria-labelledby="import-books-title" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+        <form class="modal-content admin-modal-content" method="POST" action="{{ route('admin.books.import') }}" enctype="multipart/form-data">
+            @csrf
+            <input type="hidden" name="_modal" value="import-books-modal">
+            <header class="modal-header admin-modal-header">
+                <div>
+                    <p class="admin-eyebrow">CSV · tối đa 10 MB</p>
+                    <h2 id="import-books-title">Nhập kho học liệu</h2>
+                </div>
+                <button class="admin-modal-close" type="button" data-bs-dismiss="modal" aria-label="Đóng">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17" /></svg>
+                </button>
+            </header>
+            <div class="modal-body admin-modal-body">
+                <p class="admin-import-help">
+                    Cột bắt buộc: <code>title,author,category,isbn,price,quantity,description,is_visible</code>.
+                    Để trống category, isbn hoặc description nếu không có. ISBN trùng sẽ cập nhật học liệu hiện có;
+                    dòng không có ISBN sẽ tạo mới. is_visible nhận 0 hoặc 1.
+                </p>
+                <label class="admin-file-input">Chọn tệp CSV<input type="file" name="file" accept=".csv,.txt" required></label>
+                @error('file')
+                    <small class="text-danger">{{ $message }}</small>
+                @enderror
+            </div>
+            <footer class="modal-footer admin-modal-footer">
+                <button class="admin-secondary-button" type="button" data-bs-dismiss="modal">Hủy</button>
+                <button class="admin-primary-button" type="submit">Nhập dữ liệu</button>
+            </footer>
+        </form>
+    </div>
+</div>
+@endsection
+
+@push('scripts')
+    @if ($errors->any() && old('_modal') === 'import-books-modal')
+        <script>
+            window.addEventListener('load', () => {
+                const modal = document.getElementById('import-books-modal');
+                if (window.bootstrap && modal) {
+                    window.bootstrap.Modal.getOrCreateInstance(modal).show();
+                }
+            });
+        </script>
+    @endif
     <script>
     (() => {
         const all = document.querySelector('[data-bulk-select-all]');
@@ -187,4 +246,4 @@
         sync();
     })();
     </script>
-    @endpush
+@endpush
