@@ -11,7 +11,7 @@
             .book-form-shell-header h2{margin:0;color:#302b34;font-size:1.18rem}
             .book-form-grid{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:18px;padding:22px}
             .book-form-card{min-width:0}
-            .book-fields{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+            .book-fields{display:grid;grid-template-columns:1fr;gap:16px}
             .book-field{display:grid;gap:7px;color:#514a55;font-size:.8rem;font-weight:700}
             .book-field.full{grid-column:1/-1}
             .book-field input:not([type="checkbox"]):not([type="file"]),.book-field textarea{width:100%;min-height:41px;border:1px solid #e3dee4;border-radius:9px;background:#fff;padding:9px 11px;color:#38323d;font-size:.88rem;font-weight:500}
@@ -75,9 +75,8 @@
             <input type="hidden" name="_modal" value="{{ $modalId }}">
 
             <header class="modal-header admin-modal-header book-form-shell-header">
-                <div>
-                    <p class="admin-eyebrow">Kho học liệu</p>
-                    <h2 id="{{ $modalId }}-heading">{{ $book->exists ? 'Chỉnh sửa học liệu' : 'Thêm mới học liệu' }}</h2>
+                <div>                    
+                    <h2 class="fw-bold" id="{{ $modalId }}-heading">{{ $book->exists ? 'Chỉnh sửa học liệu' : 'Thêm mới học liệu' }}</h2>
                 </div>
                 <button class="admin-modal-close" type="button" data-bs-dismiss="modal" aria-label="Đóng">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17" /></svg>

@@ -40,8 +40,7 @@
 
 <main class="book-library">
     <header class="book-library-header">
-        <div>
-            <h1>Kho học liệu</h1>
+        <div>            
             <p>Khám phá tài liệu và bộ sách được xây dựng cho từng nhóm học tập.</p>
         </div>
         <span class="book-library-total">{{ $groupedBooks->flatten()->count() }} học liệu</span>

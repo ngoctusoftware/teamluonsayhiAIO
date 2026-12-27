@@ -4,11 +4,12 @@
 @push('styles')
 <style>
     .book-admin { display:grid; gap:14px; }
-    .book-filter { display:grid; grid-template-columns:minmax(220px,2fr) repeat(3,minmax(140px,1fr)); gap:10px; align-items:end; padding:0 2px; }
+    .book-filter { display:grid; grid-template-columns:minmax(220px,2fr) repeat(3,minmax(140px,1fr)); gap:10px; align-items:end; padding:0; min-width:0; }
     .book-filter label { display:grid; gap:5px; color:#77717b; font-size:.75rem; font-weight:750; }
-    .book-filter input,.book-filter select { width:100%; height:38px; border:1px solid #dfdae1; border-radius:8px; background:#fff; padding:0 10px; }
-    .book-filter-actions { display:flex; justify-content:flex-end; gap:8px; padding:0; }
-    .book-filter-actions > .admin-primary-button,.book-filter-actions > .admin-secondary-button { min-height:36px; padding:7px 11px; border-radius:8px; font-size:.78rem; }
+    .book-filter input,.book-filter select { width:100%; height:40px; box-sizing:border-box; border:1px solid #dfdae1; border-radius:8px; background:#fff; padding:0 10px; }
+    .book-filter-actions { display:grid; grid-template-columns:repeat(2,minmax(96px,1fr)); justify-content:end; gap:8px; padding:0; }
+    .book-filter-actions > .admin-primary-button,.book-filter-actions > .admin-secondary-button { width:100%; height:40px; box-sizing:border-box; padding:7px 11px; border-radius:8px; font-size:.78rem; }
+    @media(max-width:1230px){ .book-admin .admin-filter-card{grid-template-columns:minmax(0,1fr) 220px}.book-filter{grid-template-columns:repeat(4,minmax(0,1fr))} }
     .book-admin .admin-table-card { border-color:#eee3e9; border-radius:12px; box-shadow:0 8px 22px #39263308; }
     .book-admin .admin-table td { vertical-align:middle; }
     .book-cover-cell { display:flex; align-items:center; gap:12px; min-width:250px; }
@@ -20,8 +21,15 @@
     .book-status.visible { background:#dcf5e8; color:#17603f; }
     .book-status.hidden { background:#f1edf2; color:#69616d; }
     .book-status svg { width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
-    @media(max-width:900px){ .book-filter{grid-template-columns:1fr 1fr} }
-    @media(max-width:600px){ .book-filter{grid-template-columns:1fr}.book-filter-actions{flex-wrap:wrap}.book-filter-actions > *{flex:1} }
+    @media(max-width:968px){
+        .book-admin .admin-filter-card{grid-template-columns:minmax(0,1fr)}
+        .book-filter{grid-template-columns:repeat(2,minmax(0,1fr))}
+        .book-filter-actions{grid-template-columns:repeat(2,minmax(0,1fr));justify-content:stretch}
+    }
+    @media(max-width:680px){
+        .book-filter{grid-template-columns:minmax(0,1fr)}
+        .book-filter-actions{grid-template-columns:repeat(2,minmax(0,1fr))}
+    }
 </style>
 @endpush
 
@@ -43,19 +51,31 @@
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6m4-6v6M5 7l1 14h12l1-14M9 7V4h6v3" /></svg>
                 <span data-bulk-delete-label>Xóa đã chọn</span>
             </button>
-            <a class="admin-secondary-button" href="{{ route('admin.books.export', request()->query()) }}">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 17v3h14v-3" /></svg>
-                Export
-            </a>
-            <button class="admin-secondary-button" type="button" data-bs-toggle="modal" data-bs-target="#import-books-modal">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0L8 8m4-4 4 4M5 17v3h14v-3" /></svg>
-                Import
-            </button>
-            <button class="admin-primary-button" type="button" data-bs-toggle="modal" data-bs-target="#create-book-modal" aria-label="Thêm học liệu" title="Thêm học liệu">
-                @isset($icons['plus'])
-                    {!! $icons['plus'] !!}
-                @endisset
-            </button>
+            <div class="category-toolbar-desktop-actions">
+                <a class="admin-secondary-button" href="{{ route('admin.books.export', request()->query()) }}">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 17v3h14v-3" /></svg>
+                    Export
+                </a>
+                <button class="admin-secondary-button" type="button" data-bs-toggle="modal" data-bs-target="#import-books-modal">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0L8 8m4-4 4 4M5 17v3h14v-3" /></svg>
+                    Import
+                </button>
+                <button class="admin-primary-button" type="button" data-bs-toggle="modal" data-bs-target="#create-book-modal" aria-label="Thêm học liệu" title="Thêm học liệu">
+                    @isset($icons['plus'])
+                        {!! $icons['plus'] !!}
+                    @endisset
+                </button>
+            </div>
+            <div class="dropdown category-actions-dropdown">
+                <button class="admin-secondary-button" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Thao tác khác" title="Thao tác khác">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="1.5" /><circle cx="12" cy="12" r="1.5" /><circle cx="12" cy="19" r="1.5" /></svg>
+                </button>
+                <div class="dropdown-menu dropdown-menu-end">
+                    <a class="dropdown-item" href="{{ route('admin.books.export', request()->query()) }}">Export</a>
+                    <button class="dropdown-item" type="button" data-bs-toggle="modal" data-bs-target="#import-books-modal">Import</button>
+                    <button class="dropdown-item" type="button" data-bs-toggle="modal" data-bs-target="#create-book-modal">Thêm học liệu</button>
+                </div>
+            </div>
         </div>
     </header>
 
@@ -194,8 +214,7 @@
             @csrf
             <input type="hidden" name="_modal" value="import-books-modal">
             <header class="modal-header admin-modal-header">
-                <div>
-                    <p class="admin-eyebrow">CSV · tối đa 10 MB</p>
+                <div>                    
                     <h2 id="import-books-title">Nhập kho học liệu</h2>
                 </div>
                 <button class="admin-modal-close" type="button" data-bs-dismiss="modal" aria-label="Đóng">

@@ -19,23 +19,35 @@
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6m4-6v6M5 7l1 14h12l1-14M9 7V4h6v3" /></svg>
                     <span data-bulk-delete-label>Xóa đã chọn</span>
                 </button>
-                <a class="admin-secondary-button" href="{{ route('admin.support.export', request()->query()) }}">
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 17v3h14v-3" /></svg>
-                    Export
-                </a>
-                <a class="admin-secondary-button" href="{{ route('admin.support.export', request()->query()) }}">
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 17v3h14v-3" /></svg>
-                    Import
-                </a>
-                <button class="admin-primary-button" type="button" data-bs-toggle="modal" data-bs-target="#create-support-modal" aria-label="Thêm hướng dẫn" title="Thêm hướng dẫn">
-                    @isset($icons['plus'])
-                        {!! $icons['plus'] !!}
-                    @endisset
-                </button>
+                <div class="category-toolbar-desktop-actions">
+                    <a class="admin-secondary-button" href="{{ route('admin.support.export', request()->query()) }}">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 17v3h14v-3" /></svg>
+                        Export
+                    </a>
+                    <a class="admin-secondary-button" href="{{ route('admin.support.export', request()->query()) }}">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 17v3h14v-3" /></svg>
+                        Import
+                    </a>
+                    <button class="admin-primary-button" type="button" data-bs-toggle="modal" data-bs-target="#create-support-modal" aria-label="Thêm hướng dẫn" title="Thêm hướng dẫn">
+                        @isset($icons['plus'])
+                            {!! $icons['plus'] !!}
+                        @endisset
+                    </button>
+                </div>
+                <div class="dropdown category-actions-dropdown">
+                    <button class="admin-secondary-button" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Thao tác khác" title="Thao tác khác">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="1.5" /><circle cx="12" cy="12" r="1.5" /><circle cx="12" cy="19" r="1.5" /></svg>
+                    </button>
+                    <div class="dropdown-menu dropdown-menu-end">
+                        <a class="dropdown-item" href="{{ route('admin.support.export', request()->query()) }}">Export</a>
+                        <a class="dropdown-item" href="{{ route('admin.support.export', request()->query()) }}">Import</a>
+                        <button class="dropdown-item" type="button" data-bs-toggle="modal" data-bs-target="#create-support-modal">Thêm hướng dẫn</button>
+                    </div>
+                </div>
             </div>
         </header>
 
-        <form class="admin-filter-card" method="GET" action="{{ route('admin.support.index') }}">
+        <form class="admin-filter-card admin-support-filter-card" method="GET" action="{{ route('admin.support.index') }}">
             <div class="admin-filter-grid">
                 <label>Tìm kiếm hướng dẫn
                     <input type="search" name="search" value="{{ $search }}" placeholder="Nhập tiêu đề hướng dẫn">

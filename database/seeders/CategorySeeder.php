@@ -46,7 +46,7 @@ class CategorySeeder extends Seeder
             ['name' => 'Lịch thi đấu', 'slug' => 'site-tournaments', 'icon' => 'calendars', 'parent_id' => 2, 'link' => '/tournaments', 'root_only' => 0],
             ['name' => 'Thông báo', 'slug' => 'site-notifications', 'icon' => 'notifications', 'parent_id' => 2, 'link' => '/notifications', 'root_only' => 0],
             ['name' => 'Bài nộp và Excel', 'slug' => 'site-excel', 'icon' => 'file-plus', 'parent_id' => 2, 'link' => '/excel', 'root_only' => 0],
-            ['name' => 'Quản trị', 'slug' => 'site-admin', 'icon' => 'user-x', 'parent_id' => 2, 'link' => '/admin', 'root_only' => 0],
+            ['name' => 'Quản trị', 'slug' => 'site-admin', 'icon' => 'user-cog', 'parent_id' => 2, 'link' => '/admin', 'root_only' => 0],
 
         ];
 

@@ -19,13 +19,25 @@
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6m4-6v6M5 7l1 14h12l1-14M9 7V4h6v3" /></svg>
                     <span data-bulk-delete-label>Xóa đã chọn</span>
                 </button>
-                <a class="admin-secondary-button" href="{{ route('admin.roles.export') }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 17v3h14v-3" /></svg>Export</a>
-                <button class="admin-secondary-button" type="button" data-bs-toggle="modal" data-bs-target="#import-roles-modal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0L8 8m4-4 4 4M5 17v3h14v-3" /></svg>Import</button>
-                <button class="admin-primary-button" type="button" data-bs-toggle="modal" data-bs-target="#create-role-modal" aria-label="Thêm vai trò" title="Thêm vai trò">
-                    @isset($icons['plus'])
-                        {!! $icons['plus'] !!}
-                    @endisset
-                </button>
+                <div class="category-toolbar-desktop-actions">
+                    <a class="admin-secondary-button" href="{{ route('admin.roles.export') }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 17v3h14v-3" /></svg>Export</a>
+                    <button class="admin-secondary-button" type="button" data-bs-toggle="modal" data-bs-target="#import-roles-modal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0L8 8m4-4 4 4M5 17v3h14v-3" /></svg>Import</button>
+                    <button class="admin-primary-button" type="button" data-bs-toggle="modal" data-bs-target="#create-role-modal" aria-label="Thêm vai trò" title="Thêm vai trò">
+                        @isset($icons['plus'])
+                            {!! $icons['plus'] !!}
+                        @endisset
+                    </button>
+                </div>
+                <div class="dropdown category-actions-dropdown">
+                    <button class="admin-secondary-button" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Thao tác khác" title="Thao tác khác">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="1.5" /><circle cx="12" cy="12" r="1.5" /><circle cx="12" cy="19" r="1.5" /></svg>
+                    </button>
+                    <div class="dropdown-menu dropdown-menu-end">
+                        <a class="dropdown-item" href="{{ route('admin.roles.export') }}">Export</a>
+                        <button class="dropdown-item" type="button" data-bs-toggle="modal" data-bs-target="#import-roles-modal">Import</button>
+                        <button class="dropdown-item" type="button" data-bs-toggle="modal" data-bs-target="#create-role-modal">Thêm vai trò</button>
+                    </div>
+                </div>
             </div>
         </div>
 
