@@ -27,8 +27,10 @@
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0L8 8m4-4 4 4M5 17v3h14v-3" /></svg>
                     Import
                 </button>
-                <button class="admin-primary-button" type="button" data-bs-toggle="modal" data-bs-target="#create-user-modal">
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14m-7-7h14" /></svg>                    
+                <button class="admin-primary-button" type="button" data-bs-toggle="modal" data-bs-target="#create-user-modal" aria-label="Thêm người dùng" title="Thêm người dùng">
+                    @isset($icons['plus'])
+                        {!! $icons['plus'] !!}
+                    @endisset
                 </button>
             </div>
         </div>

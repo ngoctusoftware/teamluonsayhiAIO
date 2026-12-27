@@ -21,8 +21,11 @@ class BookManagementTest extends TestCase
         $this->signInAsAdmin();
 
         $this->get(route('admin.books.create'))
+            ->assertRedirect(route('admin.books.index', ['modal' => 'create-book-modal']));
+        $this->get(route('admin.books.index', ['modal' => 'create-book-modal']))
             ->assertOk()
-            ->assertSee('THÊM HỌC LIỆU');
+            ->assertSee('id="create-book-modal"', false)
+            ->assertSee('data-bs-target="#create-book-modal"', false);
 
         $this->post(route('admin.books.store'), [
             'title' => 'Debate Pro Junior Book 1',
@@ -45,8 +48,11 @@ class BookManagementTest extends TestCase
         Storage::disk('public')->assertExists($book->cover);
 
         $this->get(route('admin.books.edit', $book))
+            ->assertRedirect(route('admin.books.index', ['modal' => 'edit-book-modal-'.$book->id]));
+        $this->get(route('admin.books.index', ['modal' => 'edit-book-modal-'.$book->id]))
             ->assertOk()
-            ->assertSee('SỬA HỌC LIỆU');
+            ->assertSee('id="edit-book-modal-'.$book->id.'"', false)
+            ->assertSee('data-bs-target="#edit-book-modal-'.$book->id.'"', false);
 
         $this->put(route('admin.books.update', $book), [
             'title' => 'Debate Pro Junior Book 1 - Updated',
@@ -71,6 +77,52 @@ class BookManagementTest extends TestCase
         $this->delete(route('admin.books.destroy', $book))
             ->assertRedirect();
         $this->assertDatabaseMissing('books', ['id' => $book->id]);
+    }
+
+    public function test_book_create_modal_reopens_with_validation_errors_and_old_input(): void
+    {
+        $this->signInAsAdmin();
+
+        $this->followingRedirects()
+            ->from(route('admin.books.index'))
+            ->post(route('admin.books.store'), [
+                '_modal' => 'create-book-modal',
+                'title' => 'Draft resource',
+            ])
+            ->assertOk()
+            ->assertSee('class="alert alert-danger"', false)
+            ->assertSee('id="create-book-modal"', false)
+            ->assertSee('const modalId = "create-book-modal";', false)
+            ->assertSee('value="Draft resource"', false);
+
+        $this->assertDatabaseCount('books', 0);
+    }
+
+    public function test_edit_route_opens_modal_for_a_book_outside_the_current_page(): void
+    {
+        $this->signInAsAdmin();
+        $book = Books::query()->create([
+            'title' => 'Older resource',
+            'author' => 'Author',
+            'price' => 10000,
+            'quantity' => 1,
+        ]);
+
+        foreach (range(1, 15) as $number) {
+            Books::query()->create([
+                'title' => 'Newer resource '.$number,
+                'author' => 'Author',
+                'price' => 10000,
+                'quantity' => 1,
+            ]);
+        }
+
+        $this->get(route('admin.books.edit', $book))
+            ->assertRedirect(route('admin.books.index', ['modal' => 'edit-book-modal-'.$book->id]));
+        $this->get(route('admin.books.index', ['modal' => 'edit-book-modal-'.$book->id]))
+            ->assertOk()
+            ->assertSee('id="edit-book-modal-'.$book->id.'"', false)
+            ->assertSee('value="Older resource"', false);
     }
 
     public function test_admin_can_filter_export_and_bulk_delete_books(): void
@@ -111,6 +163,34 @@ class BookManagementTest extends TestCase
             ->assertRedirect();
 
         $this->assertDatabaseMissing('books', ['id' => $hidden->id]);
+    }
+
+    public function test_book_visibility_statuses_render_distinct_accessible_icons(): void
+    {
+        $this->signInAsAdmin();
+        Books::query()->create([
+            'title' => 'Visible book',
+            'author' => 'Author',
+            'price' => 100000,
+            'quantity' => 1,
+            'is_visible' => true,
+        ]);
+        Books::query()->create([
+            'title' => 'Hidden book',
+            'author' => 'Author',
+            'price' => 100000,
+            'quantity' => 1,
+            'is_visible' => false,
+        ]);
+
+        $this->get(route('admin.books.index'))
+            ->assertOk()
+            ->assertSee('class="book-status visible"', false)
+            ->assertSee('class="book-status hidden"', false)
+            ->assertSee('aria-label="Đang hiển thị"', false)
+            ->assertSee('aria-label="Đang ẩn"', false)
+            ->assertSee('<circle cx="12" cy="12" r="3" />', false)
+            ->assertSee('<path d="m3 3 18 18" />', false);
     }
 
     public function test_admin_can_import_books_and_update_existing_isbns(): void

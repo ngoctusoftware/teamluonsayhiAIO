@@ -31,10 +31,10 @@
                         <path d="M12 16V4m0 0L8 8m4-4 4 4M5 17v3h14v-3" />
                     </svg>Import</button>
                 <button class="admin-primary-button" type="button" data-bs-toggle="modal"
-                    data-bs-target="#create-category-modal">
-                    <svg viewBox="0 0 24 24" aria-hidden="true">
-                        <path d="M12 5v14m-7-7h14" />
-                    </svg>
+                    data-bs-target="#create-category-modal" aria-label="Thêm danh mục" title="Thêm danh mục">
+                    @isset($icons['plus'])
+                        {!! $icons['plus'] !!}
+                    @endisset
                 </button>
             </div>
             <div class="dropdown category-actions-dropdown">
@@ -51,7 +51,11 @@
                     <button class="dropdown-item" type="button" data-bs-toggle="modal"
                         data-bs-target="#import-categories-modal">Import</button>
                     <button class="dropdown-item" type="button" data-bs-toggle="modal"
-                        data-bs-target="#create-category-modal">Thêm mới</button>
+                        data-bs-target="#create-category-modal" aria-label="Thêm danh mục" title="Thêm danh mục">
+                        @isset($icons['plus'])
+                            {!! $icons['plus'] !!}
+                        @endisset
+                    </button>
                 </div>
             </div>
         </div>

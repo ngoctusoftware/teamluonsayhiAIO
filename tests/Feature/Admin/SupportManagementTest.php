@@ -2,9 +2,11 @@
 
 namespace Tests\Feature\Admin;
 
+use App\Models\Icon;
 use App\Models\Role;
 use App\Models\Support;
 use App\Models\User;
+use Database\Seeders\IconSeeder;
 use Database\Seeders\RoleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -23,9 +25,12 @@ class SupportManagementTest extends TestCase
         $this->get(route('admin.support.create'))
             ->assertRedirect(route('admin.support.index', ['open_modal' => 'create-support-modal']));
 
+        $plusIcon = Icon::query()->where('name', 'plus')->value('img_url');
+
         $this->get(route('admin.support.index'))
             ->assertOk()
             ->assertSee('data-bs-target="#create-support-modal"', false)
+            ->assertSee($plusIcon, false)
             ->assertSee('id="create-support-modal"', false);
         $this->get(route('admin.support.index', ['open_modal' => 'create-support-modal']))
             ->assertOk()
@@ -215,6 +220,7 @@ class SupportManagementTest extends TestCase
     private function signInAsAdmin(): void
     {
         $this->seed(RoleSeeder::class);
+        $this->seed(IconSeeder::class);
         $adminRole = Role::query()->where('slug', 'admin')->firstOrFail();
 
         $this->actingAs(User::factory()->create(['role_id' => $adminRole->getKey()]));

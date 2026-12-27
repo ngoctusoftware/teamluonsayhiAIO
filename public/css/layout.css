@@ -888,6 +888,14 @@ footer.app-footer {
     gap: 12px;
 }
 
+.admin-page-header {
+    min-height: 58px;
+    padding: 8px 14px;
+    border: 1px solid #f1dce8;
+    border-radius: 12px;
+    background: #fff8fb;
+}
+
 .admin-page-header h1,
 .admin-page-header h3 {
     display: flex;
@@ -1050,6 +1058,7 @@ footer.app-footer {
     padding: 12px 14px;
     border-bottom: 1px solid var(--line);
     text-align: left;
+    vertical-align: middle;
 }
 
 .admin-table th {
@@ -1515,10 +1524,26 @@ footer.app-footer {
     gap: 7px;
 }
 
+.admin-toolbar .admin-secondary-button:disabled {
+    cursor: not-allowed;
+    opacity: 0.45;
+}
+
 .admin-toolbar svg,
 .admin-actions svg {
     width: 17px;
     height: 17px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.category-actions-dropdown .dropdown-item svg {
+    width: 17px;
+    height: 17px;
+    margin-right: 7px;
     fill: none;
     stroke: currentColor;
     stroke-width: 1.8;
@@ -2483,6 +2508,16 @@ footer.app-footer {
     cursor: pointer;
 }
 
+.ic-btn.primary svg {
+    width: 17px;
+    height: 17px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
 .ic-btn.primary {
     background: var(--main);
     border-color: var(--main);
@@ -2587,6 +2622,7 @@ footer.app-footer {
     padding: 14px 16px;
     text-align: left;
     border-bottom: 1px solid var(--line);
+    vertical-align: middle;
 }
 
 .ic th {

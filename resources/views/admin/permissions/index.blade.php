@@ -1,7 +1,7 @@
 @extends('layouts.layout')
 @section('content')
     <section class="admin-page admin-list-page">
-        <div class="admin-page-header">
+        <div class="admin-page-header mt-3">
             <div>
                 <h1>
                     <span class="admin-page-title-icon" aria-hidden="true">

@@ -53,13 +53,21 @@ class BookController extends Controller
             ->distinct()
             ->orderBy('category')
             ->pluck('category');
+        $modalBook = null;
+        $modal = $request->query('modal');
 
-        return view('admin.books.index', compact('books', 'keyword', 'icons', 'categories'));
+        if (is_string($modal) && preg_match('/\Aedit-book-modal-(\d+)\z/', $modal, $matches) === 1) {
+            $modalBook = Books::find($matches[1]);
+        }
+
+        $newBook = new Books(['is_visible' => true]);
+
+        return view('admin.books.index', compact('books', 'keyword', 'icons', 'categories', 'newBook', 'modalBook'));
     }
 
-    public function create()
+    public function create(): RedirectResponse
     {
-        return view('admin.books.form', ['book' => new Books(['is_visible' => true])]);
+        return redirect()->route('admin.books.index', ['modal' => 'create-book-modal']);
     }
 
     public function store(BookRequest $request)
@@ -76,9 +84,9 @@ class BookController extends Controller
         return redirect()->route('admin.books.index')->with('success', 'Đã thêm sách.');
     }
 
-    public function edit(Books $book)
+    public function edit(Books $book): RedirectResponse
     {
-        return view('admin.books.form', compact('book'));
+        return redirect()->route('admin.books.index', ['modal' => 'edit-book-modal-'.$book->id]);
     }
 
     public function update(BookRequest $request, Books $book)

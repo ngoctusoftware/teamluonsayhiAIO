@@ -51,12 +51,15 @@ class IconManagementTest extends TestCase
     public function test_icon_edit_form_is_available_in_a_modal_on_the_index_page(): void
     {
         $this->signInAsAdmin();
+        $this->seedPageIcons();
         $svg = '<svg viewBox="0 0 24 24"><path d="M1 1"/></svg>';
         $icon = Icon::query()->create(['name' => 'custom-icon', 'img_url' => $svg]);
         $modalId = 'edit-icon-modal-'.$icon->getKey();
+        $plusIcon = Icon::query()->where('name', 'plus')->value('img_url');
 
         $this->get(route('admin.icons.index'))
             ->assertOk()
+            ->assertSee($plusIcon, false)
             ->assertSee('data-bs-target="#'.$modalId.'"', false)
             ->assertSee('id="'.$modalId.'"', false)
             ->assertSee(route('admin.icons.update', $icon), false)
@@ -64,9 +67,31 @@ class IconManagementTest extends TestCase
             ->assertSee($svg);
     }
 
+    public function test_icon_index_displays_fifteen_records_per_page(): void
+    {
+        $this->signInAsAdmin();
+        $this->seedPageIcons();
+
+        foreach (range(1, 16) as $number) {
+            Icon::query()->create([
+                'name' => 'icon-'.$number,
+                'img_url' => '<svg viewBox="0 0 24 24"></svg>',
+            ]);
+        }
+
+        $this->get(route('admin.icons.index'))
+            ->assertOk()
+            ->assertViewHas('data', function ($data): bool {
+                return $data->count() === 15
+                    && $data->perPage() === 15
+                    && $data->total() === 18;
+            });
+    }
+
     public function test_invalid_icon_edits_return_to_the_edit_modal_with_validation_errors(): void
     {
         $this->signInAsAdmin();
+        $this->seedPageIcons();
         Icon::query()->create([
             'name' => 'existing-icon',
             'img_url' => '<svg viewBox="0 0 24 24"></svg>',
@@ -126,6 +151,7 @@ class IconManagementTest extends TestCase
     public function test_icon_svg_is_rendered_as_an_image_not_inline_markup(): void
     {
         $this->signInAsAdmin();
+        $this->seedPageIcons();
         $svg = '<svg onload="alert(1)"><path d="M1 1"/></svg>';
         Icon::query()->create(['name' => 'unsafe-looking-icon', 'img_url' => $svg]);
 
@@ -141,5 +167,15 @@ class IconManagementTest extends TestCase
         $adminRole = Role::query()->where('slug', 'admin')->firstOrFail();
 
         $this->actingAs(User::factory()->create(['role_id' => $adminRole->getKey()]));
+    }
+
+    private function seedPageIcons(): void
+    {
+        foreach (['layout-dashboard', 'plus'] as $name) {
+            Icon::query()->create([
+                'name' => $name,
+                'img_url' => config('data.icons.'.$name),
+            ]);
+        }
     }
 }

@@ -506,7 +506,7 @@ class AdminManagementTest extends TestCase
             ->assertSee('data-bs-toggle="dropdown"', false)
             ->assertSee('>Export</a>', false)
             ->assertSee('>Import</button>', false)
-            ->assertSee('>Thêm mới</button>', false)
+            ->assertSee('aria-label="Thêm danh mục"', false)
             ->assertViewHas(
                 'otherCategories',
                 fn (LengthAwarePaginator $paginator): bool => $paginator->getCollection()

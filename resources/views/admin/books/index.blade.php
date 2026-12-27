@@ -4,69 +4,58 @@
 @push('styles')
 <style>
     .book-admin { display:grid; gap:14px; }
-    .book-admin-header { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px 16px; border:1px solid #eee3e9; border-radius:14px; background:#fff; box-shadow:0 8px 22px #39263308; }
-    .book-admin-title { display:flex; align-items:center; gap:10px; margin:0; color:var(--ink); font-size:1.2rem; font-weight:800; line-height:1.2; letter-spacing:-.025em; }
-    .book-admin-title-icon { display:grid; flex:none; width:36px; height:36px; place-items:center; border-radius:10px; background:#fff1f6; color:var(--rose); }
-    .book-admin-title-icon svg { width:19px; height:19px; }
-    .book-admin-actions { display:flex; align-items:center; flex-wrap:wrap; gap:8px; }
-    .book-admin-actions > .admin-primary-button,.book-admin-actions > .admin-secondary-button { min-height:36px; gap:7px; padding:7px 11px; border-radius:8px; font-size:.78rem; line-height:1; white-space:nowrap; }
-    .book-admin-actions > .admin-secondary-button.is-danger:disabled { cursor:not-allowed; opacity:.45; }
-    .book-admin-actions svg { flex:none; width:15px; height:15px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
     .book-filter { display:grid; grid-template-columns:minmax(220px,2fr) repeat(3,minmax(140px,1fr)); gap:10px; align-items:end; padding:0 2px; }
     .book-filter label { display:grid; gap:5px; color:#77717b; font-size:.75rem; font-weight:750; }
     .book-filter input,.book-filter select { width:100%; height:38px; border:1px solid #dfdae1; border-radius:8px; background:#fff; padding:0 10px; }
     .book-filter-actions { display:flex; justify-content:flex-end; gap:8px; padding:0; }
     .book-filter-actions > .admin-primary-button,.book-filter-actions > .admin-secondary-button { min-height:36px; padding:7px 11px; border-radius:8px; font-size:.78rem; }
     .book-admin .admin-table-card { border-color:#eee3e9; border-radius:12px; box-shadow:0 8px 22px #39263308; }
+    .book-admin .admin-table td { vertical-align:middle; }
     .book-cover-cell { display:flex; align-items:center; gap:12px; min-width:250px; }
     .book-cover { width:48px; height:64px; border-radius:7px; object-fit:cover; background:#f2edf0; border:1px solid #ebe5ea; }
     .book-cover-placeholder { display:grid; place-items:center; width:48px; height:64px; border-radius:7px; background:#f7eef3; color:#b50050; font-weight:800; }
     .book-primary-cell { display:grid; gap:3px; }
     .book-primary-cell small { color:#8c8690; }
-    .book-status { display:inline-flex; align-items:center; gap:6px; border-radius:999px; padding:5px 9px; font-size:.73rem; font-weight:800; }
+    .book-status { display:inline-flex; align-items:center; gap:6px; border:0; border-radius:999px; padding:5px 9px; font-size:.73rem; font-weight:800; cursor:pointer; }
     .book-status.visible { background:#dcf5e8; color:#17603f; }
     .book-status.hidden { background:#f1edf2; color:#69616d; }
-    .book-status-dot { width:7px; height:7px; border-radius:50%; background:currentColor; }
-    .book-row-actions { display:flex; justify-content:flex-end; gap:6px; }
-    .book-icon-button { display:grid; place-items:center; width:34px; height:34px; border:1px solid #e5dfe5; border-radius:8px; background:#fff; color:#6d6671; }
-    .book-icon-button:hover { background:#fdf2f7; color:#b50050; }
-    .book-icon-button svg { width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:1.8; }
-    .book-icon-button.is-danger { color:#be3b49; }
-    @media(max-width:900px){ .book-filter{grid-template-columns:1fr 1fr}.book-admin-header{align-items:flex-start}.book-admin-actions{justify-content:flex-end} }
-    @media(max-width:600px){ .book-filter{grid-template-columns:1fr}.book-admin-header{flex-direction:column;align-items:stretch}.book-admin-title{font-size:1.05rem}.book-admin-actions{width:100%;justify-content:flex-start}.book-filter-actions{flex-wrap:wrap}.book-filter-actions > *{flex:1} }
+    .book-status svg { width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+    @media(max-width:900px){ .book-filter{grid-template-columns:1fr 1fr} }
+    @media(max-width:600px){ .book-filter{grid-template-columns:1fr}.book-filter-actions{flex-wrap:wrap}.book-filter-actions > *{flex:1} }
 </style>
 @endpush
 
 @section('content')
-<section class="admin-page admin-list-page book-admin" data-bulk-delete>
+<section class="admin-page admin-list-page book-admin" data-bulk-delete data-bulk-label="học liệu">
     <form id="bulk-books-form" method="POST" action="{{ route('admin.books.bulk-destroy') }}" onsubmit="return confirm('Xóa các học liệu đã chọn?')">
         @csrf @method('DELETE')
     </form>
 
-    <header class="book-admin-header">
-        <h1 class="book-admin-title">
-            <span class="book-admin-title-icon" aria-hidden="true">
+    <header class="admin-page-header">
+        <h1>
+            <span class="admin-page-title-icon" aria-hidden="true">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4H6.5A2.5 2.5 0 0 0 4 6.5v13Z"/><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/></svg>
             </span>
-            <strong>Quản lý học liệu</strong>
+            <strong>QUẢN LÝ HỌC LIỆU</strong>
         </h1>
-        <div class="book-admin-actions">
+        <div class="admin-toolbar">
             <button class="admin-secondary-button is-danger" type="submit" form="bulk-books-form" data-bulk-delete-button disabled>
-                Xóa đã chọn
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6m4-6v6M5 7l1 14h12l1-14M9 7V4h6v3" /></svg>
+                <span data-bulk-delete-label>Xóa đã chọn</span>
             </button>
             <a class="admin-secondary-button" href="{{ route('admin.books.export', request()->query()) }}">
-                @isset($icons['export'])
-                    {!! $icons['export'] !!}
-                @endisset
-                Xuất File
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 17v3h14v-3" /></svg>
+                Export
             </a>
             <button class="admin-secondary-button" type="button" data-bs-toggle="modal" data-bs-target="#import-books-modal">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0L8 8m4-4 4 4M5 17v3h14v-3" /></svg>
                 Import
             </button>
-            <a class="admin-primary-button" href="{{ route('admin.books.create') }}">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14m-7-7h14"/></svg>
-            </a>
+            <button class="admin-primary-button" type="button" data-bs-toggle="modal" data-bs-target="#create-book-modal" aria-label="Thêm học liệu" title="Thêm học liệu">
+                @isset($icons['plus'])
+                    {!! $icons['plus'] !!}
+                @endisset
+            </button>
         </div>
     </header>
 
@@ -124,7 +113,7 @@
                         <th class="text-end">Giá</th>
                         <th class="text-end">Số lượng</th>
                         <th>Trạng thái</th>
-                        <th class="text-end">Thao tác</th>
+                        <th class="text-end" width="50px">Thao tác</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -149,25 +138,33 @@
                             <td class="text-end">{{ number_format($book->price, 0, ',', '.') }} ₫</td>
                             <td class="text-end">{{ number_format($book->quantity, 0, ',', '.') }}</td>
                             <td>
-                                <span class="book-status {{ $book->is_visible ? 'visible' : 'hidden' }}">
-                                    <span class="book-status-dot"></span>{{ $book->is_visible ? 'Hiển thị' : 'Đang ẩn' }}
-                                </span>
+                                <form method="POST" action="{{ route('admin.books.visibility', $book) }}" class="d-inline">
+                                    @csrf
+                                    @method('PATCH')
+                                    <button type="submit"
+                                        class="book-status {{ $book->is_visible ? 'visible' : 'hidden' }}"
+                                        aria-label="{{ $book->is_visible ? 'Đang hiển thị' : 'Đang ẩn' }}"
+                                        title="{{ $book->is_visible ? 'Ẩn học liệu' : 'Hiển thị học liệu' }}">
+                                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                                            <path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z" />
+                                            @if ($book->is_visible)
+                                                <circle cx="12" cy="12" r="3" />
+                                            @else
+                                                <path d="m3 3 18 18" />
+                                            @endif
+                                        </svg>
+                                    </button>
+                                </form>
                             </td>
                             <td>
-                                <div class="book-row-actions">
-                                    <form method="POST" action="{{ route('admin.books.visibility', $book) }}">
-                                        @csrf @method('PATCH')
-                                        <button class="book-icon-button" type="submit" title="{{ $book->is_visible ? 'Ẩn học liệu' : 'Hiển thị học liệu' }}" aria-label="{{ $book->is_visible ? 'Ẩn' : 'Hiển thị' }} {{ $book->title }}">
-                                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="3"/></svg>
-                                        </button>
-                                    </form>
-                                    <a class="book-icon-button" href="{{ route('admin.books.edit', $book) }}" title="Sửa" aria-label="Sửa {{ $book->title }}">
+                                <div class="admin-actions">
+                                    <button class="admin-icon-button" type="button" data-bs-toggle="modal" data-bs-target="#edit-book-modal-{{ $book->id }}" title="Sửa" aria-label="Sửa {{ $book->title }}">
                                         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 5 5 5M4 20l4.5-1 10-10a2.1 2.1 0 0 0-3-3l-10 10L4 20Z"/></svg>
-                                    </a>
+                                    </button>
                                     <form method="POST" action="{{ route('admin.books.destroy', $book) }}" onsubmit="return confirm('Xóa cuốn học liệu này?')">
                                         @csrf @method('DELETE')
-                                        <button class="book-icon-button is-danger" type="submit" title="Xóa" aria-label="Xóa {{ $book->title }}">
-                                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m-9 0 1 13h12l1-13M10 11v5m4-5v5"/></svg>
+                                        <button class="admin-icon-button is-danger" type="submit" title="Xóa" aria-label="Xóa {{ $book->title }}">
+                                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6m4-6v6M5 7l1 14h12l1-14M9 7V4h6v3"/></svg>
                                         </button>
                                     </form>
                                 </div>
@@ -182,6 +179,14 @@
     </div>
     <div class="admin-pagination">{{ $books->links('pagination::bootstrap-5') }}</div>
 </section>
+
+@include('admin.books.form', ['book' => $newBook])
+@foreach ($books as $book)
+    @include('admin.books.form', ['book' => $book])
+@endforeach
+@if ($modalBook && !$books->getCollection()->contains('id', $modalBook->id))
+    @include('admin.books.form', ['book' => $modalBook])
+@endif
 
 <div class="modal fade admin-modal" id="import-books-modal" tabindex="-1" aria-labelledby="import-books-title" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
@@ -218,10 +223,11 @@
 @endsection
 
 @push('scripts')
-    @if ($errors->any() && old('_modal') === 'import-books-modal')
+    @if (($errors->any() && filled(old('_modal'))) || request()->filled('modal'))
         <script>
             window.addEventListener('load', () => {
-                const modal = document.getElementById('import-books-modal');
+                const modalId = @json(old('_modal') ?: request()->query('modal'));
+                const modal = document.getElementById(modalId);
                 if (window.bootstrap && modal) {
                     window.bootstrap.Modal.getOrCreateInstance(modal).show();
                 }

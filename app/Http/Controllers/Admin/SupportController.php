@@ -30,6 +30,7 @@ class SupportController extends Controller
                 ->withQueryString(),
             'search' => $search,
             'nextPosition' => (Support::query()->max('position') ?? 0) + 1,
+            'icons' => $this->get_data_icon(),
         ]);
     }
 

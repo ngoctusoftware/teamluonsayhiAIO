@@ -15,7 +15,7 @@ class IconController extends Controller
 {
     public function index(Request $request): View
     {
-        $data = $this->query($request)->paginate(20)->withQueryString();
+        $data = $this->query($request)->paginate(15)->withQueryString();
         $icons = $this->get_data_icon();
 
         return view('admin.icons.index', [

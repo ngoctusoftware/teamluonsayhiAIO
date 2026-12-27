@@ -2,43 +2,55 @@
 
 @section('content')    
     <div class="ic mt-3">
-        <div class="ic-bar">
-            <div class="ic-name">
-                <span class="ic-badge">
+        <header class="admin-page-header">
+            <h1>
+                <span class="admin-page-title-icon" aria-hidden="true">
                     {!! $icons['layout-dashboard'] !!}
                 </span>
-                <h1>Quản lý biểu tượng</h1>
-            </div>
-            <div class="ic-actions">
-                <button type="submit" form="ic-bulk" id="ic-bulk-btn" class="ic-btn" disabled>Xóa đã chọn</button>
-                <a href="{{ route('admin.icons.export', request()->query()) }}" class="ic-btn">Export</a>
-                <button type="button" class="ic-btn" disabled title="Chưa hỗ trợ">Import</button>
-                <button type="button" class="ic-btn primary" data-bs-toggle="modal"
-                    data-bs-target="#create-icon-modal">
-                    {{-- {!! $icons['create'] !!} --}}
-                    
-                    Thêm
+                <strong>QUẢN LÝ BIỂU TƯỢNG</strong>
+            </h1>
+            <div class="admin-toolbar">
+                <button type="submit" form="ic-bulk" id="ic-bulk-btn" class="admin-secondary-button is-danger" disabled>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6m4-6v6M5 7l1 14h12l1-14M9 7V4h6v3" /></svg>
+                    <span>Xóa đã chọn</span>
+                </button>
+                <a href="{{ route('admin.icons.export', request()->query()) }}" class="admin-secondary-button">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 17v3h14v-3" /></svg>
+                    Export
+                </a>
+                <button type="button" class="admin-secondary-button" title="Chưa hỗ trợ">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0L8 8m4-4 4 4M5 17v3h14v-3" /></svg>
+                    Import
+                </button>
+                <button type="button" class="admin-primary-button" data-bs-toggle="modal"
+                    data-bs-target="#create-icon-modal" aria-label="Thêm biểu tượng" title="Thêm biểu tượng">
+                    @isset($icons['plus'])
+                        {!! $icons['plus'] !!}
+                    @endisset
                 </button>
             </div>
-        </div>
+        </header>
 
         @if (session('success'))
             <div class="ic-card" style="padding:12px 16px">{{ session('success') }}</div>
         @endif
 
-        <form method="GET" action="{{ route('admin.icons.index') }}" class="ic-card ic-filter">
-            <label>Tìm kiếm
-                <input type="text" name="q" value="{{ request('q') }}" placeholder="Tên biểu tượng">
-            </label>
-            <label>Sắp xếp
-                <select name="sort">
-                    <option value="asc">Tên A → Z</option>
-                    <option value="desc" @selected(request('sort') === 'desc')>Tên Z → A</option>
-                </select>
-            </label>
-            <button class="ic-btn search">Tìm kiếm</button>
-            <a href="{{ route('admin.icons.index') }}" class="ic-btn clear">Xóa bộ lọc</a>
-        </form>
+        <div class="search-form mt-3">
+            <form method="GET" action="{{ route('admin.icons.index') }}" class="ic-card ic-filter">
+                <label>Tìm kiếm
+                    <input type="text" name="q" value="{{ request('q') }}" placeholder="Tên biểu tượng">
+                </label>
+                <label>Sắp xếp
+                    <select name="sort">
+                        <option value="asc">Tên A → Z</option>
+                        <option value="desc" @selected(request('sort') === 'desc')>Tên Z → A</option>
+                    </select>
+                </label>
+                <button class="ic-btn search">Tìm kiếm</button>
+                <a href="{{ route('admin.icons.index') }}" class="ic-btn clear">Xóa bộ lọc</a>
+            </form>
+        </div>
+
 
         <form id="ic-bulk" method="POST" action="{{ route('admin.icons.bulk-destroy') }}"
             onsubmit="return confirm('Xóa các biểu tượng đã chọn?')">
