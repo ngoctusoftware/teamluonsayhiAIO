@@ -14,7 +14,11 @@
                 <a href="{{ route('admin.icons.export', request()->query()) }}" class="ic-btn">Export</a>
                 <button type="button" class="ic-btn" disabled title="Chưa hỗ trợ">Import</button>
                 <button type="button" class="ic-btn primary" data-bs-toggle="modal"
-                    data-bs-target="#create-icon-modal">+ Thêm</button>
+                    data-bs-target="#create-icon-modal">
+                    {{-- {!! $icons['create'] !!} --}}
+                    
+                    Thêm
+                </button>
             </div>
         </div>
 

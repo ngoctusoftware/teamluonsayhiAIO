@@ -61,3 +61,19 @@ Danh mục theo được phân theo vai trò
 
 
 Khách, Phụ huynh, Học sinh, Admin, Leader, Referee
+
+
+Promt: 
+Nội dung: 
+Dựa vào hình ảnh thấy được đây page quản lý về sách gồm: 
+Quản lý thể loại: VD như: Debate Pro Junior,  Debating Challenge, ... 
+Quuản lý Sách: VD: Book 1 thuộc thể loại Debate Pro Junior, Book 1 thuộc thể loại Debating Challenge"
+Quản lý học phần (unit): VD Unit 1 thuộc Book 1
+Quản lý mindmap: A1 · Agree là mind map thuộc Bài unit 1 -> Book 1
+
+Một số gợi ý: 
+    Hình số 1: Chia các Book cùng với từng thể loại 
+    Hình số 2: Các bài unit trong Book đã chọn ở bước trước đó
+    HÌnh số 3: Thông tin về Mindmap thuộc unit  
+
+Dựa vào hình ảnh (1 đến 3 - Từ phải sang trái): Hãy tạo full chức năng bằng PHP Laravel

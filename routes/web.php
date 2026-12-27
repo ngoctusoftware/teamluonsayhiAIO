@@ -77,7 +77,7 @@ Route::prefix('admin')
         // Route::delete('books/bulk-destroy', [BookController::class, 'bulkDestroy'])->name('books.bulk-destroy');
         // Route::resource('books', BookController::class)->except('show');
 
-        Route::prefix('supports')->name('support.')->controller(SupportController::class)->group(function () {
+        Route::prefix('support')->name('support.')->controller(SupportController::class)->group(function () {
             Route::get('/', 'index')->name('index');
             Route::get('/create', 'create')->name('create');
             Route::post('/', 'store')->name('store');
