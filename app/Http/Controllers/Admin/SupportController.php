@@ -8,9 +8,11 @@ use App\Support\AdminCsv;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
+use RuntimeException;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class SupportController extends Controller
@@ -130,7 +132,17 @@ class SupportController extends Controller
 
     private function storeImage(UploadedFile $image): string
     {
-        $path = $image->store('support-guides', 'public');
+        $directory = Storage::disk('public_assets')->path('img/support');
+
+        if (! File::isDirectory($directory)) {
+            File::ensureDirectoryExists($directory, 0775);
+        }
+
+        if (! File::isDirectory($directory) || ! File::chmod($directory, 0775)) {
+            throw new RuntimeException('Unable to prepare the support image directory for upload.');
+        }
+
+        $path = $image->store('img/support', 'public_assets');
 
         if ($path === false) {
             throw ValidationException::withMessages([
@@ -143,7 +155,9 @@ class SupportController extends Controller
 
     private function deleteUploadedImage(string $imagePath): void
     {
-        if (str_starts_with($imagePath, 'support-guides/')) {
+        if (str_starts_with($imagePath, 'img/support/')) {
+            Storage::disk('public_assets')->delete('img/support/'.basename($imagePath));
+        } elseif (str_starts_with($imagePath, 'support-guides/')) {
             Storage::disk('public')->delete($imagePath);
         }
     }

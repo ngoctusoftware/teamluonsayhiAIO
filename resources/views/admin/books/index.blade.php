@@ -143,7 +143,7 @@
                             <td>
                                 <div class="book-cover-cell">
                                     @if ($book->cover)
-                                        <img class="book-cover" src="{{ asset('storage/'.$book->cover) }}" alt="Bìa {{ $book->title }}">
+                                        <img class="book-cover" src="{{ $book->coverUrl() }}" alt="Bìa {{ $book->title }}">
                                     @else
                                         <span class="book-cover-placeholder" aria-hidden="true">{{ mb_substr($book->title, 0, 1) }}</span>
                                     @endif
@@ -200,13 +200,14 @@
     <div class="admin-pagination">{{ $books->links('pagination::bootstrap-5') }}</div>
 </section>
 
-@include('admin.books.form', ['book' => $newBook])
+@include('admin.books.form', ['book' => $newBook, 'bookCategories' => $bookCategories])
 @foreach ($books as $book)
-    @include('admin.books.form', ['book' => $book])
+    @include('admin.books.form', ['book' => $book, 'bookCategories' => $bookCategories])
 @endforeach
 @if ($modalBook && !$books->getCollection()->contains('id', $modalBook->id))
-    @include('admin.books.form', ['book' => $modalBook])
+    @include('admin.books.form', ['book' => $modalBook, 'bookCategories' => $bookCategories])
 @endif
+@include('admin.books.category-form')
 
 <div class="modal fade admin-modal" id="import-books-modal" tabindex="-1" aria-labelledby="import-books-title" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">

@@ -33,7 +33,7 @@ class Support extends Model
 
     public function imageUrl(): string
     {
-        if (str_starts_with($this->image_path, 'img/supports/')) {
+        if (str_starts_with($this->image_path, 'img/support/') || str_starts_with($this->image_path, 'img/supports/')) {
             return asset($this->image_path);
         }
 

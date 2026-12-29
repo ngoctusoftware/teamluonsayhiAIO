@@ -54,7 +54,7 @@
                     <article class="book-library-card">
                         <div class="book-library-cover">
                             @if ($book->cover)
-                                <img src="{{ asset('storage/'.$book->cover) }}" alt="Bìa {{ $book->title }}">
+                                <img src="{{ $book->coverUrl() }}" alt="Bìa {{ $book->title }}">
                             @else
                                 <span class="book-library-placeholder" aria-hidden="true">{{ mb_substr($book->title, 0, 1) }}</span>
                             @endif

@@ -4,16 +4,20 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\BookRequest;
+use App\Models\BookCategory;
 use App\Models\Books;
 use App\Support\AdminCsv;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
+use RuntimeException;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class BookController extends Controller
@@ -47,6 +51,7 @@ class BookController extends Controller
 
         $books = $query->paginate(15)->withQueryString();
         $icons = $this->get_data_icon();
+        $bookCategories = BookCategory::query()->orderBy('sort_order')->orderBy('name')->get();
         $categories = Books::query()
             ->whereNotNull('category')
             ->where('category', '!=', '')
@@ -62,7 +67,15 @@ class BookController extends Controller
 
         $newBook = new Books(['is_visible' => true]);
 
-        return view('admin.books.index', compact('books', 'keyword', 'icons', 'categories', 'newBook', 'modalBook'));
+        return view('admin.books.index', compact(
+            'books',
+            'keyword',
+            'icons',
+            'categories',
+            'bookCategories',
+            'newBook',
+            'modalBook',
+        ));
     }
 
     public function create(): RedirectResponse
@@ -76,7 +89,7 @@ class BookController extends Controller
         unset($data['cover']);
 
         if ($request->hasFile('cover')) {
-            $data['cover'] = $request->file('cover')->store('covers', 'public');
+            $data['cover'] = $this->storeCover($request->file('cover'));
         }
 
         Books::create($data);
@@ -96,13 +109,13 @@ class BookController extends Controller
         $oldCover = $book->cover;
 
         if ($request->hasFile('cover')) {
-            $data['cover'] = $request->file('cover')->store('covers', 'public');
+            $data['cover'] = $this->storeCover($request->file('cover'));
         }
 
         $book->update($data);
 
         if (isset($data['cover']) && $oldCover) {
-            Storage::disk('public')->delete($oldCover);
+            $this->deleteCover($oldCover);
         }
 
         return redirect()->route('admin.books.index')->with('success', 'Đã cập nhật sách.');
@@ -113,7 +126,7 @@ class BookController extends Controller
         $book->delete();
 
         if ($book->cover) {
-            Storage::disk('public')->delete($book->cover);
+            $this->deleteCover($book->cover);
         }
 
         return back()->with('success', 'Đã xoá sách.');
@@ -136,7 +149,7 @@ class BookController extends Controller
         $books = Books::query()->whereKey($validated['ids'])->get();
         foreach ($books as $book) {
             if ($book->cover) {
-                Storage::disk('public')->delete($book->cover);
+                $this->deleteCover($book->cover);
             }
         }
 
@@ -157,6 +170,7 @@ class BookController extends Controller
         if (filled($validated['category'] ?? null)) {
             $query->where('category', $validated['category']);
         }
+
         if (($validated['visibility'] ?? 'all') === 'visible') {
             $query->where('is_visible', true);
         } elseif (($validated['visibility'] ?? 'all') === 'hidden') {
@@ -177,6 +191,38 @@ class BookController extends Controller
             $book->description ?? '',
             $book->is_visible ? '1' : '0',
         ]));
+    }
+
+    private function storeCover(UploadedFile $cover): string
+    {
+        $directory = Storage::disk('public_assets')->path('img/books');
+
+        if (! File::isDirectory($directory)) {
+            File::ensureDirectoryExists($directory, 0775);
+        }
+
+        if (! File::isDirectory($directory) || ! File::chmod($directory, 0775)) {
+            throw new RuntimeException('Unable to prepare the book image directory for upload.');
+        }
+
+        $path = $cover->store('img/books', 'public_assets');
+
+        if ($path === false) {
+            throw ValidationException::withMessages([
+                'cover' => 'Không thể lưu ảnh bìa. Vui lòng thử lại.',
+            ]);
+        }
+
+        return $path;
+    }
+
+    private function deleteCover(string $coverPath): void
+    {
+        if (str_starts_with($coverPath, 'img/books/')) {
+            Storage::disk('public_assets')->delete('img/books/'.basename($coverPath));
+        } elseif (str_starts_with($coverPath, 'covers/')) {
+            Storage::disk('public')->delete($coverPath);
+        }
     }
 
     public function import(Request $request): RedirectResponse

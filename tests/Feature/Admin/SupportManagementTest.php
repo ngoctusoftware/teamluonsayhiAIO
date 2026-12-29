@@ -20,6 +20,7 @@ class SupportManagementTest extends TestCase
     public function test_admin_can_create_update_and_delete_a_guide_and_its_uploaded_images(): void
     {
         Storage::fake('public');
+        Storage::fake('public_assets');
         $this->signInAsAdmin();
 
         $this->get(route('admin.support.create'))
@@ -49,7 +50,10 @@ class SupportManagementTest extends TestCase
             'id' => $guide->getKey(),
             'position' => 20,
         ]);
-        Storage::disk('public')->assertExists($originalImagePath);
+        self::assertStringStartsWith('img/support/', $originalImagePath);
+        Storage::disk('public_assets')->assertExists($originalImagePath);
+        self::assertSame(asset($originalImagePath), $guide->imageUrl());
+        self::assertSame(0775, fileperms(Storage::disk('public_assets')->path('img/support')) & 0777);
 
         $this->get(route('admin.support.edit', $guide))
             ->assertRedirect(route('admin.support.index', [
@@ -80,14 +84,14 @@ class SupportManagementTest extends TestCase
             'title' => 'Hướng dẫn đã cập nhật',
             'position' => 21,
         ]);
-        Storage::disk('public')->assertMissing($originalImagePath);
-        Storage::disk('public')->assertExists($updatedImagePath);
+        Storage::disk('public_assets')->assertMissing($originalImagePath);
+        Storage::disk('public_assets')->assertExists($updatedImagePath);
 
         $this->delete(route('admin.support.destroy', $guide))
             ->assertRedirect(route('admin.support.index'));
 
         $this->assertModelMissing($guide);
-        Storage::disk('public')->assertMissing($updatedImagePath);
+        Storage::disk('public_assets')->assertMissing($updatedImagePath);
     }
 
     public function test_admin_can_search_export_and_bulk_delete_guides(): void

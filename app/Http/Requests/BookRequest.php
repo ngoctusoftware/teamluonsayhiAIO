@@ -22,7 +22,7 @@ class BookRequest extends FormRequest
         return [
             'title' => ['required', 'string', 'max:255'],
             'author' => ['required', 'string', 'max:255'],
-            'category' => ['nullable', 'string', 'max:100'],
+            'category' => ['nullable', 'string', 'max:100', Rule::exists('books_categories', 'name')],
             'isbn' => ['nullable', 'string', 'max:20', Rule::unique('books', 'isbn')->ignore($this->route('book'))],
             'price' => ['required', 'integer', 'min:0', 'max:4000000000'],
             'quantity' => ['required', 'integer', 'min:0', 'max:1000000'],

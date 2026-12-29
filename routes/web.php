@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\BookCategoryController;
 use App\Http\Controllers\Admin\BookController;
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\DashboardController;
@@ -62,6 +63,7 @@ Route::prefix('admin')
         });
 
         Route::prefix('books')->name('books.')->controller(BookController::class)->group(function () {
+            Route::post('/categories', [BookCategoryController::class, 'store'])->name('categories.store');
             Route::get('/', 'index')->name('index');
             Route::get('/create', 'create')->name('create');
             Route::post('/', 'store')->name('store');

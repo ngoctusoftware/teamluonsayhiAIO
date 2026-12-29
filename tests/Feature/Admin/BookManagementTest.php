@@ -2,9 +2,11 @@
 
 namespace Tests\Feature\Admin;
 
+use App\Models\BookCategory;
 use App\Models\Books;
 use App\Models\Role;
 use App\Models\User;
+use Database\Seeders\BooksCategorySeeder;
 use Database\Seeders\RoleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -18,7 +20,15 @@ class BookManagementTest extends TestCase
     public function test_admin_can_create_update_toggle_and_delete_a_book(): void
     {
         Storage::fake('public');
+        Storage::fake('public_assets');
+        $bookImagesDirectory = Storage::disk('public_assets')->path('img/books');
+        self::assertTrue(mkdir($bookImagesDirectory, 0700, true));
+        self::assertTrue(chmod($bookImagesDirectory, 0700));
         $this->signInAsAdmin();
+        BookCategory::query()->create([
+            'name' => 'Debate Pro Junior',
+            'slug' => 'debate-pro-junior',
+        ]);
 
         $this->get(route('admin.books.create'))
             ->assertRedirect(route('admin.books.index', ['modal' => 'create-book-modal']));
@@ -45,15 +55,21 @@ class BookManagementTest extends TestCase
             'title' => 'Debate Pro Junior Book 1',
             'is_visible' => 1,
         ]);
-        Storage::disk('public')->assertExists($book->cover);
+        self::assertStringStartsWith('img/books/', $book->cover);
+        Storage::disk('public_assets')->assertExists($book->cover);
+        self::assertSame(asset($book->cover), $book->coverUrl());
+        self::assertSame(0775, fileperms(Storage::disk('public_assets')->path('img/books')) & 0777);
 
         $this->get(route('admin.books.edit', $book))
             ->assertRedirect(route('admin.books.index', ['modal' => 'edit-book-modal-'.$book->id]));
         $this->get(route('admin.books.index', ['modal' => 'edit-book-modal-'.$book->id]))
             ->assertOk()
             ->assertSee('id="edit-book-modal-'.$book->id.'"', false)
+            ->assertSee('id="edit-book-modal-'.$book->id.'-category"', false)
+            ->assertSee('value="Debate Pro Junior"', false)
             ->assertSee('data-bs-target="#edit-book-modal-'.$book->id.'"', false);
 
+        $originalCover = $book->cover;
         $this->put(route('admin.books.update', $book), [
             'title' => 'Debate Pro Junior Book 1 - Updated',
             'author' => 'TEAM LUON SAY HI',
@@ -63,12 +79,18 @@ class BookManagementTest extends TestCase
             'quantity' => 10,
             'description' => 'Phiên bản cập nhật.',
             'is_visible' => '1',
+            'cover' => UploadedFile::fake()->image('updated-cover.jpg', 600, 800),
         ])->assertRedirect(route('admin.books.index'));
 
+        $book->refresh();
+        $updatedCover = $book->cover;
         $this->assertDatabaseHas('books', [
             'id' => $book->id,
             'title' => 'Debate Pro Junior Book 1 - Updated',
         ]);
+        self::assertStringStartsWith('img/books/', $updatedCover);
+        Storage::disk('public_assets')->assertMissing($originalCover);
+        Storage::disk('public_assets')->assertExists($updatedCover);
 
         $this->patch(route('admin.books.visibility', $book))
             ->assertRedirect();
@@ -77,6 +99,7 @@ class BookManagementTest extends TestCase
         $this->delete(route('admin.books.destroy', $book))
             ->assertRedirect();
         $this->assertDatabaseMissing('books', ['id' => $book->id]);
+        Storage::disk('public_assets')->assertMissing($updatedCover);
     }
 
     public function test_book_create_modal_reopens_with_validation_errors_and_old_input(): void
@@ -94,6 +117,73 @@ class BookManagementTest extends TestCase
             ->assertSee('id="create-book-modal"', false)
             ->assertSee('const modalId = "create-book-modal";', false)
             ->assertSee('value="Draft resource"', false);
+
+        $this->assertDatabaseCount('books', 0);
+    }
+
+    public function test_admin_can_create_book_category_and_resume_the_book_form_with_it_selected(): void
+    {
+        $this->post(route('admin.books.categories.store'))
+            ->assertRedirect(route('login'));
+
+        $this->signInAsAdmin();
+        $this->seed(BooksCategorySeeder::class);
+
+        $this->post(route('admin.books.categories.store'), [
+            '_modal' => 'create-book-category-modal',
+            '_book_modal' => 'create-book-modal',
+            'name' => 'New Learning Category',
+        ])->assertRedirect(route('admin.books.index', ['modal' => 'create-book-modal']));
+
+        $this->assertDatabaseHas('books_categories', [
+            'name' => 'New Learning Category',
+            'slug' => 'new-learning-category',
+            'is_active' => 1,
+        ]);
+
+        $this->get(route('admin.books.index', ['modal' => 'create-book-modal']))
+            ->assertOk()
+            ->assertSee('value="New Learning Category"', false)
+            ->assertSee('selected>', false)
+            ->assertSee('id="create-book-category-modal"', false)
+            ->assertSee('data-book-category-trigger', false);
+    }
+
+    public function test_book_category_modal_rejects_a_name_that_generates_an_existing_slug(): void
+    {
+        $this->signInAsAdmin();
+        BookCategory::query()->create([
+            'name' => 'Existing Category',
+            'slug' => 'existing-category',
+        ]);
+
+        $this->from(route('admin.books.index'))
+            ->post(route('admin.books.categories.store'), [
+                '_modal' => 'create-book-category-modal',
+                '_book_modal' => 'create-book-modal',
+                'name' => 'Existing-Category',
+            ])
+            ->assertRedirect(route('admin.books.index'))
+            ->assertSessionHasErrors('name');
+
+        $this->assertDatabaseCount('books_categories', 1);
+    }
+
+    public function test_book_form_rejects_a_category_that_is_not_in_the_category_table(): void
+    {
+        $this->signInAsAdmin();
+
+        $this->from(route('admin.books.index'))
+            ->post(route('admin.books.store'), [
+                '_modal' => 'create-book-modal',
+                'title' => 'Uncategorized resource',
+                'author' => 'Author',
+                'category' => 'Unknown category',
+                'price' => 10000,
+                'quantity' => 1,
+            ])
+            ->assertRedirect(route('admin.books.index'))
+            ->assertSessionHasErrors('category');
 
         $this->assertDatabaseCount('books', 0);
     }
