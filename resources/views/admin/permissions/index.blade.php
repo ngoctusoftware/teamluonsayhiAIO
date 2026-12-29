@@ -20,8 +20,14 @@
                         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="1.5" /><circle cx="12" cy="12" r="1.5" /><circle cx="12" cy="19" r="1.5" /></svg>
                     </button>
                     <div class="dropdown-menu dropdown-menu-end">
-                        <a class="dropdown-item" href="{{ route('admin.permissions.export') }}">Export</a>
-                        <button class="dropdown-item" type="button" data-bs-toggle="modal" data-bs-target="#import-permissions-modal">Import</button>
+                        <a class="dropdown-item" href="{{ route('admin.permissions.export') }}" title="Xuất danh sách phân quyền">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 17v3h14v-3" /></svg>
+                            Export
+                        </a>
+                        <button class="dropdown-item" type="button" data-bs-toggle="modal" data-bs-target="#import-permissions-modal" title="Nhập danh sách phân quyền">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0L8 8m4-4 4 4M5 17v3h14v-3" /></svg>
+                            Import
+                        </button>
                     </div>
                 </div>
             </div>

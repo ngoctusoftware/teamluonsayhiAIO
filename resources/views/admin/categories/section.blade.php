@@ -47,14 +47,21 @@
                     </svg>
                 </button>
                 <div class="dropdown-menu dropdown-menu-end">
-                    <a class="dropdown-item" href="{{ route('admin.categories.export') }}">Export</a>
+                    <a class="dropdown-item" href="{{ route('admin.categories.export') }}" title="Xuất danh sách danh mục">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 17v3h14v-3" /></svg>
+                        Export
+                    </a>
                     <button class="dropdown-item" type="button" data-bs-toggle="modal"
-                        data-bs-target="#import-categories-modal">Import</button>
+                        data-bs-target="#import-categories-modal" title="Nhập danh sách danh mục">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0L8 8m4-4 4 4M5 17v3h14v-3" /></svg>
+                        Import
+                    </button>
                     <button class="dropdown-item" type="button" data-bs-toggle="modal"
                         data-bs-target="#create-category-modal" aria-label="Thêm danh mục" title="Thêm danh mục">
                         @isset($icons['plus'])
                             {!! $icons['plus'] !!}
                         @endisset
+                        Thêm danh mục
                     </button>
                 </div>
             </div>

@@ -1652,7 +1652,7 @@ table td {
 
 .admin-filter-grid {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(1, minmax(0, 1fr));
     min-width: 0;
     gap: 12px;
 }
@@ -1675,7 +1675,7 @@ table td {
     min-height: 40px;
     padding: 8px 10px;
     border: 1px solid #ded7dc;
-    border-radius: 8px;
+    border-radius: 5px;
     background: #fff;
     color: #302b34;
 }

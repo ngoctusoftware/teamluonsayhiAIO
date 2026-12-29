@@ -43,14 +43,41 @@ Route::prefix('admin')
         Route::post('roles/import', [RoleController::class, 'import'])->name('roles.import');
         Route::delete('roles/bulk-destroy', [RoleController::class, 'bulkDestroy'])->name('roles.bulk-destroy');
         Route::resource('roles', RoleController::class)->except(['create', 'edit', 'show']);
-        Route::get('categories/export', [CategoryController::class, 'export'])->name('categories.export');
-        Route::post('categories/import', [CategoryController::class, 'import'])->name('categories.import');
-        Route::delete('categories/bulk-destroy', [CategoryController::class, 'bulkDestroy'])->name('categories.bulk-destroy');
-        Route::resource('categories', CategoryController::class)->except(['create', 'edit', 'show']);
-        Route::get('permissions', [PermissionController::class, 'index'])->name('permissions.index');
-        Route::get('permissions/export', [PermissionController::class, 'export'])->name('permissions.export');
-        Route::post('permissions/import', [PermissionController::class, 'import'])->name('permissions.import');
-        Route::patch('permissions/{role}', [PermissionController::class, 'update'])->name('permissions.update');
+        // Route::get('categories/export', [CategoryController::class, 'export'])->name('categories.export');
+        // Route::post('categories/import', [CategoryController::class, 'import'])->name('categories.import');
+        // Route::delete('categories/bulk-destroy', [CategoryController::class, 'bulkDestroy'])->name('categories.bulk-destroy');
+        // Route::resource('categories', CategoryController::class)->except(['create', 'edit', 'show']);
+        // Route::get('permissions', [PermissionController::class, 'index'])->name('permissions.index');
+        // Route::get('permissions/export', [PermissionController::class, 'export'])->name('permissions.export');
+        // Route::post('permissions/import', [PermissionController::class, 'import'])->name('permissions.import');
+        // Route::patch('permissions/{role}', [PermissionController::class, 'update'])->name('permissions.update');
+    
+
+        Route::prefix('categories')->name('categories.')->controller(CategoryController::class)->group(function () {            
+            // Route::get('/export', [CategoryController::class, 'export'])->name('export');
+            // Route::post('/import', [CategoryController::class, 'import'])->name('import');
+            // Route::delete('/bulk-destroy', [CategoryController::class, 'bulkDestroy'])->name('bulk-destroy');
+            // Route::resource('', CategoryController::class)->except(['create', 'edit', 'show']);
+
+            Route::get('/', 'index')->name('index');
+            Route::get('/create', 'create')->name('create');
+            Route::post('/', 'store')->name('store');
+            Route::get('/import', 'import')->name('import');
+            Route::get('/export', 'export')->name('export');
+            Route::delete('/bulk', 'bulkDestroy')->name('bulk-destroy');
+            Route::get('/{icon}/edit', 'edit')->name('edit');
+            Route::put('/{icon}', 'update')->name('update');
+            Route::delete('/{icon}', 'destroy')->name('destroy');
+            
+        });
+
+        // Phần quyền
+        Route::prefix('permissions')->name('permissions.')->controller(PermissionController::class)->group(function () {
+            Route::get('/', [PermissionController::class, 'index'])->name('index');
+            Route::get('/export', [PermissionController::class, 'export'])->name('export');
+            Route::post('/import', [PermissionController::class, 'import'])->name('import');
+            Route::patch('/{role}', [PermissionController::class, 'update'])->name('update');
+        });
 
         // Quản lý học tập
         Route::prefix('icons')->name('icons.')->controller(IconController::class)->group(function () {
@@ -81,7 +108,7 @@ Route::prefix('admin')
         // Route::get('books/export', [BookController::class, 'export'])->name('books.export');
         // Route::delete('books/bulk-destroy', [BookController::class, 'bulkDestroy'])->name('books.bulk-destroy');
         // Route::resource('books', BookController::class)->except('show');
-
+    
         Route::prefix('supports')->name('support.')->controller(SupportController::class)->group(function () {
             Route::get('/', 'index')->name('index');
             Route::get('/create', 'create')->name('create');
