@@ -2,40 +2,13 @@
 @section('title', 'Quản lý học liệu')
 
 @push('styles')
-<style>
-    .book-admin { display:grid; gap:14px; }
-    .book-filter { display:grid; grid-template-columns:minmax(220px,2fr) repeat(3,minmax(140px,1fr)); gap:10px; align-items:end; padding:0; min-width:0; }
-    .book-filter label { display:grid; gap:5px; color:#77717b; font-size:.75rem; font-weight:750; }
-    .book-filter input,.book-filter select { width:100%; height:40px; box-sizing:border-box; border:1px solid #dfdae1; border-radius:8px; background:#fff; padding:0 10px; }
-    .book-filter-actions { display:grid; grid-template-columns:repeat(2,minmax(96px,1fr)); justify-content:end; gap:8px; padding:0; }
-    .book-filter-actions > .admin-primary-button,.book-filter-actions > .admin-secondary-button { width:100%; height:40px; box-sizing:border-box; padding:7px 11px; border-radius:8px; font-size:.78rem; }
-    @media(max-width:1230px){ .book-admin .admin-filter-card{grid-template-columns:minmax(0,1fr) 220px}.book-filter{grid-template-columns:repeat(4,minmax(0,1fr))} }
-    .book-admin .admin-table-card { border-color:#eee3e9; border-radius:12px; box-shadow:0 8px 22px #39263308; }
-    .book-admin .admin-table td { vertical-align:middle; }
-    .book-cover-cell { display:flex; align-items:center; gap:12px; min-width:250px; }
-    .book-cover { width:48px; height:64px; border-radius:7px; object-fit:cover; background:#f2edf0; border:1px solid #ebe5ea; }
-    .book-cover-placeholder { display:grid; place-items:center; width:48px; height:64px; border-radius:7px; background:#f7eef3; color:#b50050; font-weight:800; }
-    .book-primary-cell { display:grid; gap:3px; }
-    .book-primary-cell small { color:#8c8690; }
-    .book-status { display:inline-flex; align-items:center; gap:6px; border:0; border-radius:999px; padding:5px 9px; font-size:.73rem; font-weight:800; cursor:pointer; }
-    .book-status.visible { background:#dcf5e8; color:#17603f; }
-    .book-status.hidden { background:#f1edf2; color:#69616d; }
-    .book-status svg { width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
-    @media(max-width:968px){
-        .book-admin .admin-filter-card{grid-template-columns:minmax(0,1fr)}
-        .book-filter{grid-template-columns:repeat(2,minmax(0,1fr))}
-        .book-filter-actions{grid-template-columns:repeat(2,minmax(0,1fr));justify-content:stretch}
-    }
-    @media(max-width:680px){
-        .book-filter{grid-template-columns:minmax(0,1fr)}
-        .book-filter-actions{grid-template-columns:repeat(2,minmax(0,1fr))}
-    }
-</style>
+    <link rel="stylesheet" href="{{ asset('css/books.css') }}">
 @endpush
 
 @section('content')
 <section class="admin-page admin-list-page book-admin" data-bulk-delete data-bulk-label="học liệu">
-    <form id="bulk-books-form" method="POST" action="{{ route('admin.books.bulk-destroy') }}" onsubmit="return confirm('Xóa các học liệu đã chọn?')">
+    <form id="bulk-books-form" method="POST" action="{{ route('admin.books.bulk-destroy') }}"
+        data-confirm-delete="Xóa các học liệu đã chọn?">
         @csrf @method('DELETE')
     </form>
 
@@ -98,8 +71,11 @@
             <label>Danh mục
                 <select name="category">
                     <option value="">Tất cả danh mục</option>
-                    @foreach ($categories as $category)
-                        <option value="{{ $category }}" @selected(request('category') === $category)>{{ $category }}</option>
+                    @foreach ($bookCategories as $bookCategory)
+                        <option value="{{ $bookCategory->name }}"
+                            @selected(request('category') === $bookCategory->name)>
+                            {{ $bookCategory->name }}
+                        </option>
                     @endforeach
                 </select>
             </label>
@@ -159,8 +135,8 @@
                                         <span class="book-cover-placeholder" aria-hidden="true">{{ mb_substr($book->title, 0, 1) }}</span>
                                     @endif
                                     <div class="book-primary-cell">
-                                        <strong>{{ $book->title }}</strong>
-                                        <small>{{ $book->isbn ?: 'Chưa có ISBN' }}</small>
+                                        <strong>{{ $book->category }} - {{ $book->title }}</strong>
+                                        <!-- <small>{{ $book->isbn ?: 'Chưa có ISBN' }}</small> -->
                                     </div>
                                 </div>
                             </td>
@@ -168,7 +144,7 @@
                             <td>{{ $book->category ?: 'Chưa phân loại' }}</td>
                             <td class="text-end">{{ number_format($book->price, 0, ',', '.') }} ₫</td>
                             <td class="text-end">{{ number_format($book->quantity, 0, ',', '.') }}</td>
-                            <td>
+                            <td class="text-center">
                                 <form method="POST" action="{{ route('admin.books.visibility', $book) }}" class="d-inline">
                                     @csrf
                                     @method('PATCH')
@@ -192,7 +168,8 @@
                                     <button class="admin-icon-button" type="button" data-bs-toggle="modal" data-bs-target="#edit-book-modal-{{ $book->id }}" title="Sửa" aria-label="Sửa {{ $book->title }}">
                                         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 5 5 5M4 20l4.5-1 10-10a2.1 2.1 0 0 0-3-3l-10 10L4 20Z"/></svg>
                                     </button>
-                                    <form method="POST" action="{{ route('admin.books.destroy', $book) }}" onsubmit="return confirm('Xóa cuốn học liệu này?')">
+                                    <form method="POST" action="{{ route('admin.books.destroy', $book) }}"
+                                        data-confirm-delete="Xóa cuốn học liệu này?">
                                         @csrf @method('DELETE')
                                         <button class="admin-icon-button is-danger" type="submit" title="Xóa" aria-label="Xóa {{ $book->title }}">
                                             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6m4-6v6M5 7l1 14h12l1-14M9 7V4h6v3"/></svg>

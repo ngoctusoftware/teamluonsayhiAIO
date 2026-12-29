@@ -2,7 +2,8 @@
 
 @section('content')
     <section class="admin-page admin-list-page" data-bulk-delete data-bulk-label="người dùng">
-        <form id="bulk-users-form" method="POST" action="{{ route('admin.users.bulk-destroy') }}">
+        <form id="bulk-users-form" method="POST" action="{{ route('admin.users.bulk-destroy') }}"
+            data-confirm-delete="Xóa các người dùng đã chọn?">
             @csrf @method('DELETE')
         </form>
         <div class="admin-page-header">
@@ -114,7 +115,8 @@
                                         <button class="admin-icon-button" type="button" data-bs-toggle="modal" data-bs-target="#edit-user-{{ $user->id }}" aria-label="Sửa người dùng {{ $user->name }}" title="Sửa">
                                             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 5 5 5M4 20l4.5-1 10-10a2.1 2.1 0 0 0-3-3l-10 10L4 20Z" /></svg>
                                         </button>
-                                        <form method="POST" action="{{ route('admin.users.destroy', $user) }}" onsubmit="return confirm('Xóa người dùng này?')">
+                                        <form method="POST" action="{{ route('admin.users.destroy', $user) }}"
+                                            data-confirm-delete="Xóa người dùng này?">
                                             @csrf @method('DELETE')
                                             <button class="admin-icon-button is-danger" type="submit" aria-label="Xóa người dùng {{ $user->name }}" title="Xóa">
                                                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6m4-6v6M5 7l1 14h12l1-14M9 7V4h6v3" /></svg>

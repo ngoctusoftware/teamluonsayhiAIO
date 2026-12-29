@@ -76,7 +76,7 @@
 
 
         <form id="ic-bulk" method="POST" action="{{ route('admin.icons.bulk-destroy') }}"
-            onsubmit="return confirm('Xóa các biểu tượng đã chọn?')">
+            data-confirm-delete="Xóa các biểu tượng đã chọn?">
             @csrf
             @method('DELETE')
         </form>
@@ -115,7 +115,7 @@
                                             </svg>
                                         </button>
                                         <form method="POST" action="{{ route('admin.icons.destroy', $icon) }}"
-                                            onsubmit="return confirm('Xóa biểu tượng này?')">
+                                            data-confirm-delete="Xóa biểu tượng này?">
                                             @csrf
                                             @method('DELETE')
                                             <button class="ic-del" aria-label="Xóa {{ $icon->name }}">

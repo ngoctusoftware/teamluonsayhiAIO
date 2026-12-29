@@ -52,12 +52,6 @@ class BookController extends Controller
         $books = $query->paginate(15)->withQueryString();
         $icons = $this->get_data_icon();
         $bookCategories = BookCategory::query()->orderBy('sort_order')->orderBy('name')->get();
-        $categories = Books::query()
-            ->whereNotNull('category')
-            ->where('category', '!=', '')
-            ->distinct()
-            ->orderBy('category')
-            ->pluck('category');
         $modalBook = null;
         $modal = $request->query('modal');
 
@@ -71,7 +65,6 @@ class BookController extends Controller
             'books',
             'keyword',
             'icons',
-            'categories',
             'bookCategories',
             'newBook',
             'modalBook',

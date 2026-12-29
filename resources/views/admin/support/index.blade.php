@@ -2,7 +2,8 @@
 
 @section('content')
     <section class="admin-page admin-list-page" data-bulk-delete data-bulk-label="hướng dẫn">
-        <form id="bulk-support-form" method="POST" action="{{ route('admin.support.bulk-destroy') }}">
+        <form id="bulk-support-form" method="POST" action="{{ route('admin.support.bulk-destroy') }}"
+            data-confirm-delete="Xóa các hướng dẫn đã chọn?">
             @csrf
             @method('DELETE')
         </form>
@@ -59,7 +60,7 @@
         </header>
 
         <form class="admin-filter-card admin-support-filter-card" method="GET" action="{{ route('admin.support.index') }}">
-            <div class="admin-filter-grid">
+            <div class="admin-filter-grid-books">
                 <label>Tìm kiếm hướng dẫn
                     <input type="search" name="search" value="{{ $search }}" placeholder="Nhập tiêu đề hướng dẫn">
                 </label>
@@ -117,7 +118,7 @@
                                         <span>Sửa</span>
                                     </button>
                                     <form method="POST" action="{{ route('admin.support.destroy', $guide) }}"
-                                        onsubmit="return confirm('Xóa hướng dẫn này?')">
+                                        data-confirm-delete="Xóa hướng dẫn này?">
                                         @csrf
                                         @method('DELETE')
                                         <button class="admin-support-action is-danger" type="submit"

@@ -213,6 +213,41 @@
             </footer>
         </div>
 
+        <div class="modal fade delete-confirm-modal" id="delete-confirm-modal" tabindex="-1"
+            aria-labelledby="delete-confirm-modal-label" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="delete-confirm-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                            stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v5M14 11v5" />
+                        </svg>
+                    </div>
+                    <button type="button" class="delete-confirm-close" data-bs-dismiss="modal" aria-label="Đóng">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                            stroke-linecap="round" aria-hidden="true">
+                            <path d="m6 6 12 12M18 6 6 18" />
+                        </svg>
+                    </button>
+                    <div class="delete-confirm-body">
+                        <span class="delete-confirm-eyebrow">Hành động không thể hoàn tác</span>
+                        <h5 class="modal-title" id="delete-confirm-modal-label">Xác nhận xóa</h5>
+                        <p data-delete-confirm-message>Bạn có chắc chắn muốn xóa mục này?</p>
+                    </div>
+                    <div class="delete-confirm-footer">
+                        <button type="button" class="delete-confirm-cancel" data-bs-dismiss="modal">Hủy bỏ</button>
+                        <button type="button" class="delete-confirm-submit" data-delete-confirm-button>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v5M14 11v5" />
+                            </svg>
+                            Xóa ngay
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
         <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
         <script>
             const sidebarToggle = document.querySelector('[data-sidebar-toggle]');
@@ -354,18 +389,41 @@
                     checkbox.addEventListener('change', syncBulkSelection);
                 });
 
-                if (deleteButton) {
-                    deleteButton.addEventListener('click', (event) => {
-                        const checkedCount = checkboxes.filter((checkbox) => checkbox.checked).length;
-                        const label = scope.dataset.bulkLabel ?? 'bản ghi';
+                syncBulkSelection();
+            });
 
-                        if (!window.confirm(`Xóa ${checkedCount} ${label} đã chọn?`)) {
-                            event.preventDefault();
-                        }
-                    });
+            const deleteConfirmModalElement = document.getElementById('delete-confirm-modal');
+            const deleteConfirmModal = deleteConfirmModalElement
+                ? bootstrap.Modal.getOrCreateInstance(deleteConfirmModalElement)
+                : null;
+            const deleteConfirmMessage = deleteConfirmModalElement?.querySelector('[data-delete-confirm-message]');
+            const deleteConfirmButton = deleteConfirmModalElement?.querySelector('[data-delete-confirm-button]');
+            let pendingDeleteForm = null;
+
+            document.addEventListener('submit', (event) => {
+                const form = event.target;
+                if (!(form instanceof HTMLFormElement) || !form.hasAttribute('data-confirm-delete')) {
+                    return;
                 }
 
-                syncBulkSelection();
+                event.preventDefault();
+                pendingDeleteForm = form;
+
+                if (deleteConfirmMessage) {
+                    deleteConfirmMessage.textContent = form.dataset.confirmDelete || 'Bạn có chắc chắn muốn xóa?';
+                }
+                deleteConfirmModal?.show();
+            });
+
+            deleteConfirmButton?.addEventListener('click', () => {
+                const form = pendingDeleteForm;
+                pendingDeleteForm = null;
+                deleteConfirmModal?.hide();
+                form?.submit();
+            });
+
+            deleteConfirmModalElement?.addEventListener('hidden.bs.modal', () => {
+                pendingDeleteForm = null;
             });
 
             document.querySelectorAll('[data-permission-select-all]').forEach((selectAll) => {

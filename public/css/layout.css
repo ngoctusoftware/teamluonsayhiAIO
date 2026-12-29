@@ -1560,6 +1560,7 @@ table td {
     stroke-width: 1.8;
     stroke-linecap: round;
     stroke-linejoin: round;
+    font-size: 15px;
 }
 
 .admin-table-card {
@@ -1649,10 +1650,15 @@ table td {
     border-radius: 12px;
     background: #fff;
 }
-
-.admin-filter-grid {
+.admin-filter-grid-books {
     display: grid;
     grid-template-columns: repeat(1, minmax(0, 1fr));
+    min-width: 0;
+    gap: 12px;
+}
+.admin-filter-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     min-width: 0;
     gap: 12px;
 }
@@ -2291,6 +2297,170 @@ table td {
     background: #fff0f6;
     color: var(--rose);
     box-shadow: 0 4px 12px #84274e14;
+}
+
+.delete-confirm-modal .modal-dialog {
+    width: min(440px, calc(100vw - 28px));
+    max-width: 440px;
+}
+
+.delete-confirm-modal .modal-content {
+    position: relative;
+    overflow: hidden;
+    padding: 30px;
+    border: 1px solid #f1dbe5;
+    border-radius: 12px;
+    background: radial-gradient(circle at 100% 0, #fff1f6 0, transparent 38%),#fff;
+    color: #302b34;
+    box-shadow: 0 28px 90px #22152138;
+}
+
+.delete-confirm-icon {
+    display: grid;
+    width: 58px;
+    height: 58px;
+    margin-bottom: 20px;
+    place-items: center;
+    border: 1px solid #f4ccd9;
+    border-radius: 18px;
+    background: #fff0f5;
+    color: #d73c68;
+    box-shadow: 0 8px 24px #d73c6818;
+}
+
+.delete-confirm-icon svg {
+    width: 27px;
+    height: 27px;
+}
+
+.delete-confirm-close {
+    position: absolute;
+    top: 18px;
+    right: 18px;
+    display: grid;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    place-items: center;
+    border: 1px solid #eee5ea;
+    border-radius: 10px;
+    background: #ffffffd9;
+    color: #776c75;
+    transition: 0.18s ease;
+}
+
+.delete-confirm-close:hover {
+    border-color: #e8c1d3;
+    background: #fff3f7;
+    color: #d73c68;
+}
+
+.delete-confirm-close svg {
+    width: 16px;
+    height: 16px;
+}
+
+.delete-confirm-eyebrow {
+    display: block;
+    margin-bottom: 7px;
+    color: #c52f5c;
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.delete-confirm-body .modal-title {
+    margin: 0 0 10px;
+    color: #2d2930;
+    font-size: 1.35rem;
+    font-weight: 800;
+}
+
+.delete-confirm-body p {
+    margin: 0;
+    color: #716974;
+    font-size: 0.94rem;
+    line-height: 1.65;
+}
+
+.delete-confirm-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 26px;
+    padding-top: 22px;
+    border-top: 1px solid #f0e8ed;
+}
+
+.delete-confirm-cancel,
+.delete-confirm-submit {
+    display: inline-flex;
+    min-height: 42px;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px 17px;
+    border-radius: 12px;
+    font-size: 0.88rem;
+    font-weight: 750;
+    transition:
+        transform 0.18s ease,
+        box-shadow 0.18s ease,
+        background-color 0.18s ease,
+        border-color 0.18s ease;
+}
+
+.delete-confirm-cancel {
+    border: 1px solid #ded6dc;
+    background: #fff;
+    color: #625a62;
+}
+
+.delete-confirm-cancel:hover {
+    border-color: #cfc3cb;
+    background: #faf7f9;
+}
+
+.delete-confirm-submit {
+    border: 1px solid #c92f60;
+    background: linear-gradient(135deg, #dd3e70, #c72e5a);
+    color: #fff;
+    box-shadow: 0 8px 18px #c72e5a30;
+}
+
+.delete-confirm-submit:hover {
+    transform: translateY(-1px);
+    background: linear-gradient(135deg, #d93267, #b92651);
+    box-shadow: 0 10px 22px #c72e5a40;
+}
+
+.delete-confirm-submit svg {
+    width: 17px;
+    height: 17px;
+}
+
+.delete-confirm-cancel:focus-visible,
+.delete-confirm-submit:focus-visible,
+.delete-confirm-close:focus-visible {
+    outline: 3px solid #d73c6840;
+    outline-offset: 2px;
+}
+
+@media (max-width: 480px) {
+    .delete-confirm-modal .modal-content {
+        padding: 24px 20px 20px;
+        border-radius: 18px;
+    }
+
+    .delete-confirm-footer {
+        flex-direction: column-reverse;
+    }
+
+    .delete-confirm-cancel,
+    .delete-confirm-submit {
+        width: 100%;
+    }
 }
 
 .admin-modal-close:active {

@@ -1,6 +1,5 @@
 <?php
 
-use App\Http\Controllers\Admin\BookCategoryController;
 use App\Http\Controllers\Admin\BookController;
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\DashboardController;
@@ -34,31 +33,50 @@ Route::prefix('admin')
     ->middleware(['auth', 'ensure.admin'])
     ->group(function (): void {
         Route::get('/', DashboardController::class)->name('admin.home');
-        Route::get('/dashboard', DashboardController::class)->name('dashboard');
-        Route::get('users/export', [UserController::class, 'export'])->name('users.export');
-        Route::post('users/import', [UserController::class, 'import'])->name('users.import');
-        Route::delete('users/bulk-destroy', [UserController::class, 'bulkDestroy'])->name('users.bulk-destroy');
+        
+        Route::prefix('dashboard')->name('dashboard.')->controller(DashboardController::class)->group(function () {
+            Route::get('/', DashboardController::class)->name('dashboard');
+        });
+
+        
+        Route::prefix('users')->name('users.')->controller(UserController::class)->group(function () {
+            Route::get('users/export', 'export')->name('export');
+            Route::post('users/import', 'import')->name('import');
+            Route::delete('users/bulk-destroy', 'bulkDestroy')->name('bulk-destroy');
+        });
         Route::resource('users', UserController::class)->except(['create', 'edit', 'show']);
-        Route::get('roles/export', [RoleController::class, 'export'])->name('roles.export');
-        Route::post('roles/import', [RoleController::class, 'import'])->name('roles.import');
-        Route::delete('roles/bulk-destroy', [RoleController::class, 'bulkDestroy'])->name('roles.bulk-destroy');
-        Route::resource('roles', RoleController::class)->except(['create', 'edit', 'show']);
+
+
+
+        // Route::get('roles/export', [RoleController::class, 'export'])->name('roles.export');
+        // Route::post('roles/import', [RoleController::class, 'import'])->name('roles.import');
+        // Route::delete('roles/bulk-destroy', [RoleController::class, 'bulkDestroy'])->name('roles.bulk-destroy');
+        // Route::resource('roles', RoleController::class)->except(['create', 'edit', 'show']);
+
         // Route::get('categories/export', [CategoryController::class, 'export'])->name('categories.export');
         // Route::post('categories/import', [CategoryController::class, 'import'])->name('categories.import');
         // Route::delete('categories/bulk-destroy', [CategoryController::class, 'bulkDestroy'])->name('categories.bulk-destroy');
         // Route::resource('categories', CategoryController::class)->except(['create', 'edit', 'show']);
+
         // Route::get('permissions', [PermissionController::class, 'index'])->name('permissions.index');
         // Route::get('permissions/export', [PermissionController::class, 'export'])->name('permissions.export');
         // Route::post('permissions/import', [PermissionController::class, 'import'])->name('permissions.import');
         // Route::patch('permissions/{role}', [PermissionController::class, 'update'])->name('permissions.update');
-    
 
-        Route::prefix('categories')->name('categories.')->controller(CategoryController::class)->group(function () {            
-            // Route::get('/export', [CategoryController::class, 'export'])->name('export');
-            // Route::post('/import', [CategoryController::class, 'import'])->name('import');
-            // Route::delete('/bulk-destroy', [CategoryController::class, 'bulkDestroy'])->name('bulk-destroy');
-            // Route::resource('', CategoryController::class)->except(['create', 'edit', 'show']);
+        // Route::prefix('users')->name('users.')->controller(UserController::class)->group(function () {
+        //     Route::get('/', 'index')->name('index');
+        //     Route::get('/create', 'create')->name('create');
+        //     Route::post('/', 'store')->name('store');
+        //     Route::get('/import', 'import')->name('import');
+        //     Route::get('/export', 'export')->name('export');
+        //     Route::delete('/bulk', 'bulkDestroy')->name('bulk-destroy');
+        //     Route::get('/{icon}/edit', 'edit')->name('edit');
+        //     Route::put('/{icon}', 'update')->name('update');
+        //     Route::delete('/{icon}', 'destroy')->name('destroy');
+        // });
 
+
+        Route::prefix('categories')->name('categories.')->controller(RoleController::class)->group(function () {
             Route::get('/', 'index')->name('index');
             Route::get('/create', 'create')->name('create');
             Route::post('/', 'store')->name('store');
@@ -68,7 +86,18 @@ Route::prefix('admin')
             Route::get('/{icon}/edit', 'edit')->name('edit');
             Route::put('/{icon}', 'update')->name('update');
             Route::delete('/{icon}', 'destroy')->name('destroy');
-            
+        });
+
+        Route::prefix('roles')->name('roles.')->controller(RoleController::class)->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::get('/create', 'create')->name('create');
+            Route::post('/', 'store')->name('store');
+            Route::get('/import', 'import')->name('import');
+            Route::get('/export', 'export')->name('export');
+            Route::delete('/bulk', 'bulkDestroy')->name('bulk-destroy');
+            Route::get('/{icon}/edit', 'edit')->name('edit');
+            Route::put('/{icon}', 'update')->name('update');
+            Route::delete('/{icon}', 'destroy')->name('destroy');
         });
 
         // Phần quyền
@@ -92,7 +121,7 @@ Route::prefix('admin')
         });
 
         Route::prefix('books')->name('books.')->controller(BookController::class)->group(function () {
-            Route::post('/categories', [BookCategoryController::class, 'store'])->name('categories.store');
+            Route::post('/categories', 'store')->name('categories.store');
             Route::get('/', 'index')->name('index');
             Route::get('/create', 'create')->name('create');
             Route::post('/', 'store')->name('store');
@@ -105,11 +134,20 @@ Route::prefix('admin')
             Route::put('/{book}', 'update')->name('update');
             Route::delete('/{book}', 'destroy')->name('destroy');
         });
-        // Route::get('books/export', [BookController::class, 'export'])->name('books.export');
-        // Route::delete('books/bulk-destroy', [BookController::class, 'bulkDestroy'])->name('books.bulk-destroy');
-        // Route::resource('books', BookController::class)->except('show');
-    
+
+
         Route::prefix('supports')->name('support.')->controller(SupportController::class)->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::get('/create', 'create')->name('create');
+            Route::post('/', 'store')->name('store');
+            Route::get('/export', 'export')->name('export');
+            Route::delete('/bulk', 'bulkDestroy')->name('bulk-destroy');
+            Route::get('/{support}/edit', 'edit')->name('edit');
+            Route::put('/{support}', 'update')->name('update');
+            Route::delete('/{support}', 'destroy')->name('destroy');
+        });
+
+        Route::prefix('units')->name('units.')->controller(SupportController::class)->group(function () {
             Route::get('/', 'index')->name('index');
             Route::get('/create', 'create')->name('create');
             Route::post('/', 'store')->name('store');

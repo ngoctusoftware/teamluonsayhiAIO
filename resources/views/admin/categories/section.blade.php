@@ -1,5 +1,6 @@
 <section class="admin-page admin-list-page admin-category-list-page" data-bulk-delete data-bulk-label="danh mục">
-    <form id="bulk-categories-form" method="POST" action="{{ route('admin.categories.bulk-destroy') }}">
+    <form id="bulk-categories-form" method="POST" action="{{ route('admin.categories.bulk-destroy') }}"
+        data-confirm-delete="Xóa các danh mục đã chọn?">
         @csrf @method('DELETE')
     </form>
     <div class="admin-page-header">
@@ -179,7 +180,7 @@
                                                     </svg></button>
                                                 <form method="POST"
                                                     action="{{ route('admin.categories.destroy', $category) }}"
-                                                    onsubmit="return confirm('Xóa danh mục này?')">@csrf
+                                                    data-confirm-delete="Xóa danh mục này?">@csrf
                                                     @method('DELETE')<button class="admin-icon-button is-danger"
                                                         type="submit" aria-label="Xóa danh mục {{ $category->name }}"
                                                         title="Xóa"><svg viewBox="0 0 24 24" aria-hidden="true">

@@ -218,6 +218,14 @@ class BookManagementTest extends TestCase
     public function test_admin_can_filter_export_and_bulk_delete_books(): void
     {
         $this->signInAsAdmin();
+        BookCategory::query()->create([
+            'name' => 'Debating Challenge',
+            'slug' => 'debating-challenge',
+        ]);
+        BookCategory::query()->create([
+            'name' => 'Category without books',
+            'slug' => 'category-without-books',
+        ]);
         Books::query()->create([
             'title' => 'Debate Challenge',
             'author' => 'Tac gia A',
@@ -241,6 +249,7 @@ class BookManagementTest extends TestCase
             'q' => 'Debate',
             'visibility' => 'visible',
         ]))->assertOk()
+            ->assertSee('value="Category without books"', false)
             ->assertSee('Debate Challenge')
             ->assertDontSee('<strong>Exploring Debate</strong>', false);
 
