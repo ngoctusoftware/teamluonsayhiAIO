@@ -98,8 +98,8 @@ class BookManagementTest extends TestCase
 
         $this->delete(route('admin.books.destroy', $book))
             ->assertRedirect();
-        $this->assertDatabaseMissing('books', ['id' => $book->id]);
-        Storage::disk('public_assets')->assertMissing($updatedCover);
+        $this->assertSoftDeleted('books', ['id' => $book->id]);
+        Storage::disk('public_assets')->assertExists($updatedCover);
     }
 
     public function test_book_create_modal_reopens_with_validation_errors_and_old_input(): void
@@ -252,7 +252,7 @@ class BookManagementTest extends TestCase
         $this->delete(route('admin.books.bulk-destroy', ['ids' => [$hidden->id]]))
             ->assertRedirect();
 
-        $this->assertDatabaseMissing('books', ['id' => $hidden->id]);
+        $this->assertSoftDeleted('books', ['id' => $hidden->id]);
     }
 
     public function test_book_visibility_statuses_render_distinct_accessible_icons(): void

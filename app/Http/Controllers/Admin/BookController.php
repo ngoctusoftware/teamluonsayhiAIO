@@ -125,10 +125,6 @@ class BookController extends Controller
     {
         $book->delete();
 
-        if ($book->cover) {
-            $this->deleteCover($book->cover);
-        }
-
         return back()->with('success', 'Đã xoá sách.');
     }
 
@@ -145,13 +141,6 @@ class BookController extends Controller
             'ids' => ['required', 'array', 'min:1'],
             'ids.*' => ['integer', 'distinct', Rule::exists('books', 'id')],
         ]);
-
-        $books = Books::query()->whereKey($validated['ids'])->get();
-        foreach ($books as $book) {
-            if ($book->cover) {
-                $this->deleteCover($book->cover);
-            }
-        }
 
         $count = Books::query()->whereKey($validated['ids'])->delete();
 

@@ -13,6 +13,10 @@ return new class extends Migration
             $table->string('name')->unique()->nullable(false)->comment('Tên icon'); // giá trị trong @case
             $table->text('img_url')->nullable(false)->comment('URL hình ảnh icon');               // mã <svg> tương ứng
             $table->timestamps();
+            $table->foreignId('created_by')->nullable()->constrained('users')->nullOnDelete();
+            $table->foreignId('updated_by')->nullable()->constrained('users')->nullOnDelete();
+            $table->foreignId('deleted_by')->nullable()->constrained('users')->nullOnDelete();
+            $table->softDeletes();
         });
     }
 

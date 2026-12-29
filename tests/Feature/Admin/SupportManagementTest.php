@@ -90,8 +90,8 @@ class SupportManagementTest extends TestCase
         $this->delete(route('admin.support.destroy', $guide))
             ->assertRedirect(route('admin.support.index'));
 
-        $this->assertModelMissing($guide);
-        Storage::disk('public_assets')->assertMissing($updatedImagePath);
+        $this->assertSoftDeleted('supports', ['id' => $guide->getKey()]);
+        Storage::disk('public_assets')->assertExists($updatedImagePath);
     }
 
     public function test_admin_can_search_export_and_bulk_delete_guides(): void
@@ -124,8 +124,8 @@ class SupportManagementTest extends TestCase
         $this->delete(route('admin.support.bulk-destroy'), ['ids' => [$guide->getKey()]])
             ->assertRedirect(route('admin.support.index'));
 
-        $this->assertModelMissing($guide);
-        Storage::disk('public')->assertMissing($guide->image_path);
+        $this->assertSoftDeleted('supports', ['id' => $guide->getKey()]);
+        Storage::disk('public')->assertExists($guide->image_path);
     }
 
     public function test_invalid_guide_images_are_rejected_without_creating_a_record(): void

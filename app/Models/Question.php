@@ -1,8 +1,15 @@
 <?php
+
 namespace App\Models;
+
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
+
 class Question extends Model
 {
-    protected $guarded=[];
-    protected $casts=['choices'=>'array'];
+    use SoftDeletes;
+
+    protected $guarded = [];
+
+    protected $casts = ['choices' => 'array'];
 }

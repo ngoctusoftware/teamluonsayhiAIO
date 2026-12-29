@@ -17,6 +17,10 @@ return new class extends Migration
             $table->integer('sort_order')->default(0); // Thứ tự hiển thị
             $table->boolean('is_active')->default(true); // Trạng thái bật/tắt
             $table->timestamps();
+            $table->foreignId('created_by')->nullable()->constrained('users')->nullOnDelete();
+            $table->foreignId('updated_by')->nullable()->constrained('users')->nullOnDelete();
+            $table->foreignId('deleted_by')->nullable()->constrained('users')->nullOnDelete();
+            $table->softDeletes();
         });
     }
 

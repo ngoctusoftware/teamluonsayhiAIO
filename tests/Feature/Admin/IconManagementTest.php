@@ -45,7 +45,7 @@ class IconManagementTest extends TestCase
         $this->delete(route('admin.icons.destroy', $icon))
             ->assertRedirect(route('admin.icons.index'));
 
-        $this->assertDatabaseMissing('icons', ['id' => $icon->getKey()]);
+        $this->assertSoftDeleted('icons', ['id' => $icon->getKey()]);
     }
 
     public function test_icon_edit_form_is_available_in_a_modal_on_the_index_page(): void

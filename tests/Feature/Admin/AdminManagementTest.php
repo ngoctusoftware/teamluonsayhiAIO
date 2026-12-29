@@ -843,8 +843,8 @@ class AdminManagementTest extends TestCase
             ])
             ->assertRedirect(route('admin.users.index'));
 
-        $this->assertModelMissing($firstUser);
-        $this->assertModelMissing($secondUser);
+        $this->assertSoftDeleted('users', ['id' => $firstUser->id]);
+        $this->assertSoftDeleted('users', ['id' => $secondUser->id]);
         $this->assertModelExists($admin);
 
         $this->actingAs($admin)
@@ -877,8 +877,8 @@ class AdminManagementTest extends TestCase
             ])
             ->assertRedirect(route('admin.roles.index'));
 
-        $this->assertModelMissing($firstRole);
-        $this->assertModelMissing($secondRole);
+        $this->assertSoftDeleted('roles', ['id' => $firstRole->id]);
+        $this->assertSoftDeleted('roles', ['id' => $secondRole->id]);
     }
 
     public function test_admin_cannot_bulk_delete_admin_role(): void
@@ -919,8 +919,8 @@ class AdminManagementTest extends TestCase
             ])
             ->assertRedirect(route('admin.categories.index'));
 
-        $this->assertModelMissing($firstCategory);
-        $this->assertModelMissing($secondCategory);
+        $this->assertSoftDeleted('categories', ['id' => $firstCategory->id]);
+        $this->assertSoftDeleted('categories', ['id' => $secondCategory->id]);
     }
 
     public function test_admin_can_export_all_management_lists_as_csv(): void

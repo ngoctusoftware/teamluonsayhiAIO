@@ -18,6 +18,10 @@ return new class extends Migration
             $table->string('image_path');
             $table->unsignedInteger('position')->default(0);
             $table->timestamps();
+            $table->foreignId('created_by')->nullable()->constrained('users')->nullOnDelete();
+            $table->foreignId('updated_by')->nullable()->constrained('users')->nullOnDelete();
+            $table->foreignId('deleted_by')->nullable()->constrained('users')->nullOnDelete();
+            $table->softDeletes();
             $table->index(['position', 'id']);
         });
 

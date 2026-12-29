@@ -34,6 +34,18 @@ return new class extends Migration
                 if (! Schema::hasColumn('books', 'is_visible')) {
                     $table->boolean('is_visible')->default(true)->after('description');
                 }
+                if (! Schema::hasColumn('books', 'created_by')) {
+                    $table->foreignId('created_by')->nullable()->constrained('users')->nullOnDelete();
+                }
+                if (! Schema::hasColumn('books', 'updated_by')) {
+                    $table->foreignId('updated_by')->nullable()->constrained('users')->nullOnDelete();
+                }
+                if (! Schema::hasColumn('books', 'deleted_by')) {
+                    $table->foreignId('deleted_by')->nullable()->constrained('users')->nullOnDelete();
+                }
+                if (! Schema::hasColumn('books', 'deleted_at')) {
+                    $table->softDeletes();
+                }
             });
 
             return;
@@ -50,6 +62,10 @@ return new class extends Migration
             $table->text('description')->nullable();
             $table->boolean('is_visible')->default(true);
             $table->timestamps();
+            $table->foreignId('created_by')->nullable()->constrained('users')->nullOnDelete();
+            $table->foreignId('updated_by')->nullable()->constrained('users')->nullOnDelete();
+            $table->foreignId('deleted_by')->nullable()->constrained('users')->nullOnDelete();
+            $table->softDeletes();
         });
     }
 

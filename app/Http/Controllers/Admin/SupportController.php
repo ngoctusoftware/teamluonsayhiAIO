@@ -90,9 +90,7 @@ class SupportController extends Controller
 
     public function destroy(Support $support): RedirectResponse
     {
-        $imagePath = $support->image_path;
         $support->delete();
-        $this->deleteUploadedImage($imagePath);
 
         return redirect()->route('admin.support.index')->with('status', 'Đã xóa hướng dẫn.');
     }
@@ -103,12 +101,6 @@ class SupportController extends Controller
             'ids' => ['required', 'array', 'min:1'],
             'ids.*' => ['integer', 'distinct', 'exists:supports,id'],
         ]);
-        $guides = Support::query()->whereKey($validated['ids'])->get();
-
-        foreach ($guides as $guide) {
-            $this->deleteUploadedImage($guide->image_path);
-        }
-
         $deletedCount = Support::query()->whereKey($validated['ids'])->delete();
 
         return redirect()->route('admin.support.index')
