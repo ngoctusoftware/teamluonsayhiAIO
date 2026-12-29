@@ -33,6 +33,8 @@ class ExampleTest extends TestCase
         $response->assertOk();
         $response->assertSee('Đăng nhập Gmail');
         $response->assertSee('Đăng ký tài khoản phụ huynh');
+        $response->assertSee('Tiếp tục với Google');
+        $response->assertSee('Đăng ký bằng Google');
         $response->assertSee('Gmail phụ huynh / Leader / Admin đã cấp quyền');
         $response->assertSee('Vào Nhà Bìm Mộc');
         $response->assertSee('VÀO NHANH 1 CHẠM ĐỂ TRẢI NGHIỆM NGAY');

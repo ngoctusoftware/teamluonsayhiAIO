@@ -17,6 +17,8 @@ Route::controller(AuthController::class)->group(function () {
     Route::get('login', 'show')->name('login')->middleware('guest');
     Route::post('login', 'login')->middleware('throttle:6,1');
     Route::post('register', 'register');
+    Route::get('auth/google', 'redirectToGoogle')->name('auth.google')->middleware('guest');
+    Route::get('auth/google/callback', 'handleGoogleCallback')->name('auth.google.callback')->middleware('guest');
     Route::post('logout', 'logout')->name('logout');
 });
 

@@ -1320,6 +1320,32 @@ thead{background:var(--blush)}
     box-shadow: 0 8px 18px rgba(132,39,78,.16);
     transition: box-shadow .18s ease, transform .18s ease;
 }
+.auth-google-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 54px;
+    border: 1px solid #d8d1c1;
+    border-radius: 12px;
+    background: #fff;
+    color: #3f3a32;
+    font-size: .95rem;
+    font-weight: 700;
+    text-decoration: none;
+    box-shadow: 0 6px 16px rgba(69,57,40,.06);
+    transition: border-color .18s ease, box-shadow .18s ease, transform .18s ease;
+}
+.auth-google-button svg {
+    width: 20px;
+    height: 20px;
+}
+.auth-google-button:hover {
+    border-color: #bdb4a1;
+    box-shadow: 0 9px 20px rgba(69,57,40,.1);
+    transform: translateY(-1px);
+}
 .auth-quick-access {
     margin-top: 2px;
     padding-top: 13px;
