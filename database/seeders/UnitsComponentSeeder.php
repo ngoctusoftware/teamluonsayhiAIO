@@ -9,20 +9,7 @@ class UnitsComponentSeeder extends Seeder
 {
     public function run(): void
     {
-        $components = [
-            [
-                'title' => 'Từ vựng',
-                'description' => 'Các từ và cụm từ trọng tâm của bài học.',
-            ],
-            [
-                'title' => 'Đọc hiểu',
-                'description' => 'Câu hỏi kiểm tra khả năng hiểu nội dung bài đọc.',
-            ],
-            [
-                'title' => 'Xây dựng lập luận',
-                'description' => 'Bài tập luyện phát triển luận điểm và luận cứ.',
-            ],
-        ];
+        $components = config('data.components');
 
         foreach ($components as $component) {
             $existingId = DB::table('units_components')

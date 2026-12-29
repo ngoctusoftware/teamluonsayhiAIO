@@ -182,6 +182,20 @@ class BookController extends Controller
         ]));
     }
 
+    public function importTemplate(): StreamedResponse
+    {
+        return AdminCsv::download('mau-nhap-hoc-lieu.csv', [
+            'Tiêu đề',
+            'Tác giả',
+            'Danh mục',
+            'ISBN',
+            'Giá',
+            'Số lượng',
+            'Mô tả',
+            'Hiển thị',
+        ], []);
+    }
+
     private function storeCover(UploadedFile $cover): string
     {
         $directory = Storage::disk('public_assets')->path('img/books');
@@ -221,6 +235,15 @@ class BookController extends Controller
         ]);
         $rows = AdminCsv::parse($validated['file'], [
             'title', 'author', 'category', 'isbn', 'price', 'quantity', 'description', 'is_visible',
+        ], [
+            'title' => ['Tiêu đề'],
+            'author' => ['Tác giả'],
+            'category' => ['Danh mục'],
+            'isbn' => ['ISBN'],
+            'price' => ['Giá'],
+            'quantity' => ['Số lượng'],
+            'description' => ['Mô tả'],
+            'is_visible' => ['Hiển thị'],
         ]);
         $validatedRows = [];
         $errors = [];

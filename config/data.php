@@ -133,4 +133,9 @@ return [
         // Default fallback
         'default' => '<svg viewBox = "0 0 24 24" fill = "none" stroke                = "currentColor" stroke-width = "1.8"><path d     = "M4 5h16M4 12h16M4 19h16" /></svg>',
     ],
+    'components' => [
+        ['title' => 'Read the Unit', 'description' => 'Các từ và cụm từ trọng tâm của bài học.'],
+        ['title' => 'Online Practice', 'description' => 'Câu hỏi kiểm tra khả năng hiểu nội dung bài đọc.'],
+        ['title' => 'Mindmap', 'description' => 'Bài tập luyện phát triển luận điểm và luận cứ.'],
+    ],
 ];

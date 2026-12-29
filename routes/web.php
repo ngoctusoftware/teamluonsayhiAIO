@@ -70,6 +70,7 @@ Route::prefix('admin')
             Route::get('/create', 'create')->name('create');
             Route::post('/', 'store')->name('store');
             Route::get('/export', 'export')->name('export');
+            Route::get('/import-template', 'importTemplate')->name('import-template');
             Route::post('/import', 'import')->name('import');
             Route::delete('/bulk', 'bulkDestroy')->name('bulk-destroy');
             Route::patch('/{book}/visibility', 'toggleVisibility')->name('visibility');

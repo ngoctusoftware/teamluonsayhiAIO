@@ -43,7 +43,7 @@ class AdminCsv
     /**
      * @return list<array<string, string>>
      */
-    public static function parse(UploadedFile $file, array $requiredHeaders): array
+    public static function parse(UploadedFile $file, array $requiredHeaders, array $aliases = []): array
     {
         $path = $file->getRealPath();
         $input = $path === false ? false : fopen($path, 'rb');
@@ -61,6 +61,15 @@ class AdminCsv
 
             $headers[0] = preg_replace('/^\xEF\xBB\xBF/', '', (string) $headers[0]);
             $headers = array_map(static fn ($header): string => trim((string) $header), $headers);
+            $headers = array_map(static function (string $header) use ($aliases): string {
+                foreach ($aliases as $canonical => $acceptedHeaders) {
+                    if (in_array($header, $acceptedHeaders, true)) {
+                        return $canonical;
+                    }
+                }
+
+                return $header;
+            }, $headers);
 
             if (count($headers) !== count(array_unique($headers))
                 || array_diff($requiredHeaders, $headers) !== []) {

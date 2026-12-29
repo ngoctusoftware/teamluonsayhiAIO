@@ -224,10 +224,13 @@
             </header>
             <div class="modal-body admin-modal-body">
                 <p class="admin-import-help">
-                    Cột bắt buộc: <code>title,author,category,isbn,price,quantity,description,is_visible</code>.
-                    Để trống category, isbn hoặc description nếu không có. ISBN trùng sẽ cập nhật học liệu hiện có;
-                    dòng không có ISBN sẽ tạo mới. is_visible nhận 0 hoặc 1.
+                    Cột bắt buộc: <code>Tiêu đề,Tác giả,Danh mục,ISBN,Giá,Số lượng,Mô tả,Hiển thị</code>.
+                    Để trống danh mục, ISBN hoặc mô tả nếu không có. ISBN trùng sẽ cập nhật học liệu hiện có;
+                    dòng không có ISBN sẽ tạo mới. Cột Hiển thị nhận 0 hoặc 1.
                 </p>
+                <a class="admin-secondary-button mb-3" href="{{ route('admin.books.import-template') }}">
+                    Tải mẫu nhập học liệu
+                </a>
                 <label class="admin-file-input">Chọn tệp CSV<input type="file" name="file" accept=".csv,.txt" required></label>
                 @error('file')
                     <small class="text-danger">{{ $message }}</small>
