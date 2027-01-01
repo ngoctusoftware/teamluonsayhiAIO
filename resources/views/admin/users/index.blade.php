@@ -190,9 +190,13 @@
                         <label>Vai trò
                             <select name="role_id"><option value="">Chưa gán</option>
                                 @foreach ($roles as $role)
-                                    @if ($role->slug !== 'root')
+                                    
+                                    @if ($role->slug == 'root')
+                                        <option value="{{ $role->id }}" @selected((string) (old('_modal') === 'edit-user-'.$user->id ? old('role_id', $user->role_id) : $user->role_id) === (string) $role->id)>{{ $role->name }}</option>
+                                    @else
                                         <option value="{{ $role->id }}" @selected((string) (old('_modal') === 'edit-user-'.$user->id ? old('role_id', $user->role_id) : $user->role_id) === (string) $role->id)>{{ $role->name }}</option>
                                     @endif
+                                    <!-- <option value="{{ $role->id }}" @selected((string) (old('_modal') === 'edit-user-'.$user->id ? old('role_id', $user->role_id) : $user->role_id) === (string) $role->id)>{{ $role->name }}</option> -->
                                 @endforeach
                             </select>
                         </label>

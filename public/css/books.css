@@ -45,7 +45,7 @@
 }
 @media (max-width: 1230px) {
     .book-admin .admin-filter-card {
-        grid-template-columns: minmax(0, 1fr) 220px;
+        grid-template-columns: minmax(0, 1fr);
     }
     .book-filter {
         grid-template-columns: repeat(4, minmax(0, 1fr));

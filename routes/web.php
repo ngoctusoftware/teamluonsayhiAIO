@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\BookCategoryController;
 use App\Http\Controllers\Admin\BookController;
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\DashboardController;
@@ -7,6 +8,7 @@ use App\Http\Controllers\Admin\IconController;
 use App\Http\Controllers\Admin\PermissionController;
 use App\Http\Controllers\Admin\RoleController;
 use App\Http\Controllers\Admin\SupportController;
+use App\Http\Controllers\Admin\UnitsController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\Sites\HomeController;
@@ -33,20 +35,17 @@ Route::prefix('admin')
     ->middleware(['auth', 'ensure.admin'])
     ->group(function (): void {
         Route::get('/', DashboardController::class)->name('admin.home');
-        
+
         Route::prefix('dashboard')->name('dashboard.')->controller(DashboardController::class)->group(function () {
             Route::get('/', DashboardController::class)->name('dashboard');
         });
 
-        
         Route::prefix('users')->name('users.')->controller(UserController::class)->group(function () {
             Route::get('users/export', 'export')->name('export');
             Route::post('users/import', 'import')->name('import');
             Route::delete('users/bulk-destroy', 'bulkDestroy')->name('bulk-destroy');
         });
         Route::resource('users', UserController::class)->except(['create', 'edit', 'show']);
-
-
 
         // Route::get('roles/export', [RoleController::class, 'export'])->name('roles.export');
         // Route::post('roles/import', [RoleController::class, 'import'])->name('roles.import');
@@ -75,8 +74,7 @@ Route::prefix('admin')
         //     Route::delete('/{icon}', 'destroy')->name('destroy');
         // });
 
-
-        Route::prefix('categories')->name('categories.')->controller(RoleController::class)->group(function () {
+        Route::prefix('categories')->name('categories.')->controller(CategoryController::class)->group(function () {
             Route::get('/', 'index')->name('index');
             Route::get('/create', 'create')->name('create');
             Route::post('/', 'store')->name('store');
@@ -121,7 +119,7 @@ Route::prefix('admin')
         });
 
         Route::prefix('books')->name('books.')->controller(BookController::class)->group(function () {
-            Route::post('/categories', 'store')->name('categories.store');
+            Route::post('/categories', [BookCategoryController::class, 'store'])->name('categories.store');
             Route::get('/', 'index')->name('index');
             Route::get('/create', 'create')->name('create');
             Route::post('/', 'store')->name('store');
@@ -135,7 +133,6 @@ Route::prefix('admin')
             Route::delete('/{book}', 'destroy')->name('destroy');
         });
 
-
         Route::prefix('supports')->name('support.')->controller(SupportController::class)->group(function () {
             Route::get('/', 'index')->name('index');
             Route::get('/create', 'create')->name('create');
@@ -147,14 +144,16 @@ Route::prefix('admin')
             Route::delete('/{support}', 'destroy')->name('destroy');
         });
 
-        Route::prefix('units')->name('units.')->controller(SupportController::class)->group(function () {
+        Route::prefix('units')->name('units.')->controller(UnitsController::class)->group(function () {
             Route::get('/', 'index')->name('index');
             Route::get('/create', 'create')->name('create');
             Route::post('/', 'store')->name('store');
             Route::get('/export', 'export')->name('export');
+            Route::get('/import-template', 'importTemplate')->name('import-template');
+            Route::post('/import', 'import')->name('import');
             Route::delete('/bulk', 'bulkDestroy')->name('bulk-destroy');
-            Route::get('/{support}/edit', 'edit')->name('edit');
-            Route::put('/{support}', 'update')->name('update');
-            Route::delete('/{support}', 'destroy')->name('destroy');
+            Route::get('/{unit}/edit', 'edit')->name('edit');
+            Route::put('/{unit}', 'update')->name('update');
+            Route::delete('/{unit}', 'destroy')->name('destroy');
         });
     });
