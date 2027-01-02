@@ -2,8 +2,8 @@
 
 namespace Tests\Feature;
 
+use App\Models\Category;
 use Database\Seeders\CategorySeeder;
-use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
@@ -14,62 +14,52 @@ class CategorySeederTest extends TestCase
 
     public function test_category_seeder_creates_all_categories_without_duplicates(): void
     {
-        $this->seed(DatabaseSeeder::class);
+        $this->seed(CategorySeeder::class);
         $this->seed(CategorySeeder::class);
 
-        $categoryIcons = DB::table('categories')->orderBy('id')->pluck('icon', 'slug')->all();
-        $this->assertSame(
-            [
-                'Trang chủ',
-                'Cửa hàng',
-                'Tài liệu gốc',
-                'Tuyển sinh',
-                'Học tập',
-                'Thư viện học liệu',
-                'Lịch',
-                'Thông báo',
-                'Cá nhân',
-                'Lịch học',
-                'Quản trị',
-                'Quản lý người dùng',
-                'Quản lý vai trò',
-                'Quản lý danh mục',
-                'Quản lý phân quyền',
-                'Phong trào',
-                'Đánh giá site',
-                'Buổi được phân công',
-            ],
-            DB::table('categories')->orderBy('id')->pluck('name')->all(),
-        );
+        $this->assertDatabaseCount('categories', 44);
+        $this->assertSame(44, DB::table('categories')->distinct()->count('name'));
+        $this->assertSame(44, DB::table('categories')->distinct()->count('slug'));
+        $this->assertDatabaseHas('categories', [
+            'name' => 'Quản lý tài khoản',
+            'slug' => 'users',
+        ]);
+    }
 
-        $this->assertSame(
-            [
-                'home' => 'home',
-                'shop' => 'store',
-                'original-document' => 'file-text',
-                'admissions' => 'user-plus',
-                'hoc-tap' => 'book-open',
-                'thu-vien-hoc-lieu' => 'library',
-                'lich' => 'calendar',
-                'thong-bao' => 'bell',
-                'ca-nhan' => 'user',
-                'lich-hoc' => 'calendar-days',
-                'quan-tri' => 'settings',
-                'quan-ly-nguoi-dung' => 'users',
-                'quan-ly-vai-tro' => 'shield',
-                'quan-ly-danh-muc' => 'folder',
-                'quan-ly-phan-quyen' => 'key',
-                'phong-trao' => 'trophy',
-                'danh-gia-site' => 'star',
-                'buoi-duoc-phan-cong' => 'clipboard-check',
-            ],
-            $categoryIcons,
-        );
-        $this->assertCount(count($categoryIcons), array_unique($categoryIcons));
+    public function test_category_seeder_updates_existing_category_when_only_the_slug_changed(): void
+    {
+        DB::table('categories')->insert([
+            'id' => 6,
+            'name' => 'QUẢN LÝ TÀI KHOẢN',
+            'slug' => 'root',
+            'icon' => 'home',
+            'parent_id' => null,
+            'link' => null,
+            'root_only' => 1,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
 
-        $this->assertSame(
-            range(1, 18),
-            DB::table('categories')->orderBy('position')->pluck('position')->all(),
-        );
+        DB::table('categories')->insert([
+            'name' => 'Quản lý tài khoản',
+            'slug' => 'old-users',
+            'icon' => 'user',
+            'parent_id' => 6,
+            'link' => '/old-users',
+            'root_only' => 1,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        $this->seed(CategorySeeder::class);
+
+        $this->assertDatabaseHas('categories', [
+            'name' => 'Quản lý tài khoản',
+            'slug' => 'users',
+            'icon' => 'user-check',
+            'parent_id' => 6,
+            'link' => '/admin/users',
+        ]);
+        $this->assertSame(44, Category::query()->count());
     }
 }

@@ -144,7 +144,7 @@
                                                     <span class="sidebar-icon" aria-hidden="true">                                                        
                                                         {!! isset($icons[$child['icon']]) ? $icons[$child['icon']] : '' !!}
                                                     </span>
-                                                    <span class="sidebar-label">{{ $child->name }}</span>
+                                                    <span class="sidebar-label-1">{{ $child->name }}</span>
                                                 </a>
                                             </div>
                                         @endforeach
